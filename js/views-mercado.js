@@ -236,15 +236,75 @@
   };
 
   // =============== ASSEMBLEIAS ===============
+  // Simulação de votação: AGE de desdobramento de ações (1 ação vira 2, cada uma pela metade do preço).
+  const AGE = {
+    convocacao: "2026-11-18", corte: "2026-11-20", prazo: "2026-12-11", assembleia: "2026-12-18", exData: "2026-12-21", credito: "2026-12-23",
+    itens: [
+      { t: "Desdobramento das ações na proporção de 1 para 2", d: "Cada ação que você tem vira 2 ações. O preço de cada uma cai pela metade e o valor total do seu investimento não muda." },
+      { t: "Mudança no estatuto social para o novo número de ações", d: "Ajuste formal no artigo 5º do estatuto, que diz quantas ações a empresa tem. Só é necessário se o item 1 for aprovado." },
+    ],
+    opcoes: ["Aprovar", "Reprovar", "Abster-se"],
+  };
+  const diasEntre = (a, b) => Math.round((new Date(b + "T12:00:00") - new Date(a + "T12:00:00")) / 864e5);
+  function ageAtivo(r) {
+    const acoes = r.ativos.filter((a) => a.tipo === "Acoes" && a.q > 0);
+    const a = acoes[0];
+    if (!a) return { tk: "EXMP3", empresa: "Empresa Exemplo S.A.", q: 100, px: 30, tem: false };
+    const meta = C.ativos[a.tk] || {};
+    return { tk: a.tk, empresa: meta.empresa || meta.nome || a.tk, q: a.q, px: a.valor / a.q, tem: true };
+  }
+  function ageCard(r, invId) {
+    const at = ageAtivo(r), chave = "voto:age-split:" + invId, voto = U.store.get(chave, null);
+    const falta = diasEntre(M.BASE, AGE.prazo), aberto = falta >= 0;
+    const linhaPos = (q, px, rot) => `<div class="split-box"><span class="small muted">${rot}</span><b>${U.qtd(q)} ${q === 1 ? "ação" : "ações"}</b><span>× ${U.brl(px)}</span><b class="num">= ${U.brl(q * px)}</b></div>`;
+    const cronograma = [["Convocação publicada", AGE.convocacao], ["Data de corte: vota quem tinha a ação neste dia", AGE.corte], ["Prazo final para votar a distância", AGE.prazo, true], ["Assembleia (AGE), 10h, digital", AGE.assembleia], ["Se aprovado: ação passa a ser negociada desdobrada", AGE.exData], ["Se aprovado: novas ações aparecem na sua conta", AGE.credito]];
+    const form = `<form id="ageForm" class="age-form">${AGE.itens.map((it, k) => `<fieldset class="age-item"><legend>Item ${k + 1}: ${it.t}</legend><p class="small muted" style="margin:2px 0 10px">${it.d}</p><div class="age-ops">${AGE.opcoes.map((o) => `<label class="age-op"><input type="radio" name="age${k}" value="${o}" required> ${o}</label>`).join("")}</div></fieldset>`).join("")}
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn primary" type="submit">Enviar voto</button><span class="small muted">Você pode mudar o voto até ${U.data(AGE.prazo)}.</span></div></form>`;
+    const confirmado = voto ? `<div class="alert ok"><span class="ic">✅</span><div><b>Voto registrado (simulação) · protocolo ${U.esc(voto.protocolo)}</b><p>${AGE.itens.map((it, k) => `Item ${k + 1}: <b>${U.esc(voto.itens[k])}</b>`).join(" · ")}</p><p>Enviado em ${U.esc(voto.quando)}. O resultado sai depois da assembleia, em ${U.data(AGE.assembleia)}.</p></div></div>
+      ${aberto ? '<button class="btn sm" type="button" id="ageAlterar" style="margin-top:10px">Alterar meu voto</button>' : ""}` : "";
+    return `<section class="card section age-card" aria-labelledby="ageTit">
+      <div class="card-h"><div><div class="crumb">${linkAtivo(at.tk)} · AGE — voto a distância</div><h2 id="ageTit">${U.esc(at.empresa)} propõe desdobrar suas ações (1 para 2)</h2><div class="sub">Assembleia Geral Extraordinária em ${U.data(AGE.assembleia)} · simulação para o protótipo</div></div>
+        <span class="chip ${voto ? "ok" : aberto ? "blue" : "warn"}">${voto ? "Você já votou" : aberto ? `Votação aberta · ${falta === 0 ? "último dia" : "faltam " + falta + " dias"}` : "Prazo encerrado"}</span></div>
+      <div class="grid g2" style="gap:18px">
+        <div>
+          <h3 class="h3">O que muda para você</h3>
+          <p class="small" style="margin:4px 0 10px">É como trocar uma nota de R$ 30 por duas de R$ 15: você fica com mais ações, cada uma mais barata, e o total é o mesmo.</p>
+          <div class="split-vis">${linhaPos(at.q, at.px, at.tem ? "Hoje você tem" : "Exemplo: hoje")}<div class="split-seta" aria-hidden="true">→</div>${linhaPos(at.q * 2, at.px / 2, "Se for aprovado")}</div>
+          <p class="small muted" style="margin-top:10px">Preço de referência: fechamento de ${U.data(M.BASE)}. O desdobramento não gera imposto nem custo para você. Empresas costumam fazer isso para deixar o preço de cada ação mais acessível.</p>
+        </div>
+        <div>
+          <h3 class="h3">Datas importantes</h3>
+          <ol class="age-crono">${cronograma.map(([t, d, dest]) => `<li class="${d < M.BASE ? "pass" : ""}${dest ? " dest" : ""}"><b>${U.data(d)}</b><span>${t}</span></li>`).join("")}</ol>
+        </div>
+      </div>
+      <h3 class="h3" style="margin-top:18px">Seu voto ${at.tem ? `· você vota com ${U.qtd(at.q)} ações` : ""}</h3>
+      ${voto ? confirmado : aberto ? form : '<div class="alert"><span class="ic">⏰</span><div><b>O prazo para votar a distância terminou</b><p>Você ainda pode participar da assembleia no dia.</p></div></div>'}
+    </section>`;
+  }
+
   V.assembleias = {
-    html({ r }) {
+    html({ r, id }) {
       const held = new Set(r.ativos.map((a) => a.tk));
       const ags = M.eventos.filter((e) => e.categoria === "Assembleia" && e.data >= M.BASE).sort((a, b) => (held.has(b.ticker) ? 1 : 0) - (held.has(a.ticker) ? 1 : 0));
       return `<div class="page-head"><div><div class="crumb">Serviços B3</div><h1>Assembleias</h1><p>Vote a distância nas decisões das empresas — você vota pelos ativos que tem na data de corte</p></div></div>
+      ${ageCard(r, id)}
+      <h3 class="h3 section" style="margin:18px 0 8px">Outras assembleias</h3>
       <div class="card">${ags.map((e, i) => `<div class="list-item" style="align-items:flex-start"><div class="date-box"><b>${e.data.slice(8)}</b><span>${U.MESES[+e.data.slice(5, 7) - 1]}</span></div><div class="grow"><div class="t">${linkAtivo(e.ticker)} · ${e.tipo}</div><div class="s">${U.esc(C.ativos[e.ticker].empresa || C.ativos[e.ticker].nome)}</div>
         ${held.has(e.ticker) ? `<details style="margin-top:8px"><summary class="small" style="cursor:pointer;color:var(--b3);font-weight:600">Ver pauta e votar</summary><form data-vote="${i}" style="margin-top:8px">${["Aprovar as contas e o relatório da administração", "Eleger membros do conselho fiscal"].map((p, k) => `<fieldset style="border:1px solid var(--line);border-radius:8px;margin:0 0 8px;padding:8px 12px"><legend class="small" style="font-weight:600">Item ${k + 1}: ${p}</legend>${["A favor", "Contra", "Abstenção"].map((o) => `<label class="small" style="margin-right:12px"><input type="radio" name="i${k}" value="${o}" required> ${o}</label>`).join("")}</fieldset>`).join("")}<button class="btn sm primary" type="submit">Enviar voto</button></form></details>` : '<div class="s">Você não tem este ativo — apenas acompanhamento.</div>'}</div>${held.has(e.ticker) ? '<span class="chip blue">Você pode votar</span>' : ""}</div>`).join("") || '<div class="empty">Nenhuma assembleia agendada.</div>'}</div>`;
     },
-    after() {
+    after(ctx) {
+      const invId = ctx && ctx.id, chave = "voto:age-split:" + invId;
+      const f = document.getElementById("ageForm");
+      if (f) f.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const itens = AGE.itens.map((_, k) => (f.querySelector(`input[name="age${k}"]:checked`) || {}).value);
+        const agora = new Date(), protocolo = "AGE-" + String(Math.abs((invId + agora.getTime()).split("").reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 0))).slice(0, 8);
+        U.store.set(chave, { itens, protocolo, quando: agora.toLocaleDateString("pt-BR") + " às " + agora.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) });
+        U.toast ? U.toast("Voto registrado (simulação)") : null;
+        window.APP.render();
+      });
+      const alt = document.getElementById("ageAlterar");
+      if (alt) alt.addEventListener("click", () => { U.store.set(chave, null); window.APP.render(); });
       document.querySelectorAll("[data-vote]").forEach((f) => f.addEventListener("submit", (e) => { e.preventDefault(); f.innerHTML = '<div class="alert ok"><span class="ic">✅</span><div><b>Voto registrado (simulação)</b><p>Protocolo enviado por e-mail. Você pode alterar até 7 dias antes da assembleia.</p></div></div>'; }));
     },
   };

@@ -181,15 +181,22 @@ window.VIEWS = window.VIEWS || {};
     html(ctx) {
       const { id, r, params } = ctx, aba = params[0] || "", its = K.itens(id), p = per();
       const abas = [["", "Distribuição"], ["rentabilidade", "Rentabilidade"], ["ativos", "Todos os investimentos"], ["movimentacoes", "Movimentações"]];
+      // Seleção de instituição financeira (todas ou uma corretora/banco)
+      const insts = K.porCorretora(id), fSel = K.filtroInst(), totTodas = insts.reduce((a, i) => a + i.valor, 0);
+      const opInst = (valor, nome, det, cor) => `<label class="inst-op${(fSel || "") === valor ? " on" : ""}"><input type="radio" name="instSel" value="${U.esc(valor)}" ${(fSel || "") === valor ? "checked" : ""}>${cor ? `<i class="inst-dot" style="background:${cor}"></i>` : '<i class="inst-dot todas"></i>'}<span><b>${U.esc(nome)}</b><small>${det}</small></span></label>`;
+      const selInst = `<fieldset class="inst-sel"><legend>Ver investimentos de</legend>${opInst("", "Todas as instituições", U.brl(totTodas))}${insts.map((i) => opInst(i.nome, i.nome, U.brl(i.valor), i.cor)).join("")}</fieldset>`;
+      const avisoConsol = fSel ? `<div class="alert info-a section" style="margin-bottom:14px"><span class="ic">ℹ️</span><div><b>Esta visão mostra a carteira consolidada</b><p>A rentabilidade e as movimentações consideram todas as instituições. O filtro por ${U.esc(fSel)} vale para Distribuição e Todos os investimentos.</p></div></div>` : "";
       let corpo = "";
+      if (!its.length && (!aba || aba === "ativos")) {
+        return `<div class="page-head"><div><h1>Carteira</h1><p>Nenhum investimento em ${U.esc(fSel)}</p></div></div>${selInst}${sub("carteira", aba, abas)}<div class="empty"><div class="big">🏦</div><h2>Nada por aqui</h2><p>Você não tem investimentos em ${U.esc(fSel)}.</p></div>`;
+      }
       if (!aba) {
-        const inst = K.porInstituicao(id);
         const tipos = {}; its.forEach((x) => { const k = x.tipo === "cripto" ? "ETFs de Criptomoedas" : U.rotuloTipo(x.sub); tipos[k] = (tipos[k] || 0) + x.valor; });
         corpo = `${V._setores.html(true)}
         <div class="grid g2 section">
           <section class="card"><div class="card-h"><div><h2>Por classe</h2><div class="sub">Quanto de cada tipo de investimento</div></div></div><div class="alloc" style="grid-template-columns:1fr"><div id="dCl" style="display:grid;place-items:center"></div><div class="legend-big">${K.porClasse(id).map((c) => `<div class="row"><span class="dot" style="background:${c.cor}"></span>${c.nome}<b>${U.brl(c.valor)} · ${U.num(c.pct, 1)}%</b></div>`).join("")}</div></div></section>
-          <section class="card"><div class="card-h"><div><h2>Por conta</h2><div class="sub">Corretoras e bancos conectados</div></div><a class="small" href="#/conta/contas">Gerenciar</a></div>
-            ${inst.map((i) => `<div style="margin-bottom:16px"><div style="display:flex;justify-content:space-between;margin-bottom:6px;gap:8px"><span><b>${i.nome}</b> <span class="small muted">${i.tipo}</span> ${i.nome === r.pendInst ? '<span class="chip warn">aguardando</span>' : ""}</span><b class="num">${U.brl(i.valor)}</b></div><div class="bar" style="height:10px"><i style="width:${i.pct}%;background:${i.cor}"></i></div></div>`).join("")}</section>
+          <section class="card"><div class="card-h"><div><h2>Por instituição</h2><div class="sub">Corretoras e bancos conectados</div></div><a class="small" href="#/conta/contas">Gerenciar</a></div>
+            ${insts.map((i) => `<div style="margin-bottom:16px;${fSel && fSel !== i.nome ? "opacity:.45" : ""}"><div style="display:flex;justify-content:space-between;margin-bottom:6px;gap:8px"><span><b>${i.nome}</b> <span class="small muted">${i.qtd} ${i.qtd === 1 ? "investimento" : "investimentos"}</span> ${fSel === i.nome ? '<span class="chip blue">selecionada</span>' : ""}</span><b class="num">${U.brl(i.valor)} · ${U.num(i.pct, 1)}%</b></div><div class="bar" style="height:10px"><i style="width:${i.pct}%;background:${i.cor}"></i></div></div>`).join("")}</section>
         </div>
         <section class="card section"><div class="card-h"><div><h2>Por tipo de produto</h2></div></div><div class="chart" id="chTipos"></div></section>`;
         ctx._tipos = tipos;
@@ -217,10 +224,13 @@ window.VIEWS = window.VIEWS || {};
           <section class="card section"><div class="card-h"><h2>Últimas movimentações</h2><a class="btn sm" href="#/relatorios/movimentacoes">Ver extrato completo</a></div>
           ${ult.map((m) => `<div class="list-item"><span style="font-size:22px" aria-hidden="true">${m[3] === "Compra" ? "🟢" : "🔴"}</span><div class="grow"><div class="t">${m[3] === "Compra" ? "Comprou" : "Vendeu"} ${U.qtd(m[5])} ${U.esc(m[2])}</div><div class="s">${U.data(m[0])} · ${U.rotuloMov(m[4])}</div></div><b class="num">${U.brl(m[7])}</b></div>`).join("")}</section>`;
       }
-      return `<div class="page-head"><div><h1>Carteira</h1><p>${its.length} investimentos · ${U.brl(its.reduce((a, x) => a + x.valor, 0))}</p></div></div>${sub("carteira", aba, abas)}${corpo}`;
+      if (aba === "rentabilidade" || aba === "movimentacoes") corpo = avisoConsol + corpo;
+      return `<div class="page-head"><div><h1>Carteira</h1><p>${its.length} investimentos${fSel ? " em <b>" + U.esc(fSel) + "</b>" : ""} · ${U.brl(its.reduce((a, x) => a + x.valor, 0))}</p></div></div>${selInst}${sub("carteira", aba, abas)}${corpo}`;
     },
     after(ctx) {
       const { id, r, params } = ctx, aba = params[0] || "";
+      document.querySelectorAll('input[name="instSel"]').forEach((el) => el.addEventListener("change", () => { U.store.set("carteira:inst", el.value); window.APP.render(); }));
+      if (!K.itens(id).length && (!aba || aba === "ativos")) return;
       if (!aba) {
         V._setores.after(ctx);
         CH.rosca(document.getElementById("dCl"), K.porClasse(id), { centro: U.state.hide ? "•••" : U.compacto(K.itens(id).reduce((a, x) => a + x.valor, 0)), sub: "total em R$" });

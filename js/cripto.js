@@ -48,7 +48,7 @@ window.CONSOL = (function () {
   const CORES = { "Renda variavel": "#06377b", "Tesouro Direto": "#0e7c86", "Renda fixa": "#c27c0e", Fundos: "#7a3db8", Cripto: "#f7931a" };
   const ROTULO = { "Renda variavel": "Ações, FIIs e ETFs", "Tesouro Direto": "Tesouro Direto", "Renda fixa": "Renda fixa", Fundos: "Fundos", Cripto: "ETFs de Criptomoedas" };
 
-  function itens(id) {
+  function itens(id, semFiltro) {
     const r = window.CART.resumo(id);
     const out = [];
     r.ativos.forEach((a) => out.push({ tipo: "b3", cod: a.tk, nome: (C.ativos[a.tk] || {}).nome || a.tk, classe: a.classe, sub: a.tipo, valor: a.valor, q: a.q, preco: a.preco }));
@@ -56,9 +56,43 @@ window.CONSOL = (function () {
     r.inv.classes.filter((c) => c[1] === "Renda fixa" || c[1] === "Fundos").forEach((c) => { const k = c[2]; agg[k] = agg[k] || { tipo: "rf", cod: k, nome: k === "Fundo de investimento" ? "Fundos de investimento" : k === "Debenture" ? "Debêntures" : k, classe: c[1], sub: k, valor: 0, inst: new Set() }; agg[k].valor += c[4]; agg[k].inst.add(c[0]); });
     Object.values(agg).forEach((x) => out.push(Object.assign(x, { instTxt: [...x.inst].join(", ") })));
     CR.posicoes(id).forEach((p) => out.push({ tipo: "cripto", cod: p.sym, nome: p.nome, classe: "Cripto", sub: "ETF de Criptomoedas", valor: p.valor, q: p.q, preco: p.preco, inst: p.inst }));
-    const total = out.reduce((a, x) => a + x.valor, 0);
-    out.forEach((x) => (x.pct = (x.valor / total) * 100));
-    return out.sort((a, b) => b.valor - a.valor);
+    out.forEach((x) => (x.corretora = corretoraDe(id, x)));
+    // Filtro por instituição: vale só dentro da aba Carteira (as outras telas mostram tudo consolidado)
+    const f = semFiltro ? null : filtroInst();
+    const vis = f ? out.filter((x) => x.corretora === f) : out;
+    const total = vis.reduce((a, x) => a + x.valor, 0);
+    vis.forEach((x) => (x.pct = total ? (x.valor / total) * 100 : 0));
+    return vis.sort((a, b) => b.valor - a.valor);
+  }
+
+  // ---- Instituições financeiras (simulação) ----
+  // A amostra de dados não diz em qual corretora está cada ativo; para o protótipo, cada investimento
+  // é colocado de forma fixa em uma destas 4 instituições (sempre a mesma para o mesmo investidor).
+  const INSTITUICOES = [
+    { nome: "XP Investimentos", cor: "#1a1a1a" },
+    { nome: "Ágora Investimentos", cor: "#0b7a3e" },
+    { nome: "Itaú Investimentos", cor: "#ec7000" },
+    { nome: "Toro Corretora", cor: "#5a2ca0" },
+  ];
+  function hashS(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); }
+  function corretoraDe(id, x) {
+    if (x.tipo === "cripto") return INSTITUICOES[0].nome; // ETFs de Criptomoedas comprados pela corretora principal
+    return INSTITUICOES[hashS(id + "|" + x.cod) % INSTITUICOES.length].nome;
+  }
+  function filtroInst() {
+    if (!/^#\/carteira/.test(location.hash || "")) return null;
+    const f = window.U.store.get("carteira:inst", "");
+    return INSTITUICOES.some((i) => i.nome === f) ? f : null;
+  }
+  // Valor em cada instituição (sempre com a carteira inteira, sem filtro)
+  function porCorretora(id) {
+    const its = itens(id, true);
+    const tot = its.reduce((a, x) => a + x.valor, 0);
+    return INSTITUICOES.map((i) => {
+      const g = its.filter((x) => x.corretora === i.nome);
+      const valor = g.reduce((a, x) => a + x.valor, 0);
+      return { nome: i.nome, cor: i.cor, valor, qtd: g.length, pct: tot ? (valor / tot) * 100 : 0 };
+    });
   }
 
   function porClasse(id) {
@@ -118,5 +152,5 @@ window.CONSOL = (function () {
     }).sort((a, b) => b.ganho - a.ganho);
   }
 
-  return { itens, porClasse, porInstituicao, serie, resultado, contribuicao, inicio, PERIODOS, ROTULO_PER, CORES, ROTULO };
+  return { itens, porClasse, porInstituicao, porCorretora, filtroInst, INSTITUICOES, serie, resultado, contribuicao, inicio, PERIODOS, ROTULO_PER, CORES, ROTULO };
 })();
