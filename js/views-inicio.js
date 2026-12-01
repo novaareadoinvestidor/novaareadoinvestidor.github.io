@@ -159,7 +159,7 @@ window.VIEWS = window.VIEWS || {};
   }
 
   // Seus ativos hoje: quem sobe e quem cai entre os ativos da pessoa (dia, semana, mês e desde a compra)
-  // Inclui Tesouro Direto: os títulos ficam guardados na B3, que acompanha o preço (atualizado uma vez por dia).
+  // Inclui Tesouro Direto: os títulos ficam guardados na B3, que acompanha o preço (atualizado diariamente).
   const MOV_PER = [["d1", "Hoje"], ["d7", "Semana"], ["d30", "Mês"], ["ini", "Desde o início"]];
   const MOV_TXT = { d1: "hoje", d7: "na semana", d30: "no mês", ini: "desde o início" };
   function variacoes(id, x) {
@@ -175,7 +175,7 @@ window.VIEWS = window.VIEWS || {};
     if (!ls.length) return "";
     const alta = ls[0], baixa = ls[ls.length - 1], quando = MOV_TXT[per];
     const linha = (l) => `<a class="pos mov" href="${hrefItem(l.x)}">${logo(l.x)}<div class="nm"><b>${U.esc(l.x.cod)}</b><span>${U.esc(l.x.nome)}</span></div><div class="vl" style="display:flex;gap:14px;align-items:center">${MOV_PER.map(([k, t]) => `<div style="text-align:right;${k === per ? "" : "opacity:.6"}"><span class="small muted">${t}</span><div>${U.sinal(l[k])}</div></div>`).join("")}</div></a>`;
-    return `<section class="card section" id="ativosHoje"><div class="card-h"><div><h2>Seus ativos hoje</h2><div class="sub">Quem está subindo e quem está caindo entre os seus ativos${temTesouro ? ", incluindo o Tesouro Direto (preço atualizado uma vez por dia)" : ""}</div></div><div class="seg" role="group" aria-label="Período">${MOV_PER.map(([k, t]) => `<button data-movper="${k}" aria-pressed="${k === per}">${t}</button>`).join("")}</div></div>
+    return `<section class="card section" id="ativosHoje"><div class="card-h"><div><h2>Seus ativos hoje</h2><div class="sub">Quem está subindo e quem está caindo entre os seus ativos${temTesouro ? ", incluindo o Tesouro Direto (preço atualizado diariamente)" : ""}</div></div><div class="seg" role="group" aria-label="Período">${MOV_PER.map(([k, t]) => `<button data-movper="${k}" aria-pressed="${k === per}">${t}</button>`).join("")}</div></div>
       <div class="grid g2" style="margin-bottom:10px"><div class="alert ok" style="margin:0"><span class="ic">📈</span><div><b>Maior alta ${quando}: ${U.esc(alta.x.cod)}</b><p>${U.sinal(alta[per])}</p></div></div><div class="alert" style="margin:0"><span class="ic">📉</span><div><b>Maior queda ${quando}: ${U.esc(baixa.x.cod)}</b><p>${U.sinal(baixa[per])}</p></div></div></div>
       <div class="pos-list">${ls.slice(0, 6).map(linha).join("")}</div>${ls.length > 6 ? `<details class="tut-steps"><summary>Ver todos os ${ls.length} ativos</summary><div class="pos-list" style="margin-top:8px">${ls.slice(6).map(linha).join("")}</div></details>` : ""}</section>`;
   }
