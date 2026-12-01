@@ -35,12 +35,23 @@ window.MERCADO = (function () {
 
   const vol = { acao: 0.019, fii: 0.008, etf: 0.012, tesouro: 0.002 };
   const drift = { acao: 0.0004, fii: 0.0002, etf: 0.0004, tesouro: 0.0005 };
+  // Tesouro Direto: cada tipo de título oscila de um jeito (valores por dia útil)
+  //  - Selic: rende perto da taxa Selic (~14,9% ao ano ≈ 0,055% ao dia) e quase não oscila
+  //  - Prefixado: oscila quando os juros futuros mudam (~0,25% ao dia)
+  //  - IPCA+ longo: é o que mais oscila entre os títulos (~0,4% ao dia)
+  function params(tk, tipo) {
+    if (tipo !== "tesouro") return [drift[tipo], vol[tipo]];
+    if (/Selic/i.test(tk)) return [0.00055, 0.00008];
+    if (/Prefixado/i.test(tk)) return [0.0005, 0.0025];
+    if (/IPCA/i.test(tk)) return [0.00045, 0.004];
+    return [drift.tesouro, vol.tesouro];
+  }
 
   function serie(ticker, fim, tipo) {
-    const r = rng("px:" + ticker);
+    const r = rng("px:" + ticker), [dr, vl] = params(ticker, tipo);
     const out = new Array(dias.length); out[dias.length - 1] = fim;
     for (let i = dias.length - 2; i >= 0; i--) {
-      const ret = drift[tipo] + vol[tipo] * gauss(r);
+      const ret = dr + vl * gauss(r);
       out[i] = out[i + 1] / (1 + ret);
     }
     return dias.map((d, i) => [d, +out[i].toFixed(2)]);
@@ -73,7 +84,8 @@ window.MERCADO = (function () {
     if (longas[tk]) return longas[tk];
     const s = cotacoes[tk].serie, tipo = C.ativos[tk].tipo, r = rng("pxl:" + tk), extra = diasLongos.length - s.length, out = new Array(extra);
     let v = s[0][1];
-    for (let i = extra - 1; i >= 0; i--) { v = v / (1 + drift[tipo] + vol[tipo] * gauss(r)); out[i] = [diasLongos[i], +v.toFixed(2)]; }
+    const [dr, vl] = params(tk, tipo);
+    for (let i = extra - 1; i >= 0; i--) { v = v / (1 + dr + vl * gauss(r)); out[i] = [diasLongos[i], +v.toFixed(2)]; }
     return (longas[tk] = out.concat(s));
   }
 
