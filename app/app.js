@@ -1,150 +1,272 @@
-/* App B3 Investidor (PWA) — mesma base de dados, cálculos e visual do site, em formato de aplicativo.
- * Telas: login (Face ID simulado) · Início · Carteira · Proventos · Mercado · Mais (Aprender, Perfil, Relatórios, Ajustes)
- * e telas empilhadas: detalhe do ativo e questionário de perfil.
+/* B3 Investidor — app (PWA), versão 2.
+ * Mesma base de dados, cálculos e visual do site (../js e ../css), em formato de aplicativo de celular.
+ * Abas: Início · Carteira · Proventos · Bolsa · Menu. Telas internas abrem por cima, com botão de voltar.
+ * Cotações de índices, moedas, cripto e ranking da B3 são REAIS (widgets do TradingView); a carteira usa dados de teste.
  */
 (function () {
-  const D = window.B3DATA, C = window.CATALOGO, U = window.U, M = window.MERCADO, CH = window.CH, K = window.CONSOL, CR = window.CRIPTO, RT = window.RENT, P = window.PROV || window.PROVENTOS, F = window.FEED, VD = window.VIDEOS;
-  const DEFAULT_INV = "INV-035";
+  const D = window.B3DATA, C = window.CATALOGO, U = window.U, M = window.MERCADO, CH = window.CH, K = window.CONSOL, CR = window.CRIPTO;
+  const RT = window.RENT, P = window.PROV, F = window.FEED, VD = window.VIDEOS, L = window.LISTADOS || [];
+  const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
   const qs = new URLSearchParams(location.search).get("inv");
   if (qs && D.investidores[qs]) U.store.set("inv", qs);
-  let invId = U.store.get("inv", DEFAULT_INV); if (!D.investidores[invId]) invId = DEFAULT_INV;
-  const $ = (s) => document.querySelector(s);
+  let invId = U.store.get("inv", "INV-035"); if (!D.investidores[invId]) invId = "INV-035";
+
+  // ---------- preferências do app ----------
+  const cfg = () => Object.assign({ bio: true, geo: false, notif: true }, U.store.get("app:cfg", {}));
+  const setCfg = (k, v) => { const c = cfg(); c[k] = v; U.store.set("app:cfg", c); };
+  const nome = () => U.store.get("app:nome", "");
+  const WIDGETS = [["carteira", "Minha carteira"], ["indices", "Índices do mercado"], ["acesso", "Acesso rápido"], ["evolucao", "Evolução patrimonial"], ["ativos", "Seus ativos hoje"], ["eventos", "Próximos eventos"], ["aulas", "Continue aprendendo"], ["noticias", "Notícias e conteúdos"]];
+  function widgets() {
+    const salvo = U.store.get("app:widgets", null), ids = WIDGETS.map((w) => w[0]);
+    const lista = (salvo || ids.map((id) => ({ id, on: true }))).filter((w) => ids.includes(w.id));
+    ids.forEach((id) => { if (!lista.some((w) => w.id === id)) lista.push({ id, on: true }); });
+    return lista;
+  }
 
   // ---------- ícones ----------
   const ic = (d, w = 22) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const I = {
     inicio: ic('<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'),
-    carteira: ic('<path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>'),
+    invest: ic('<path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>'),
     proventos: ic('<circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2s1 1.6 2.5 2 2.5.8 2.5 2-1 2-2.5 2c-1.2 0-2.2-.6-2.6-1.6M12 6v2m0 8v2"/>'),
-    mercado: ic('<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/>'),
-    mais: ic('<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'),
+    bolsa: ic('<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/>'),
+    menu: ic('<path d="M4 6h16M4 12h16M4 18h16"/>'),
     olho: ic('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>', 20),
+    olhoX: ic('<path d="M3 3l18 18M10.6 5.1A10.4 10.4 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/>', 20),
     sino: ic('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/>', 20),
     voltar: ic('<path d="m15 18-6-6 6-6"/>', 24),
     chev: ic('<path d="m9 18 6-6-6-6"/>', 18),
+    busca: ic('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', 18),
+    estrela: ic('<path d="M12 3l2.6 5.6L20 9.3l-4 4 1 5.7-5-2.8-5 2.8 1-5.7-4-4 5.4-.7z"/>', 20),
+    face: ic('<path d="M7 3H5a2 2 0 0 0-2 2v2M17 3h2a2 2 0 0 1 2 2v2M7 21H5a2 2 0 0 1-2-2v-2M17 21h2a2 2 0 0 0 2-2v-2"/><path d="M9 9v1M15 9v1M12 9v4h-1M9 16c1.7 1.3 4.3 1.3 6 0"/>', 52),
   };
-  const TABS = [["inicio", "Início"], ["carteira", "Carteira"], ["proventos", "Proventos"], ["mercado", "Mercado"], ["mais", "Mais"]];
-  // rotas do site (usadas pela assistente) → telas do app
-  const ALIAS = { "visao-geral": "inicio", aprender: "mais/aprender", relatorios: "mais/relatorios", conta: "mais", "para-voce": "mais/aprender", calendario: "proventos", recebimentos: "proventos", tutoriais: "mais" };
+  const TABS = [["inicio", "Início"], ["invest", "Carteira"], ["proventos", "Proventos"], ["bolsa", "Bolsa"], ["menu", "Menu"]];
+  // rotas usadas pela assistente de IA (iguais às do site) → telas do app
+  const ALIAS = { carteira: "invest", "visao-geral": "inicio", mercado: "bolsa", aprender: "aulas", "para-voce": "noticias", relatorios: "relatorios", conta: "menu", tutoriais: "ajuda", recebimentos: "proventos", calendario: "eventos" };
 
-  // ---------- helpers visuais (mesmo padrão do site) ----------
-  const fmtY = (v, eixo) => (U.state.hide ? (eixo ? "•••" : "R$ ••••") : eixo ? U.compacto(v) : U.brl(v));
+  // ---------- helpers visuais ----------
+  const fmtY = (v, eixo) => (U.state.hide ? (eixo ? "•••" : "R$ ••••") : eixo ? (U.compacto ? U.compacto(v) : U.num(v, 0)) : U.brl(v));
   const fmtPctY = (v, eixo) => (eixo ? U.num(v, 0) + "%" : (v >= 0 ? "+" : "") + U.num(v, 2) + "%");
-  const cor = (x) => (x.tipo === "cripto" ? (CR.MOEDAS[x.cod] || {}).cor || "#f7931a" : K.CORES[x.classe] || "#06377b");
-  const temLogo = (x) => x.tipo === "b3" && x.classe !== "Tesouro Direto";
-  const logo = (x) => `<span class="lg" style="background:${cor(x)}">${U.esc(x.tipo === "rf" ? x.cod.slice(0, 3).toUpperCase() : x.cod.replace("Tesouro ", "TD").slice(0, 4))}${temLogo(x) ? `<img src="https://icons.brapi.dev/icons/${encodeURIComponent(x.cod)}.svg" alt="" loading="lazy" onerror="this.remove()">` : ""}</span>`;
   const sinalBrl = (v) => (U.state.hide ? "R$ ••••" : (v >= 0 ? "+" : "−") + U.brl(Math.abs(v)));
+  const PALETA = ["#06377b", "#0e7c86", "#7a3db8", "#c27c0e", "#2e8b57", "#c2410c", "#4f6d9a", "#9b2c5e", "#5f7d1f", "#2a6f97"];
+  const corItem = (x) => (x.tipo === "cripto" ? (CR.MOEDAS[x.cod] || {}).cor || "#f7931a" : K.CORES[x.classe] || "#06377b");
+  const tickerVisivel = (cod) => /^[A-Z0-9]{4}\d{1,2}$/.test(cod);
+  const logoTk = (cod, corBg) => `<span class="lg" style="background:${corBg || "#06377b"}">${U.esc(cod.replace("Tesouro ", "TD").slice(0, 4))}${tickerVisivel(cod) ? `<img src="https://icons.brapi.dev/icons/${encodeURIComponent(cod)}.svg" alt="" loading="lazy" onerror="this.remove()">` : ""}</span>`;
+  const logo = (x) => (x.tipo === "rf" ? `<span class="lg" style="background:${corItem(x)}">${U.esc(x.cod.slice(0, 3).toUpperCase())}</span>` : logoTk(x.cod, corItem(x)));
   const nomeItem = (x) => (x.tipo === "rf" ? x.nome : x.cod);
-  const per = () => U.store.get("periodo", "30D");
-  const PER_TXT = { "7D": "nos últimos 7 dias", "30D": "nos últimos 30 dias", "6M": "nos últimos 6 meses", "12M": "nos últimos 12 meses", "24M": "nos últimos 24 meses", TUDO: "desde o começo" };
-  const linhaItem = (x, dir) => `<a class="ap-row" href="${x.tipo === "rf" ? "#/carteira" : "#/ativo/" + U.slug(x.cod)}">${logo(x)}<div class="grow"><b>${U.esc(nomeItem(x))}</b><span>${U.esc(x.tipo === "rf" ? x.instTxt || "" : x.nome)}</span></div><div class="ap-right">${dir}</div></a>`;
+  const hrefItem = (x) => (x.tipo === "rf" ? "#/invest" : "#/ativo/" + U.slug(x.cod));
+  const row = (href, esq, tit, sub, dir, extra = "") => `<a class="ap-row" href="${href}"${extra}>${esq}<div class="grow"><b>${tit}</b><span>${sub}</span></div><div class="ap-right">${dir}</div></a>`;
+  const sec = (titulo, link, corpo, id) => `<section class="ap-sec"${id ? ` id="${id}"` : ""}><div class="ap-sec-h"><h2>${titulo}</h2>${link || ""}</div>${corpo}</section>`;
+  const seg = (attr, atual, opcoes, cls = "") => `<div class="seg ap-seg ${cls}" role="group">${opcoes.map(([k, t]) => `<button type="button" data-${attr}="${k}" aria-pressed="${k === atual}">${t}</button>`).join("")}</div>`;
+  const vazio = (emoji, titulo, texto, acao = "") => `<div class="ap-vazio"><div class="ap-vazio-ic">${emoji}</div><b>${titulo}</b><p>${texto}</p>${acao}</div>`;
+  const dataBox = (d) => `<div class="date-box"><b>${d.slice(8)}</b><span>${U.MESES[+d.slice(5, 7) - 1]}</span></div>`;
+  const itens = (id) => K.itens(id, true);
+  const total = (id) => itens(id).reduce((a, x) => a + x.valor, 0);
   function variacoes(x) {
     if (x.tipo === "cripto") { const ch = (CR.MOEDAS[x.cod] || {}).ch || {}; return { d1: ch.d1 ?? 0, d7: ch.d7 ?? 0, d30: ch.d30 ?? 0 }; }
-    const c = M.cotacoes[x.cod]; if (!c) return null; const s = c.serie, L = s.length, v = (n) => (s[L - 1][1] / s[L - 1 - n][1] - 1) * 100;
+    const c = M.cotacoes[x.cod]; if (!c) return null; const s = c.serie, n = s.length, v = (k) => (s[n - 1][1] / s[n - 1 - k][1] - 1) * 100;
     return { d1: c.var, d7: v(5), d30: v(21) };
   }
-  const rvItens = (id) => K.itens(id).filter((x) => (x.tipo === "b3" && x.classe !== "Tesouro Direto" && M.cotacoes[x.cod]) || x.tipo === "cripto");
-  const seg = (attr, atual, opcoes) => `<div class="seg ap-seg" role="group">${opcoes.map(([k, t]) => `<button data-${attr}="${k}" aria-pressed="${k === atual}">${t}</button>`).join("")}</div>`;
-  const sec = (titulo, link, corpo) => `<section class="ap-sec"><div class="ap-sec-h"><h2>${titulo}</h2>${link || ""}</div>${corpo}</section>`;
+  function spark(x) {
+    if (x.tipo === "cripto") { const ch = (CR.MOEDAS[x.cod] || {}).ch || {}, p = 100; return [p / (1 + (ch.d30 || 0) / 100), p / (1 + (ch.d7 || 0) / 100), p / (1 + (ch.d1 || 0) / 100), p]; }
+    const c = M.cotacoes[x.cod]; return c ? c.serie.slice(-30).map((s) => s[1]) : null;
+  }
+  const rv = (id) => itens(id).filter((x) => (x.tipo === "b3" && x.classe !== "Tesouro Direto" && M.cotacoes[x.cod]) || x.tipo === "cripto");
+  const infoAtivo = (tk) => { const c = C.ativos[tk]; if (c) return { nome: c.nome, setor: c.setor, tipo: c.tipo, ind: c.ind }; const l = L.find((a) => a[0] === tk); if (l) return { nome: l[1], setor: l[3], tipo: l[2] }; const m = CR.MOEDAS[tk]; return m ? { nome: m.nome, setor: "ETF de Criptomoedas", tipo: "etf" } : null; };
+
+  // ---------- widgets reais do TradingView (carregam quando aparecem na tela) ----------
+  function tv(el, tipo, conf) {
+    if (!el) return;
+    el.innerHTML = '<div class="tv-load">Carregando cotações ao vivo…</div>';
+    const montar = () => {
+      const box = document.createElement("div"); box.className = "tradingview-widget-container"; box.style.height = "100%";
+      const w = document.createElement("div"); w.className = "tradingview-widget-container__widget"; w.style.height = "100%"; box.appendChild(w);
+      const s = document.createElement("script"); s.async = true; s.src = `https://s3.tradingview.com/external-embedding/embed-widget-${tipo}.js`;
+      s.text = JSON.stringify(Object.assign({ locale: "br", colorTheme: "light", isTransparent: true, width: "100%", height: "100%" }, conf));
+      box.appendChild(s); el.innerHTML = ""; el.appendChild(box);
+    };
+    if (!("IntersectionObserver" in window)) return montar();
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); montar(); } }, { root: $("#app"), rootMargin: "300px" });
+    io.observe(el);
+  }
+  const SIMBOLOS = {
+    Brasil: [["BMFBOVESPA:IBOV", "Ibovespa"], ["BMFBOVESPA:IFIX", "IFIX"], ["BMFBOVESPA:SMLL", "Small Caps"], ["BMFBOVESPA:IDIV", "Dividendos"]],
+    EUA: [["FOREXCOM:SPXUSD", "S&P 500"], ["FOREXCOM:NSXUSD", "Nasdaq 100"], ["FOREXCOM:DJI", "Dow Jones"]],
+    Moedas: [["FX_IDC:USDBRL", "Dólar"], ["FX_IDC:EURBRL", "Euro"], ["FX_IDC:GBPBRL", "Libra"], ["FX:EURUSD", "Euro/Dólar"]],
+    Cripto: [["BINANCE:BTCBRL", "Bitcoin"], ["BINANCE:ETHBRL", "Ethereum"], ["BINANCE:SOLBRL", "Solana"]],
+  };
+  const fita = (el) => tv(el, "ticker-tape", { displayMode: "adaptive", showSymbolLogo: true, symbols: [].concat(SIMBOLOS.Brasil.slice(0, 2), SIMBOLOS.EUA, SIMBOLOS.Moedas.slice(0, 2), SIMBOLOS.Cripto.slice(0, 2)).map(([s, t]) => ({ proName: s, title: t })) });
 
   // ======================================================================
   // TELAS
   // ======================================================================
   const T = {};
 
-  // ---------- Login (Face ID simulado) ----------
+  // ---------- Entrada ----------
   T.login = {
     semAbas: true,
-    html: () => `<div class="ap-login"><img src="../assets/b3-logo.png" alt="B3" class="ap-login-logo"><h1>Área do Investidor</h1><p>Tudo o que você tem, em um só lugar.</p>
-      <button class="ap-faceid" id="faceId" aria-label="Entrar com Face ID"><span class="ap-face">${ic('<path d="M7 3H5a2 2 0 0 0-2 2v2M17 3h2a2 2 0 0 1 2 2v2M7 21H5a2 2 0 0 1-2-2v-2M17 21h2a2 2 0 0 0 2-2v-2"/><path d="M9 9v1M15 9v1M12 9v4h-1M9 16c1.7 1.3 4.3 1.3 6 0"/>', 54)}</span><b>Entrar com Face ID</b></button>
-      <button class="btn ap-cpf" id="entrarCpf">Entrar com CPF e senha</button><p class="small muted">Protótipo · dados de teste · não é o app oficial</p></div>`,
+    html: () => `<div class="ap-login"><img src="../assets/b3-logo.png" alt="B3" class="ap-login-logo"><h1>Área do Investidor</h1><p>Tudo o que você tem na bolsa, em um só lugar.</p>
+      ${cfg().bio ? `<button class="ap-faceid" id="faceId" aria-label="Entrar com Face ID"><span class="ap-face">${I.face}</span><b>Entrar com Face ID</b></button>` : ""}
+      <button class="btn ap-cpf" id="entrarCpf">Entrar com CPF e senha</button><p class="small ap-login-nota">Protótipo · dados de teste · não é o app oficial da B3</p></div>`,
     after() {
-      const entrar = (btn) => { btn.classList.add("lendo"); setTimeout(() => { U.store.set("app:logado", true); go("#/inicio"); }, 900); };
-      $("#faceId").onclick = (e) => entrar(e.currentTarget);
-      $("#entrarCpf").onclick = () => abrirSheet(`<h2>Entrar com CPF</h2><label class="ap-field">CPF<input inputmode="numeric" placeholder="000.000.000-00" id="cpfIn"></label><label class="ap-field">Senha<input type="password" placeholder="••••••" id="senhaIn"></label><button class="btn primary ap-full" id="cpfOk">Entrar</button><p class="small muted">Simulação: qualquer valor funciona. Não use dados reais.</p>`, () => { $("#cpfOk").onclick = () => { fecharSheet(); U.store.set("app:logado", true); go("#/inicio"); }; });
+      const fb = $("#faceId"); if (fb) fb.onclick = () => { fb.classList.add("lendo"); setTimeout(entrou, 900); };
+      $("#entrarCpf").onclick = () => abrirSheet(`<h2>Entrar com CPF</h2><label class="ap-field">CPF<input inputmode="numeric" placeholder="000.000.000-00" id="cpfIn" autocomplete="off"></label><label class="ap-field">Senha<input type="password" placeholder="••••••" id="senhaIn" autocomplete="off"></label><button class="btn primary ap-full" id="cpfOk">Entrar</button><p class="small muted">Simulação: qualquer valor funciona. Não use seus dados reais.</p>`, () => { $("#cpfOk").onclick = () => { fecharSheet(); entrou(); }; });
     },
   };
+  function entrou() {
+    U.store.set("app:logado", true); go("#/inicio");
+    if (!nome()) setTimeout(() => abrirSheet(`<h2>Como podemos te chamar?</h2><p class="muted">Vamos usar o seu nome no início do app.</p><label class="ap-field">Seu nome<input id="nomeIn" maxlength="24" placeholder="Ex.: Nicolas" autocomplete="given-name"></label><button class="btn primary ap-full" id="nomeOk">Continuar</button><button class="btn ghost ap-full" id="nomePular">Agora não</button>`, () => {
+      $("#nomeOk").onclick = () => { const v = $("#nomeIn").value.trim(); U.store.set("app:nome", v || " "); fecharSheet(); render(); };
+      $("#nomePular").onclick = () => { U.store.set("app:nome", " "); fecharSheet(); };
+    }), 350);
+  }
 
   // ---------- Início ----------
+  const W = {}; // blocos do Início (personalizáveis)
+  W.carteira = (id) => {
+    const res = K.resultado(id, "30D"), up = res.ganho >= 0, cl = classes(id);
+    return `<a class="card ap-card ap-wcart" href="#/invest"><div class="ap-wcart-t"><div><span class="muted small">Minha carteira</span><b class="ap-big">${U.brl(res.fim)}</b><span class="${up ? "pos" : "neg"}">${up ? "▲" : "▼"} ${sinalBrl(res.ganho)} (${up ? "+" : ""}${U.num(res.pct, 2)}%) <span class="muted">em 30 dias</span></span></div><div class="ap-mini-donut" id="wDonut"></div></div>
+      <div class="ap-barra">${cl.map((c) => `<i style="width:${c.pct}%;background:${c.cor}" title="${c.nome}"></i>`).join("")}</div><div class="ap-leg">${cl.slice(0, 4).map((c) => `<span><i style="background:${c.cor}"></i>${c.nome} ${U.num(c.pct, 0)}%</span>`).join("")}</div></a>`;
+  };
+  W.indices = () => sec("Índices do mercado", '<a href="#/bolsa">Bolsa →</a>', `<div class="card ap-card ap-fita" id="wFita"></div>`);
+  W.acesso = () => sec("Acesso rápido", "", `<div class="ap-acoes">${[["#/extrato", "🧾", "Extrato"], ["#/proventos", "💰", "Proventos"], ["#/graficos", "📈", "Rentab."], ["#/bolsa", "🏛️", "Bolsa"], ["#/aulas", "🎓", "Aulas"], ["#/eventos", "📅", "Eventos"], ["#/relatorios", "📄", "Relatórios"], ["ia", "✦", "Pergunte"]].map(([h, e, t]) => (h === "ia" ? `<button type="button" data-ask="Como está minha carteira hoje?"><span>${e}</span>${t}</button>` : `<a href="${h}"><span>${e}</span>${t}</a>`)).join("")}</div>`);
+  W.evolucao = (id) => { const p = U.store.get("app:perEvo", "6M"); return sec("Evolução patrimonial", "", `<div class="card ap-card"><div class="chart" id="wEvo"></div>${seg("evo", p, [["7D", "7D"], ["30D", "30D"], ["6M", "6M"], ["12M", "12M"], ["24M", "2A"], ["TUDO", "Tudo"]])}</div>`); };
+  W.ativos = (id) => {
+    const ls = rv(id).map((x) => Object.assign({ x }, variacoes(x))).sort((a, b) => b.d1 - a.d1); if (!ls.length) return "";
+    return sec("Seus ativos hoje", '<a href="#/bolsa">Ver todos</a>', `<div class="card ap-card"><div class="ap-duo"><div class="alert ok"><span class="ic">📈</span><div><b>${U.esc(ls[0].x.cod)}</b><p>${U.sinal(ls[0].d1)}</p></div></div><div class="alert"><span class="ic">📉</span><div><b>${U.esc(ls.at(-1).x.cod)}</b><p>${U.sinal(ls.at(-1).d1)}</p></div></div></div>
+      ${ls.slice(0, 3).map((l) => row(hrefItem(l.x), logo(l.x), U.esc(l.x.cod), U.esc(l.x.nome), `${U.sinal(l.d1)}<span>hoje</span>`)).join("")}</div>`);
+  };
+  W.eventos = (id) => {
+    const ev = eventos(id).slice(0, 3);
+    return sec("Próximos eventos", '<a href="#/eventos">Agenda</a>', `<div class="card ap-card">${ev.length ? ev.map(linhaEvento).join("") : vazio("📅", "Nada marcado", "Quando seus ativos tiverem proventos ou assembleias, eles aparecem aqui.")}</div>`);
+  };
+  W.aulas = () => {
+    const f = VD.feitos(), prox = VD.AULAS.find((a) => !f.has(a.id)) || VD.AULAS[0];
+    return sec("Continue aprendendo", '<a href="#/aulas">Aulas</a>', `<button type="button" class="card ap-card ap-aula" data-video="${prox.id}"><span class="ap-aula-th" style="background:${prox.cor}">${prox.emoji}<i>▶</i></span><div class="grow"><span class="muted small">${f.size} de ${VD.AULAS.length} aulas · ${VD.xp()} XP</span><b>${U.esc(prox.titulo)}</b><span class="muted small">${prox.dur} · termina com um quiz</span></div></button>`);
+  };
+  W.noticias = (id) => {
+    const its = F.montar(id).itens.filter((i) => i.grupo === "aprender").slice(0, 3);
+    return sec("Notícias e conteúdos", '<a href="#/noticias">Ver mais</a>', `<div class="card ap-card">${its.map(linhaConteudo).join("")}</div>`);
+  };
+  function classes(id) {
+    const o = {}; itens(id).forEach((x) => (o[x.classe] = (o[x.classe] || 0) + x.valor)); const t = Object.values(o).reduce((a, b) => a + b, 0) || 1;
+    return Object.entries(o).map(([k, v]) => ({ nome: K.ROTULO[k] || k, valor: v, pct: (v / t) * 100, cor: K.CORES[k] || "#888" })).sort((a, b) => b.valor - a.valor);
+  }
+  const linhaConteudo = (c) => { const es = C.esferas[c.esfera] || C.esferas.area; const emo = { Curso: "🎓", Artigo: "📰", Vídeo: "🎬", Guia: "📘", Simulador: "🧮", Serviço: "🛎️", Notícia: "🗞️" }[c.formato] || "✨"; return `<a class="ap-row" href="${c.url}"${c.url.startsWith("http") ? ' target="_blank" rel="noopener"' : ""}><span class="lg" style="background:${es.cor};font-size:20px">${emo}</span><div class="grow"><b class="wrap2">${U.esc(c.titulo)}</b><span>${U.esc(es.nome)} · ${U.esc(c.formato)}${c.dur && c.dur !== "—" ? " · " + c.dur : ""}</span></div><div class="ap-right">${I.chev}</div></a>`; };
+
   T.inicio = {
     titulo: "Início",
-    html({ id, r }) {
-      const p = per(), res = K.resultado(id, p), up = res.ganho >= 0, its = K.itens(id), classes = K.porClasse(id);
-      const rv = rvItens(id).map((x) => Object.assign({ x }, variacoes(x))).sort((a, b) => b.d1 - a.d1);
-      const prox = (P ? P.lancamentos(id).filter((l) => l.status !== "pago") : r.anunciados.map((a) => ({ tk: a.tk, tipo: a.tp, liq: a.valor, pagamento: a.data }))).slice().sort((a, b) => (a.pagamento < b.pagamento ? -1 : 1)).slice(0, 3);
-      return `<section class="hero ap-hero"><div class="lbl">Saldo total da carteira ${U.info("Soma de tudo o que está nas suas contas conectadas: B3, renda fixa e fundos das corretoras e ETFs de Criptomoedas.")}</div>
-          <div class="saldo">${U.brl(res.fim)}</div>
-          <div class="ganho ${up ? "up" : "down"}"><span aria-hidden="true">${up ? "▲" : "▼"}</span> ${sinalBrl(res.ganho)} <span style="opacity:.85">(${up ? "+" : ""}${U.num(res.pct, 2)}%)</span></div>
-          <div class="hero-sub">${up ? "Você ganhou" : "Sua carteira caiu"} ${PER_TXT[p] || ""}</div>
-          <div class="chart" id="chHero" style="margin-top:8px"></div>
-          ${seg("per", p, Object.keys(K.PERIODOS).filter((k) => k !== "TUDO").map((k) => [k, k]))}</section>
-        <div class="ap-acoes">${[["#/proventos", "💰", "Proventos"], ["#/carteira/rentabilidade", "📈", "Rentab."], ["#/mais/relatorios", "📄", "Extrato"], ["ia", "✦", "Pergunte"]].map(([h, e, t]) => h === "ia" ? `<button data-ask="Como está minha carteira hoje?"><span>${e}</span>${t}</button>` : `<a href="${h}"><span>${e}</span>${t}</a>`).join("")}</div>
-        ${sec("Minha carteira", '<a href="#/carteira">Ver tudo</a>', `<div class="card ap-card"><div class="ap-donut"><div id="dHome"></div><div class="legend-big">${classes.map((c) => `<div class="row"><span class="dot" style="background:${c.cor}"></span>${c.nome}<b>${U.num(c.pct, 1)}%</b></div>`).join("")}</div></div>
-          ${its.slice(0, 4).map((x) => linhaItem(x, `<b>${U.brl(x.valor)}</b><span>${U.num(x.pct, 1)}%</span>`)).join("")}</div>`)}
-        ${rv.length ? sec("Seus ativos hoje", '<a href="#/mercado">Ver todos</a>', `<div class="card ap-card"><div class="ap-duo"><div class="alert ok"><span class="ic">📈</span><div><b>${U.esc(rv[0].x.cod)}</b><p>${U.sinal(rv[0].d1)}</p></div></div><div class="alert"><span class="ic">📉</span><div><b>${U.esc(rv.at(-1).x.cod)}</b><p>${U.sinal(rv.at(-1).d1)}</p></div></div></div>
-          ${rv.slice(0, 4).map((l) => linhaItem(l.x, `${U.sinal(l.d1)}<span>hoje</span>`)).join("")}</div>`) : ""}
-        ${sec("Próximos recebimentos", '<a href="#/proventos">Ver todos</a>', `<div class="card ap-card">${prox.length ? prox.map((l) => `<div class="list-item"><div class="date-box"><b>${l.pagamento.slice(8)}</b><span>${U.MESES[+l.pagamento.slice(5, 7) - 1]}</span></div><div class="grow"><div class="t">${U.esc(l.tk)}</div><div class="s">${U.esc(U.rotuloProv(l.tipo))}</div></div><b class="num">${U.brl(l.liq)}</b></div>`).join("") : '<div class="muted">Nenhum provento anunciado agora.</div>'}</div>`)}`;
+    html({ id }) {
+      const res30 = K.resultado(id, "30D"), rec90 = P ? P.recebido(id, 3) : 0, n = nome().trim();
+      const frase = Math.abs(res30.pct) < 0.05 ? "Seu patrimônio não teve alterações relevantes nos últimos 30 dias." : `Seu patrimônio ${res30.ganho >= 0 ? "subiu" : "caiu"} <b>${U.brl(Math.abs(res30.ganho))}</b> (${res30.ganho >= 0 ? "+" : "−"}${U.num(Math.abs(res30.pct), 2)}%) nos últimos 30 dias.`;
+      const hj = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }), hoje = hj.charAt(0).toUpperCase() + hj.slice(1);
+      return `<section class="ap-ola"><span class="muted small">${hoje}</span><h1>Olá${n ? ", " + U.esc(n) : ""}! 👋</h1><p>${frase}</p><p>${rec90 > 0 ? `Você recebeu <b>${U.brl(rec90)}</b> em proventos nos últimos 90 dias.` : "Você não recebeu proventos nos últimos 90 dias."}</p></section>
+        ${widgets().filter((w) => w.on && W[w.id]).map((w) => W[w.id](id)).join("")}
+        <button type="button" class="btn ghost ap-full ap-personalizar" id="personalizar">⚙️ Personalizar tela inicial</button>`;
     },
     after({ id }) {
-      const p = per(), res = K.resultado(id, p), up = res.ganho >= 0;
-      CH.linha($("#chHero"), { series: [{ nome: "Saldo", cor: up ? "#8ff0b5" : "#ffb4ad", pontos: res.serie }], area: true, fmtY, fmtX: (d, l) => (l ? U.data(d) : U.dataCurta(d)), altura: 150, label: "Evolução do saldo" });
-      CH.rosca($("#dHome"), K.porClasse(id), { centro: String(K.porClasse(id).length), sub: "classes" });
-      document.querySelectorAll("[data-per]").forEach((b) => (b.onclick = () => { U.store.set("periodo", b.dataset.per); render(); }));
+      const dn = $("#wDonut"); if (dn) CH.rosca(dn, classes(id), { centro: "", sub: "" });
+      fita($("#wFita"));
+      const evo = $("#wEvo"); if (evo) { const p = U.store.get("app:perEvo", "6M"), r = K.resultado(id, p), up = r.ganho >= 0; CH.linha(evo, { series: [{ nome: "Patrimônio", cor: up ? "#137a43" : "#b3261e", pontos: r.serie }], area: true, fmtY, fmtX: (d, l) => (l ? U.data(d) : p === "7D" || p === "30D" ? U.dataCurta(d) : U.mesAno(d)), altura: 170 }); }
+      $$("[data-evo]").forEach((b) => (b.onclick = () => { U.store.set("app:perEvo", b.dataset.evo); render(true); }));
+      $("#personalizar").onclick = personalizar;
+    },
+  };
+  function personalizar() {
+    const desenhar = () => {
+      const ls = widgets();
+      $("#sheet").innerHTML = `<div class="ap-grab"></div><h2>Personalizar tela inicial</h2><p class="muted small">Ligue, desligue e mude a ordem dos blocos.</p><div class="ap-perso">${ls.map((w, i) => `<div class="ap-perso-i"><button type="button" class="ap-switch" data-tg="${w.id}" aria-pressed="${w.on}" aria-label="Mostrar ${WIDGETS.find((x) => x[0] === w.id)[1]}"><i></i></button><span class="grow">${WIDGETS.find((x) => x[0] === w.id)[1]}</span><button type="button" class="ap-ib sm" data-up="${i}" ${i ? "" : "disabled"} aria-label="Subir">↑</button><button type="button" class="ap-ib sm" data-dn="${i}" ${i < ls.length - 1 ? "" : "disabled"} aria-label="Descer">↓</button></div>`).join("")}</div><div class="ap-2btn"><button type="button" class="btn" id="psReset">Restaurar padrão</button><button type="button" class="btn primary" id="psOk">Pronto</button></div>`;
+      const salvar = (l) => { U.store.set("app:widgets", l); desenhar(); render(true); };
+      $$("[data-tg]").forEach((b) => (b.onclick = () => { const l = widgets(); const w = l.find((x) => x.id === b.dataset.tg); w.on = !w.on; salvar(l); }));
+      $$("[data-up]").forEach((b) => (b.onclick = () => { const l = widgets(), i = +b.dataset.up; [l[i - 1], l[i]] = [l[i], l[i - 1]]; salvar(l); }));
+      $$("[data-dn]").forEach((b) => (b.onclick = () => { const l = widgets(), i = +b.dataset.dn; [l[i + 1], l[i]] = [l[i], l[i + 1]]; salvar(l); }));
+      $("#psReset").onclick = () => { U.store.set("app:widgets", null); desenhar(); render(true); };
+      $("#psOk").onclick = fecharSheet;
+    };
+    abrirSheet("", desenhar);
+  }
+
+  // ---------- Carteira ----------
+  const GRUPO_PROD = (x) => (x.tipo === "cripto" ? "ETFs de Criptomoedas" : x.classe === "Tesouro Direto" ? "Tesouro Direto" : x.classe === "Fundos" ? "Fundos" : U.rotuloTipo(x.sub));
+  T.invest = {
+    titulo: "Carteira",
+    html({ id }) {
+      const its = itens(id), tot = its.reduce((a, x) => a + x.valor, 0);
+      if (!its.length) return vazio("💼", "Sua carteira está vazia", "Quando você tiver investimentos registrados na B3 ou em contas conectadas, eles aparecem aqui.", '<a class="btn primary" href="#/aulas">Aprender a investir</a>');
+      const p = U.store.get("app:perCart", "30D"), res = K.resultado(id, p), up = res.ganho >= 0, visao = U.store.get("app:visao", "produto");
+      let grupos;
+      if (visao === "classe") grupos = classes(id);
+      else if (visao === "inst") grupos = K.porCorretora(id).filter((i) => i.valor > 0).map((i) => ({ nome: i.nome, valor: i.valor, pct: i.pct, cor: i.cor, n: i.qtd }));
+      else { const o = {}; its.forEach((x) => { const k = GRUPO_PROD(x); o[k] = (o[k] || 0) + x.valor; }); grupos = Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v], i) => ({ nome: k, valor: v, pct: (v / tot) * 100, cor: PALETA[i % PALETA.length] })); }
+      const rfModo = U.store.get("rf:modo", "junto"), ehRF = (x) => x.classe === "Tesouro Direto" || (x.tipo === "rf" && x.classe === "Renda fixa");
+      const ordem = ["Ações", "FIIs", "ETFs", "ETFs de Criptomoedas"].concat(rfModo === "junto" ? ["Renda fixa"] : ["Tesouro Direto", "CDB", "LCI", "LCA", "Debênture"]).concat(["Fundos"]);
+      const chave = (x) => (rfModo === "junto" && ehRF(x) ? "Renda fixa" : GRUPO_PROD(x));
+      return `<section class="hero ap-hero ap-hero-cart"><div class="lbl">Patrimônio total ${U.info("Soma de tudo o que está registrado em seu nome na B3 e nas contas conectadas. Variação de mercado no período, sem contar aportes.")}</div><div class="saldo">${U.brl(tot)}</div>
+          <div class="ganho ${up ? "up" : "down"}">${up ? "▲" : "▼"} ${sinalBrl(res.ganho)} (${up ? "+" : ""}${U.num(res.pct, 2)}%)</div>${seg("pcart", p, [["7D", "7D"], ["30D", "30D"], ["12M", "12M"], ["TUDO", "Tudo"]])}</section>
+        <div class="ap-acoes ap-acoes3"><a href="#/extrato"><span>🧾</span>Extrato</a><a href="#/graficos"><span>📈</span>Gráficos</a><a href="#/proventos"><span>💰</span>Proventos</a></div>
+        ${sec("Distribuição", "", `<div class="card ap-card">${seg("visao", visao, [["produto", "Produto"], ["classe", "Classe"], ["inst", "Instituição"]])}<div class="ap-donut"><div id="dCart"></div><div class="legend-big">${grupos.map((g) => `<div class="row"><span class="dot" style="background:${g.cor}"></span><span class="grow">${U.esc(g.nome)}</span><b>${U.num(g.pct, 1)}%</b></div>`).join("")}</div></div></div>`)}
+        <div class="ap-rfmodo"><span class="small muted">Renda fixa:</span>${seg("rf", rfModo, [["junto", "Tudo junto"], ["produto", "Por produto"]])}</div>
+        ${ordem.map((t) => { const g = its.filter((x) => chave(x) === t); if (!g.length) return ""; const tg = g.reduce((a, x) => a + x.valor, 0);
+          return sec(t, `<span class="small muted">${U.brl(tg)} · ${U.num((tg / tot) * 100, 1)}%</span>`, `<div class="card ap-card">${g.map((x) => {
+            if (x.tipo === "rf" || x.classe === "Tesouro Direto") return row(hrefItem(x), logo(x), U.esc(nomeItem(x)), U.esc(x.tipo === "rf" ? x.instTxt || x.corretora || "" : x.nome), `<b>${U.brl(x.valor)}</b><span>${U.num(x.pct, 1)}%</span>`);
+            const rp = RT.posicao(id, x);
+            return row(hrefItem(x), logo(x), U.esc(x.cod), `${U.qtd(x.q)} cotas · PM ${U.num(rp.pm, 2)}`, `<b>${U.brl(x.valor)}</b>${U.sinal(rp.total)}`);
+          }).join("")}</div>`); }).join("")}
+        <p class="small muted ap-nota">Variação desde a compra, somando proventos · preço médio simulado</p>`;
+    },
+    after({ id }) {
+      const el = $("#dCart"); if (el) { const v = U.store.get("app:visao", "produto"), its = itens(id), tot = its.reduce((a, x) => a + x.valor, 0); let g;
+        if (v === "classe") g = classes(id); else if (v === "inst") g = K.porCorretora(id).filter((i) => i.valor > 0); else { const o = {}; its.forEach((x) => { const k = GRUPO_PROD(x); o[k] = (o[k] || 0) + x.valor; }); g = Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, vv], i) => ({ nome: k, valor: vv, pct: (vv / tot) * 100, cor: PALETA[i % PALETA.length] })); }
+        CH.rosca(el, g, { centro: String(g.length), sub: v === "inst" ? "contas" : v === "classe" ? "classes" : "produtos" }); }
+      $$("[data-visao]").forEach((b) => (b.onclick = () => { U.store.set("app:visao", b.dataset.visao); render(true); }));
+      $$("[data-pcart]").forEach((b) => (b.onclick = () => { U.store.set("app:perCart", b.dataset.pcart); render(true); }));
+      $$("[data-rf]").forEach((b) => (b.onclick = () => { U.store.set("rf:modo", b.dataset.rf); render(true); }));
     },
   };
 
-  // ---------- Carteira ----------
-  T.carteira = {
-    titulo: "Carteira",
-    html({ id, r, params }) {
-      const aba = params[0] || "ativos", its = K.itens(id), total = its.reduce((a, x) => a + x.valor, 0);
-      let corpo = "";
-      if (aba === "ativos") {
-        const rfModo = U.store.get("rf:modo", "junto"), ehRF = (x) => x.classe === "Tesouro Direto" || (x.tipo === "rf" && x.classe === "Renda fixa");
-        const subs = [...new Set(its.filter((x) => x.tipo === "rf" && x.classe === "Renda fixa").map((x) => x.sub))];
-        const grupos = [["Ações", (x) => x.tipo === "b3" && x.sub === "Acoes"], ["FIIs", (x) => x.tipo === "b3" && x.sub === "FII"], ["ETFs", (x) => x.tipo === "b3" && x.sub === "ETF"], ["ETFs de Criptomoedas", (x) => x.tipo === "cripto"]]
-          .concat(rfModo === "junto" ? [["Renda fixa", ehRF]] : [["Tesouro Direto", (x) => x.classe === "Tesouro Direto"]].concat(subs.map((s) => [U.rotuloTipo(s), (x) => x.tipo === "rf" && x.classe === "Renda fixa" && x.sub === s])))
-          .concat([["Fundos", (x) => x.classe === "Fundos"]]);
-        corpo = (its.some(ehRF) ? `<div class="ap-rfmodo"><span class="small muted">Renda fixa:</span>${seg("rf", rfModo, [["junto", "Tudo junto"], ["produto", "Por produto"]])}</div>` : "") + grupos.map(([t, f]) => {
-          const g = its.filter(f); if (!g.length) return ""; const tot = g.reduce((a, x) => a + x.valor, 0);
-          return sec(t, `<span class="small muted">${U.brl(tot)} · ${U.num((tot / total) * 100, 1)}%</span>`, `<div class="card ap-card">${g.map((x) => {
-            if (x.tipo === "rf" || x.classe === "Tesouro Direto") return linhaItem(x, `<b>${U.brl(x.valor)}</b><span>${U.num(x.pct, 1)}%</span>`);
-            const rp = RT.posicao(id, x);
-            return linhaItem(x, `<b>${U.brl(x.valor)}</b>${U.sinal(rp.total)}<span>PM R$ ${U.num(rp.pm, 2)}</span>`);
-          }).join("")}</div>`);
-        }).join("") + '<p class="small muted ap-nota">Variação desde a compra, somando proventos · preço médio simulado</p>';
-      } else if (aba === "distribuicao") {
-        const inst = K.porInstituicao(id);
-        corpo = sec("Por classe", "", `<div class="card ap-card"><div class="ap-donut"><div id="dCl"></div><div class="legend-big">${K.porClasse(id).map((c) => `<div class="row"><span class="dot" style="background:${c.cor}"></span>${c.nome}<b>${U.num(c.pct, 1)}%</b></div>`).join("")}</div></div></div>`)
-          + sec("Por conta", "", `<div class="card ap-card">${inst.map((i) => `<div style="margin:8px 0 14px"><div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px"><span><b>${i.nome}</b> <span class="small muted">${i.tipo}</span></span><b class="num">${U.brl(i.valor)}</b></div><div class="bar" style="height:9px"><i style="width:${i.pct}%;background:${i.cor}"></i></div></div>`).join("")}</div>`);
-      } else if (aba === "rentabilidade") {
-        const sel = U.store.get("rent:idx2", ["cdi", "ibov", "usd"]).filter((k) => RT.INDICES[k]);
-        const av = aportes(r), cresc = av.fim - av.ini;
-        corpo = sec("Rentabilidade × índices", "", `<div class="card ap-card"><div class="idx-sel ap-idx">${Object.entries(RT.INDICES).map(([k, ix]) => `<button type="button" class="chip-tg" data-idx="${k}" aria-pressed="${sel.includes(k)}"><i style="background:${ix.cor}"></i>${ix.nome}</button>`).join("")}</div><div class="chart" id="chRent"></div>
-            <div class="ap-kpis">${[["Sua carteira", r.rent.at(-1)[1], "#06377b"], ["+ proventos", r.rentProv.at(-1)[1], "#137a43"]].concat(sel.map((k) => [RT.INDICES[k].nome, RT.total12(k), RT.INDICES[k].cor])).map(([n, v, c]) => `<div><span><i style="background:${c}"></i>${n}</span>${U.sinal(v)}</div>`).join("")}</div></div>`)
-          + sec("Aportes × rendimento", "", `<div class="card ap-card"><p class="small muted" style="margin:0 0 6px">A distância entre as linhas é o que seus investimentos renderam.</p><div class="chart" id="chAportes"></div>
-            <div class="ap-kpis"><div><span>Crescimento 12m</span><b>${U.brl(cresc)}</b></div><div><span>Veio de aportes</span><b>${U.brl(av.aportes)}</b></div><div><span>Veio de rendimento</span><b class="${av.rend >= 0 ? "pos" : "neg"}">${U.brl(av.rend)}</b></div></div></div>`);
-      }
-      return seg("cab", aba, [["ativos", "Ativos"], ["distribuicao", "Distribuição"], ["rentabilidade", "Rentabilidade"]]) + corpo;
+  // ---------- Extrato ----------
+  T.extrato = {
+    empilhada: true, titulo: () => "Extrato",
+    html({ id, r }) {
+      const per = U.store.get("app:extPer", "180"), fil = U.store.get("app:extFil", "tudo"), de = per === "tudo" ? "0000" : M.addDays(M.BASE, -+per);
+      const ls = [];
+      if (fil !== "prov") r.inv.mov.forEach((m) => { if (m[0] >= de) ls.push({ d: m[0], tk: m[2], t: m[3] === "Compra" ? (m[4] === "Aplicacao" ? "Aplicação" : "Compra") : m[4] === "Resgate" ? "Resgate" : "Venda", det: `${U.qtd(m[5])} × R$ ${U.num(m[6], 2)}`, v: m[3] === "Compra" ? -m[7] : m[7] }); });
+      if (fil !== "mov") (P ? P.lancamentos(id) : []).forEach((l) => { if (l.status === "pago" && l.pagamento >= de && l.pagamento <= M.BASE) ls.push({ d: l.pagamento, tk: l.tk, t: U.rotuloProv(l.tipo), det: "Provento creditado", v: l.liq }); });
+      ls.sort((a, b) => (a.d < b.d ? 1 : -1));
+      const meses = {}; ls.forEach((l) => (meses[l.d.slice(0, 7)] = meses[l.d.slice(0, 7)] || []).push(l));
+      const ent = ls.filter((l) => l.v > 0).reduce((a, l) => a + l.v, 0), sai = ls.filter((l) => l.v < 0).reduce((a, l) => a - l.v, 0);
+      return `${seg("extper", per, [["30", "30 dias"], ["90", "3 meses"], ["180", "6 meses"], ["365", "12 meses"], ["tudo", "Tudo"]])}${seg("extfil", fil, [["tudo", "Tudo"], ["mov", "Compras e vendas"], ["prov", "Proventos"]], "ap-seg2")}
+        <div class="ap-duo"><div class="card ap-kpi"><span>Entrou</span><b class="pos">${U.brl(ent)}</b></div><div class="card ap-kpi"><span>Saiu</span><b class="neg">${U.brl(sai)}</b></div></div>
+        ${ls.length ? Object.entries(meses).map(([k, g]) => sec(new Date(k + "-15").toLocaleDateString("pt-BR", { month: "long", year: "numeric" }), "", `<div class="card ap-card">${g.map((l) => row("#/ativo/" + U.slug(l.tk), dataBox(l.d), `${U.esc(l.t)} · ${U.esc(l.tk)}`, U.esc(l.det), `<b class="${l.v >= 0 ? "pos" : ""}">${l.v >= 0 ? "+" : "−"} ${U.brl(Math.abs(l.v))}</b>`)).join("")}</div>`)).join("") : vazio("🧾", "Nada nesse período", "Tente um período maior.")}
+        <button type="button" class="btn ap-full" id="extCsv">⬇ Baixar extrato (CSV)</button>`;
     },
-    after({ id, r, params }) {
-      const aba = params[0] || "ativos";
-      document.querySelectorAll("[data-cab]").forEach((b) => (b.onclick = () => go("#/carteira/" + b.dataset.cab)));
-      document.querySelectorAll("[data-rf]").forEach((b) => (b.onclick = () => { U.store.set("rf:modo", b.dataset.rf); render(); }));
-      if (aba === "distribuicao") CH.rosca($("#dCl"), K.porClasse(id), { centro: U.state.hide ? "•••" : U.compacto(K.itens(id).reduce((a, x) => a + x.valor, 0)), sub: "total em R$" });
-      if (aba === "rentabilidade") {
-        const sel = U.store.get("rent:idx2", ["cdi", "ibov", "usd"]).filter((k) => RT.INDICES[k]), datas = r.rent.map((x) => x[0]);
-        CH.linha($("#chRent"), { series: [{ nome: "Sua carteira", cor: "#06377b", pontos: r.rent }, { nome: "+ proventos", cor: "#137a43", pontos: r.rentProv }].concat(sel.map((k) => ({ nome: RT.INDICES[k].nome, cor: RT.INDICES[k].cor, pontos: RT.acumulado(k, datas), tracejado: true }))), fmtY: fmtPctY, fmtX: (d, l) => (l ? U.data(d) : U.mesAno(d)), altura: 220 });
-        const av = aportes(r);
-        CH.linha($("#chAportes"), { series: [{ nome: "Patrimônio", cor: "#06377b", pontos: r.evol }, { nome: "Aportado", cor: "#c27c0e", pontos: av.aportado, tracejado: true }], area: true, fmtY, fmtX: (d, l) => (l ? U.data(d) : U.mesAno(d)), altura: 200, legenda: true });
-        document.querySelectorAll("[data-idx]").forEach((b) => (b.onclick = () => { const s = U.store.get("rent:idx2", ["cdi", "ibov", "usd"]), k = b.dataset.idx; U.store.set("rent:idx2", s.includes(k) ? s.filter((x) => x !== k) : s.concat(k)); render(); }));
-      }
+    after({ id, r }) {
+      $$("[data-extper]").forEach((b) => (b.onclick = () => { U.store.set("app:extPer", b.dataset.extper); render(true); }));
+      $$("[data-extfil]").forEach((b) => (b.onclick = () => { U.store.set("app:extFil", b.dataset.extfil); render(true); }));
+      $("#extCsv").onclick = () => { U.downloadCSV("extrato.csv", [["Data", "Ativo", "Operação", "Quantidade", "Preço", "Valor"]].concat(r.inv.mov.map((m) => [m[0], m[2], m[3], m[5], m[6], m[7]]))); U.toast("Extrato baixado"); };
+    },
+  };
+
+  // ---------- Gráficos (rentabilidade) ----------
+  T.graficos = {
+    empilhada: true, titulo: () => "Gráficos da carteira",
+    html({ r }) {
+      const sel = U.store.get("rent:idx2", ["cdi", "ibov", "usd"]).filter((k) => RT.INDICES[k]), av = aportes(r);
+      return sec("Rentabilidade × índices", "", `<div class="card ap-card"><p class="small muted">Últimos 12 meses, descontando aportes e resgates.</p><div class="idx-sel ap-idx">${Object.entries(RT.INDICES).map(([k, ix]) => `<button type="button" class="chip-tg" data-idx="${k}" aria-pressed="${sel.includes(k)}"><i style="background:${ix.cor}"></i>${ix.nome}</button>`).join("")}</div><div class="chart" id="chRent"></div>
+          <div class="ap-kpis">${[["Sua carteira", r.rent.at(-1)[1], "#06377b"], ["+ proventos", r.rentProv.at(-1)[1], "#137a43"]].concat(sel.map((k) => [RT.INDICES[k].nome, RT.total12(k), RT.INDICES[k].cor])).map(([n, v, c]) => `<div><span><i style="background:${c}"></i>${n}</span>${U.sinal(v)}</div>`).join("")}</div></div>`)
+        + sec("Aportes × rendimento", "", `<div class="card ap-card"><p class="small muted">A distância entre as linhas é o que seus investimentos renderam.</p><div class="chart" id="chAportes"></div>
+          <div class="ap-kpis"><div><span>Crescimento 12m</span><b>${U.brl(av.fim - av.ini)}</b></div><div><span>Veio de aportes</span><b>${U.brl(av.aportes)}</b></div><div><span>Veio de rendimento</span><b class="${av.rend >= 0 ? "pos" : "neg"}">${U.brl(av.rend)}</b></div></div></div>`);
+    },
+    after({ r }) {
+      const sel = U.store.get("rent:idx2", ["cdi", "ibov", "usd"]).filter((k) => RT.INDICES[k]), datas = r.rent.map((x) => x[0]), av = aportes(r);
+      CH.linha($("#chRent"), { series: [{ nome: "Sua carteira", cor: "#06377b", pontos: r.rent }, { nome: "+ proventos", cor: "#137a43", pontos: r.rentProv }].concat(sel.map((k) => ({ nome: RT.INDICES[k].nome, cor: RT.INDICES[k].cor, pontos: RT.acumulado(k, datas), tracejado: true }))), fmtY: fmtPctY, fmtX: (d, l) => (l ? U.data(d) : U.mesAno(d)), altura: 220 });
+      CH.linha($("#chAportes"), { series: [{ nome: "Patrimônio", cor: "#06377b", pontos: r.evol }, { nome: "Aportado", cor: "#c27c0e", pontos: av.aportado, tracejado: true }], area: true, fmtY, fmtX: (d, l) => (l ? U.data(d) : U.mesAno(d)), altura: 200, legenda: true });
+      $$("[data-idx]").forEach((b) => (b.onclick = () => { const s = U.store.get("rent:idx2", ["cdi", "ibov", "usd"]), k = b.dataset.idx; U.store.set("rent:idx2", s.includes(k) ? s.filter((x) => x !== k) : s.concat(k)); render(true); }));
     },
   };
   function aportes(r) {
     const fluxo = {}; r.inv.mov.forEach((m) => { const k = m[0].slice(0, 7); fluxo[k] = (fluxo[k] || 0) + (m[3] === "Compra" ? m[7] : -m[7]); });
-    let acc = r.evol[0][1];
-    const aportado = r.evol.map(([d], i) => { if (i) acc += fluxo[d.slice(0, 7)] || 0; return [d, acc]; });
+    let acc = r.evol[0][1]; const aportado = r.evol.map(([d], i) => { if (i) acc += fluxo[d.slice(0, 7)] || 0; return [d, acc]; });
     const ini = r.evol[0][1], fim = r.evol.at(-1)[1], ap = aportado.at(-1)[1] - ini;
     return { aportado, ini, fim, aportes: ap, rend: fim - ini - ap };
   }
@@ -152,125 +274,197 @@
   // ---------- Proventos ----------
   T.proventos = {
     titulo: "Proventos",
-    html({ id, r }) {
-      const ls = P ? P.lancamentos(id) : [];
+    html({ id, params }) {
+      const aba = params[0] || "recebidos", ls = P ? P.lancamentos(id) : [];
       const pagos = ls.filter((l) => l.status === "pago" && l.pagamento <= M.BASE).sort((a, b) => (a.pagamento < b.pagamento ? 1 : -1));
       const futuros = ls.filter((l) => l.status !== "pago").sort((a, b) => (a.pagamento < b.pagamento ? -1 : 1));
-      const rec12 = P ? P.recebido(id, 12) : r.recebidos12.reduce((a, p) => a + p.valor, 0), aRec = futuros.reduce((a, l) => a + (l.liq || 0), 0);
-      const item = (l, st) => `<div class="list-item"><div class="date-box"><b>${l.pagamento.slice(8)}</b><span>${U.MESES[+l.pagamento.slice(5, 7) - 1]}</span></div><div class="grow"><div class="t">${U.esc(l.tk)}</div><div class="s">${U.esc(U.rotuloProv(l.tipo))}${l.dataCom ? " · data-com " + U.data(l.dataCom) : ""}</div></div><div style="text-align:right"><b class="num">${U.brl(l.liq)}</b>${st}</div></div>`;
-      return `<div class="ap-duo"><div class="card ap-kpi"><span>💰 Recebido em 12 meses</span><b>${U.brl(rec12)}</b><small>média de ${U.brl(rec12 / 12)}/mês</small></div><div class="card ap-kpi"><span>⏳ Vai receber</span><b>${U.brl(aRec)}</b><small>${futuros.length} pagamentos</small></div></div>
-        ${sec("Mês a mês", "", `<div class="card ap-card"><div class="chart" id="chProv"></div></div>`)}
-        ${sec("Próximos pagamentos", "", `<div class="card ap-card">${futuros.length ? futuros.slice(0, 6).map((l) => item(l, `<div><span class="chip warn">${l.status === "futura" ? "Previsto" : "Anunciado"}</span></div>`)).join("") : '<div class="muted">Nenhum agora.</div>'}</div>`)}
-        ${sec("Últimos recebidos", "", `<div class="card ap-card">${pagos.slice(0, 8).map((l) => item(l, '<div><span class="chip ok">Pago</span></div>')).join("")}</div>`)}`;
+      const linha = (l, chip) => row("#/ativo/" + U.slug(l.tk), dataBox(l.pagamento), U.esc(l.tk), U.esc(U.rotuloProv(l.tipo)) + (l.dataCom ? " · data-com " + U.dataCurta(l.dataCom) : ""), `<b>${U.brl(l.liq)}</b>${chip}`);
+      let corpo = "";
+      if (aba === "recebidos") {
+        const r12 = P ? P.recebido(id, 12) : 0, r1 = P ? P.recebido(id, 1) : 0, meses = {}; pagos.forEach((l) => (meses[l.pagamento.slice(0, 7)] = meses[l.pagamento.slice(0, 7)] || []).push(l));
+        corpo = pagos.length ? `<div class="ap-duo"><div class="card ap-kpi"><span>Últimos 12 meses</span><b>${U.brl(r12)}</b><small>média de ${U.brl(r12 / 12)}/mês</small></div><div class="card ap-kpi"><span>Últimos 30 dias</span><b>${U.brl(r1)}</b><small>${pagos.filter((l) => l.pagamento > M.addDays(M.BASE, -30)).length} pagamentos</small></div></div>
+          ${sec("Mês a mês", "", `<div class="card ap-card"><div class="chart" id="chProv"></div></div>`)}
+          ${Object.entries(meses).slice(0, 6).map(([k, g]) => sec(new Date(k + "-15").toLocaleDateString("pt-BR", { month: "long", year: "numeric" }), `<span class="small muted">${U.brl(g.reduce((a, l) => a + l.liq, 0))}</span>`, `<div class="card ap-card">${g.map((l) => linha(l, '<span class="chip ok">Pago</span>')).join("")}</div>`)).join("")}`
+          : vazio("💰", "Você ainda não recebeu proventos", "Dividendos, JCP e rendimentos de FIIs aparecem aqui quando forem pagos.", '<button class="btn primary" data-video="dividendos">▶ Entenda os dividendos em 1 min</button>');
+      } else if (aba === "receber") {
+        const tot = futuros.reduce((a, l) => a + (l.liq || 0), 0);
+        corpo = futuros.length ? `<div class="card ap-kpi"><span>Total a receber</span><b>${U.brl(tot)}</b><small>${futuros.length} pagamentos anunciados ou previstos</small></div>
+          ${sec("Próximos pagamentos", "", `<div class="card ap-card">${futuros.map((l) => linha(l, `<span class="chip ${l.status === "futura" ? "dash" : "warn"}">${l.status === "futura" ? "Previsto" : "Anunciado"}</span>`)).join("")}</div>`)}
+          <p class="small muted ap-nota">Anunciado: a empresa já aprovou. Previsto: estimado pelo histórico, pode mudar.</p>`
+          : vazio("⏳", "Nada a receber agora", "Quando uma empresa anunciar um provento para ativos que você tem, ele aparece aqui.");
+      } else {
+        const held = new Set(rv(id).map((x) => x.cod)), dc = M.eventos.filter((e) => e.tipo === "Data-com" && e.data >= M.BASE && e.data <= M.addDays(M.BASE, 60));
+        const meus = dc.filter((e) => held.has(e.ticker)), outros = dc.filter((e) => !held.has(e.ticker)).map((e) => Object.assign({}, e, { y: M.cotacoes[e.ticker] ? (e.valor / M.cotacoes[e.ticker].ultimo) * 100 : 0 })).sort((a, b) => b.y - a.y).slice(0, 6);
+        const w = new Set(U.store.get("app:watch", []));
+        corpo = `<div class="alert info-a"><span class="ic">📡</span><div><b>Radar de proventos</b><p>Ativos com data-com nos próximos 60 dias. Quem tiver o ativo no fim da data-com recebe o provento.</p></div></div>
+          ${sec("Dos seus ativos", "", `<div class="card ap-card">${meus.length ? meus.map((e) => row("#/ativo/" + e.ticker, dataBox(e.data), e.ticker, `${e.provento} · R$ ${U.num(e.valor, e.valor < 1 ? 4 : 2)} · paga ${U.dataCurta(e.pagamento)}`, `<span class="chip ${e.status === "Confirmado" ? "ok" : "warn"}">${e.status}</span>`)).join("") : '<div class="muted small" style="padding:10px 0">Nenhum dos seus ativos tem data-com nos próximos 60 dias.</div>'}</div>`)}
+          ${sec("Outros ativos que pagam em breve", "", `<div class="card ap-card">${outros.map((e) => row("#/ativo/" + e.ticker, logoTk(e.ticker), e.ticker, `${e.provento} · data-com ${U.dataCurta(e.data)} · ${U.num(e.y, 2)}%`, `<button type="button" class="ap-star" data-watch="${e.ticker}" aria-pressed="${w.has(e.ticker)}" aria-label="Acompanhar ${e.ticker}">${w.has(e.ticker) ? "★" : "☆"}</button>`)).join("")}</div>`)}
+          <p class="small muted ap-nota">Informação para acompanhar, não é recomendação de compra.</p>`;
+      }
+      return seg("pab", aba, [["recebidos", "Recebidos"], ["receber", "A receber"], ["radar", "Radar"]]) + corpo;
+    },
+    after({ id, params }) {
+      $$("[data-pab]").forEach((b) => (b.onclick = () => go("#/proventos/" + b.dataset.pab, true)));
+      const el = $("#chProv"); if (el && P) { const meses = {}; P.lancamentos(id).forEach((l) => { if (l.status === "pago" && l.pagamento <= M.BASE) { const k = l.pagamento.slice(0, 7); meses[k] = (meses[k] || 0) + l.liq; } }); const ks = Object.keys(meses).sort().slice(-8); CH.barras(el, ks.map((k) => ({ rotulo: U.MESES[+k.slice(5) - 1], valores: [meses[k]] })), [{ nome: "Pago", cor: "#0e7c86" }], { fmtY, altura: 180 }); }
+      bindWatch();
+    },
+  };
+
+  // ---------- Bolsa ----------
+  T.bolsa = {
+    titulo: "Bolsa",
+    html({ id }) {
+      const p = U.store.get("app:movPer", "d1"), meus = rv(id).map((x) => Object.assign({ x }, variacoes(x))).sort((a, b) => b[p] - a[p]);
+      const f = U.store.get("app:listFil", "Todos"), q = U.store.get("app:listQ", "");
+      return `<div class="card ap-card ap-fita" id="bFita"></div>
+        <div class="card ap-card ap-ibov"><div class="tv-ibov" id="bIbov"></div></div>
+        ${sec("Mercados", '<span class="real-badge">ao vivo</span>', `<div class="card ap-card ap-tvcard"><div class="tv-mo" id="bMercados"></div></div>`)}
+        ${meus.length ? sec("Seus ativos", seg("mov", p, [["d1", "Hoje"], ["d7", "7D"], ["d30", "30D"]], "ap-seg-mini"), `<div class="card ap-card">${meus.map((l) => { const s = spark(l.x); return row(hrefItem(l.x), logo(l.x), U.esc(l.x.cod), U.esc(l.x.nome), `<div class="ap-sparkcol">${s ? CH.spark(s, l[p] >= 0 ? "#16a34a" : "#dc2626", 64, 24) : ""}${U.sinal(l[p])}</div>`); }).join("")}</div><p class="small muted ap-nota">Sua carteira usa dados de teste; os gráficos de mercado são reais.</p>`) : ""}
+        ${sec("Ranking do dia", '<span class="real-badge">ao vivo</span>', `<div class="card ap-card ap-tvcard"><div class="tv-hot" id="bRank"></div></div>`)}
+        ${sec("Ativos listados na B3", `<span class="small muted">${L.length}</span>`, `<div class="ap-busca">${I.busca}<input id="lQ" type="search" placeholder="Buscar por código ou nome" value="${U.esc(q)}" autocomplete="off"></div>${seg("lfil", f, [["Todos", "Todos"], ["Ações", "Ações"], ["FIIs", "FIIs"], ["ETFs", "ETFs"], ["BDRs", "BDRs"]], "ap-seg-mini ap-seg-scroll")}<div class="card ap-card" id="lLista"></div>`)}`;
     },
     after({ id }) {
-      const ls = P ? P.lancamentos(id) : [], meses = {};
-      ls.forEach((l) => { const k = l.pagamento.slice(0, 7); meses[k] = meses[k] || [0, 0]; meses[k][l.status === "pago" && l.pagamento <= M.BASE ? 0 : 1] += l.liq || 0; });
-      const ks = Object.keys(meses).sort().filter((k) => k <= M.addDays(M.BASE, 60).slice(0, 7)).slice(-9);
-      CH.barras($("#chProv"), ks.map((k) => ({ rotulo: U.mesAno(k + "-01").split("/")[0], valores: meses[k] })), [{ nome: "Pago", cor: "#0e7c86" }, { nome: "A receber", cor: "#c27c0e", hachura: true }], { fmtY, altura: 190 });
+      fita($("#bFita"));
+      tv($("#bIbov"), "symbol-overview", { symbols: [["Ibovespa", "BMFBOVESPA:IBOV|1D"]], chartOnly: false, autosize: true, showVolume: false, hideDateRanges: false, scalePosition: "right", scaleMode: "Normal", fontFamily: "Inter, sans-serif", lineWidth: 2, lineType: 0, lineColor: "#06377b", topColor: "rgba(6,55,123,.18)", bottomColor: "rgba(6,55,123,0)", dateRanges: ["1d|1", "1w|15", "1m|30", "6m|120", "12m|1D", "60m|1W"] });
+      tv($("#bMercados"), "market-overview", { dateRange: "1D", showChart: true, showSymbolLogo: true, showFloatingTooltip: false, plotLineColorGrowing: "#137a43", plotLineColorFalling: "#b3261e", belowLineFillColorGrowing: "rgba(19,122,67,.12)", belowLineFillColorFalling: "rgba(179,38,30,.12)", tabs: Object.entries(SIMBOLOS).map(([t, s]) => ({ title: t, symbols: s.map(([x, d]) => ({ s: x, d })) })) });
+      tv($("#bRank"), "hotlists", { exchange: "BMFBOVESPA", dateRange: "1D", showChart: false, showSymbolLogo: true });
+      $$("[data-mov]").forEach((b) => (b.onclick = () => { U.store.set("app:movPer", b.dataset.mov); render(true); }));
+      const desenhaLista = () => {
+        const f = U.store.get("app:listFil", "Todos"), q = U.normaliza(U.store.get("app:listQ", "")), lim = +($("#lLista").dataset.lim || 25);
+        const ls = L.filter((a) => (f === "Todos" || a[2] === f) && (!q || U.normaliza(a[0] + " " + a[1] + " " + a[3]).includes(q)));
+        $("#lLista").innerHTML = ls.length ? ls.slice(0, lim).map((a) => row("#/ativo/" + a[0], logoTk(a[0], "#4f6d9a"), a[0], `${U.esc(a[1])} · ${U.esc(a[3])}`, I.chev)).join("") + (ls.length > lim ? `<button type="button" class="btn ghost ap-full" id="lMais">Mostrar mais (${ls.length - lim})</button>` : "") : '<div class="muted small" style="padding:12px 0">Nenhum ativo encontrado.</div>';
+        const m = $("#lMais"); if (m) m.onclick = () => { $("#lLista").dataset.lim = lim + 25; desenhaLista(); };
+      };
+      desenhaLista();
+      $("#lQ").oninput = (e) => { U.store.set("app:listQ", e.target.value); $("#lLista").dataset.lim = 25; desenhaLista(); };
+      $$("[data-lfil]").forEach((b) => (b.onclick = () => { U.store.set("app:listFil", b.dataset.lfil); $$("[data-lfil]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); $("#lLista").dataset.lim = 25; desenhaLista(); }));
     },
   };
 
-  // ---------- Mercado ----------
-  T.mercado = {
-    titulo: "Mercado",
-    html({ id }) {
-      const p = U.store.get("mov:per", "d1"), rv = rvItens(id).map((x) => Object.assign({ x }, variacoes(x))).sort((a, b) => b[p] - a[p]);
-      const ixs = ["IBOV", "IFIX", "SMLL", "USD"].map((k) => M.indices[k]).filter(Boolean);
-      return sec("Índices", '<span class="small muted">simulado</span>', `<div class="ap-ix">${ixs.map((i) => `<div class="card ap-ixc"><span>${i.codigo}</span><b>${i.unidade === "R$" ? "R$ " + U.num(i.ultimo, 2) : U.num(i.ultimo, 0)}</b>${U.sinal(i.var)}${CH.spark(i.serie.slice(-30).map((x) => x[1]), i.var >= 0 ? "#16a34a" : "#dc2626", 110, 26)}</div>`).join("")}</div>`)
-        + sec("Seus ativos", seg("mov", p, [["d1", "Hoje"], ["d7", "Semana"], ["d30", "Mês"]]), `<div class="card ap-card">${rv.map((l) => linhaItem(l.x, `<b>R$ ${U.num(l.x.preco || (M.cotacoes[l.x.cod] || {}).ultimo || 0, 2)}</b>${U.sinal(l[p])}`)).join("")}</div>`)
-        + '<p class="small muted ap-nota">Toque num ativo para ver o gráfico real (TradingView).</p>';
-    },
-    after() { document.querySelectorAll("[data-mov]").forEach((b) => (b.onclick = () => { U.store.set("mov:per", b.dataset.mov); render(); })); },
-  };
-
-  // ---------- Detalhe do ativo (tela empilhada) ----------
+  // ---------- Detalhe do ativo ----------
   T.ativo = {
-    empilhada: true,
-    titulo: ({ params }) => params[0],
+    empilhada: true, titulo: ({ params }) => params[0],
     html({ id, params }) {
-      const tk = params[0], x = K.itens(id).find((i) => i.cod === tk), meta = C.ativos[tk] || (CR.MOEDAS[tk] ? { nome: CR.MOEDAS[tk].nome, setor: "ETF de Criptomoedas", tipo: "etf" } : null);
-      if (!meta) return '<div class="empty">Ativo não encontrado.</div>';
-      const cot = M.cotacoes[tk], v = x ? variacoes(x) : cot ? { d1: cot.var, d7: 0, d30: 0 } : null, rp = x && x.tipo !== "rf" ? RT.posicao(id, x) : null;
-      const prox = (M.proventosAtivo[tk] || []).filter((p) => p.dataCom >= M.BASE)[0];
-      return `<div class="ap-ativo-h">${x ? logo(x) : ""}<div><b>${U.esc(meta.nome)}</b><span>${U.esc(meta.setor || "")}</span></div></div>
-        <div class="ap-preco"><b>R$ ${U.num(cot ? cot.ultimo : x ? x.preco : 0, 2)}</b>${v ? U.sinal(v.d1) + ' <span class="small muted">hoje</span>' : ""}</div>
-        ${meta.tipo !== "tesouro" ? `<div class="card ap-card"><div class="ap-sec-h" style="margin:0 0 8px"><h2>Gráfico</h2><span class="real-badge">ao vivo</span></div><div class="tv-box ap-tv" id="tvAtivo"></div></div>` : ""}
-        ${x ? sec("Sua posição", "", `<div class="card ap-card"><div class="ap-grid2"><div><span>Quantidade</span><b>${U.qtd(x.q)}</b></div><div><span>Valor</span><b>${U.brl(x.valor)}</b></div>${rp ? `<div><span>Preço médio</span><b>R$ ${U.num(rp.pm, 2)}</b></div><div><span>Desde a compra</span><b>${U.sinal(rp.preco)}</b></div><div><span>Com proventos</span><b>${U.sinal(rp.total)}</b></div>` : ""}<div><span>% da carteira</span><b>${U.num(x.pct, 1)}%</b></div></div></div>`) : ""}
-        ${v && x ? sec("Desempenho", "", `<div class="card ap-card ap-grid3"><div><span>Hoje</span>${U.sinal(v.d1)}</div><div><span>Semana</span>${U.sinal(v.d7)}</div><div><span>Mês</span>${U.sinal(v.d30)}</div></div>`) : ""}
-        ${prox ? sec("Próximo provento", "", `<div class="card ap-card"><div class="list-item"><div class="date-box"><b>${prox.pagamento.slice(8)}</b><span>${U.MESES[+prox.pagamento.slice(5, 7) - 1]}</span></div><div class="grow"><div class="t">${prox.tipo} · R$ ${U.num(prox.valor, prox.valor < 1 ? 4 : 2)}/cota</div><div class="s">Data-com ${U.data(prox.dataCom)} · ${prox.status}</div></div></div></div>`) : ""}
-        <button class="btn ap-full" data-ask="Me explique como está meu investimento em ${U.esc(tk)}">✦ Perguntar à IA sobre ${U.esc(tk)}</button>
-        <a class="btn ghost ap-full" href="../#/ativo/${U.slug(tk)}" target="_blank" rel="noopener">Ver ficha completa no site ↗</a>`;
+      const tk = params[0], info = infoAtivo(tk), x = itens(id).find((i) => i.cod === tk);
+      if (!info && !x) return vazio("🔎", "Ativo não encontrado", "Tente buscar pelo código na aba Bolsa.");
+      const v = x ? variacoes(x) : null, rp = x && x.tipo !== "rf" && x.classe !== "Tesouro Direto" ? RT.posicao(id, x) : null, w = U.store.get("app:watch", []).includes(tk);
+      const provs = (M.proventosAtivo[tk] || []), prox = provs.filter((p) => p.dataCom >= M.BASE)[0], ult = provs.filter((p) => p.pagamento <= M.BASE).slice(-4).reverse();
+      const ind = info && info.ind, tes = (info && info.tipo === "tesouro") || (x && x.classe === "Tesouro Direto");
+      const cel = (l, val) => `<div><span>${l}</span><b>${val}</b></div>`;
+      return `<div class="ap-ativo-h">${x ? logo(x) : logoTk(tk, "#4f6d9a")}<div class="grow"><b>${U.esc((info && info.nome) || tk)}</b><span>${U.esc((info && info.setor) || "")}</span></div><button type="button" class="ap-star big" data-watch="${tk}" aria-pressed="${w}" aria-label="Acompanhar">${w ? "★" : "☆"}</button></div>
+        ${tes ? `<div class="card ap-card"><div class="chart" id="chTes"></div></div>` : `<div class="card ap-card ap-ibov"><div class="tv-ibov" id="tvAtivo"></div></div><p class="small muted ap-nota" style="margin-top:6px">Cotação real (TradingView, com atraso)</p>`}
+        ${x ? sec("Sua posição", '<span class="small muted">dados de teste</span>', `<div class="card ap-card ap-grid2">${cel("Quantidade", U.qtd(x.q))}${cel("Valor", U.brl(x.valor))}${rp ? cel("Preço médio", "R$ " + U.num(rp.pm, 2)) + cel("Desde a compra", U.sinal(rp.preco)) + cel("Com proventos", U.sinal(rp.total)) : ""}${cel("% da carteira", U.num(x.pct, 1) + "%")}</div>`) : ""}
+        ${v ? sec("Desempenho", "", `<div class="card ap-card ap-grid3">${cel("Hoje", U.sinal(v.d1))}${cel("7 dias", U.sinal(v.d7))}${cel("30 dias", U.sinal(v.d30))}</div>`) : ""}
+        ${ind && info.tipo === "acao" ? sec("Indicadores", '<span class="small muted">ilustrativos</span>', `<div class="card ap-card ap-grid3">${cel("P/L", U.num(ind.pl, 1))}${cel("P/VP", U.num(ind.pvp, 2))}${cel("Div. yield", U.num(ind.dy, 1) + "%")}${cel("ROE", U.num(ind.roe, 1) + "%")}${cel("Margem", ind.margem == null ? "—" : U.num(ind.margem, 1) + "%")}${cel("Val. mercado", "R$ " + U.num(ind.vm, 0) + " bi")}</div>`) : ""}
+        ${ind && info.tipo === "fii" ? sec("Indicadores", '<span class="small muted">ilustrativos</span>', `<div class="card ap-card ap-grid3">${cel("P/VP", U.num(ind.pvp, 2))}${cel("Div. yield", U.num(ind.dy, 1) + "%")}${cel("Vacância", ind.vacancia == null ? "—" : U.num(ind.vacancia, 1) + "%")}</div>`) : ""}
+        ${prox ? sec("Próximo provento", "", `<div class="card ap-card">${row("#/proventos/radar", dataBox(prox.dataCom), `Data-com · ${prox.tipo}`, `R$ ${U.num(prox.valor, prox.valor < 1 ? 4 : 2)} por cota · paga ${U.data(prox.pagamento)}`, `<span class="chip ${prox.status === "Confirmado" ? "ok" : "warn"}">${prox.status}</span>`)}</div>`) : ""}
+        ${ult.length ? sec("Últimos proventos", "", `<div class="card ap-card">${ult.map((p) => row("#/proventos", dataBox(p.pagamento), p.tipo, "data-com " + U.data(p.dataCom), `<b>R$ ${U.num(p.valor, p.valor < 1 ? 4 : 2)}</b>`)).join("")}</div>`) : ""}
+        <button type="button" class="btn ap-full" data-ask="Me explique como está ${U.esc(tk)}${x ? " na minha carteira" : ""}">✦ Perguntar à IA sobre ${U.esc(tk)}</button>`;
     },
     after({ params }) {
-      const tk = params[0], el = $("#tvAtivo"); if (!el) return;
-      const sym = CR.MOEDAS[tk] && CR.MOEDAS[tk].tv ? CR.MOEDAS[tk].tv : "BMFBOVESPA:" + tk;
-      el.innerHTML = '<div class="empty" style="padding:20px">Carregando gráfico ao vivo…</div>';
-      const box = document.createElement("div"); box.className = "tradingview-widget-container"; box.style.height = "100%";
-      const w = document.createElement("div"); w.className = "tradingview-widget-container__widget"; w.style.height = "100%"; box.appendChild(w);
-      const s = document.createElement("script"); s.async = true; s.src = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
-      s.text = JSON.stringify({ symbol: sym, interval: "D", range: "6M", autosize: true, hide_top_toolbar: true, hide_side_toolbar: true, allow_symbol_change: false, style: "3", locale: "br", theme: "light", timezone: "America/Sao_Paulo" });
-      box.appendChild(s); setTimeout(() => { el.innerHTML = ""; el.appendChild(box); }, 50);
+      const tk = params[0], el = $("#tvAtivo");
+      if (el) tv(el, "symbol-overview", { symbols: [[tk, "BMFBOVESPA:" + tk + "|1D"]], chartOnly: false, autosize: true, showVolume: false, scalePosition: "right", fontFamily: "Inter, sans-serif", lineWidth: 2, lineColor: "#06377b", topColor: "rgba(6,55,123,.18)", bottomColor: "rgba(6,55,123,0)", dateRanges: ["1d|1", "1m|30", "6m|120", "12m|1D", "60m|1W"] });
+      const ct = $("#chTes"); if (ct && M.cotacoes[tk]) CH.linha(ct, { series: [{ nome: tk, cor: "#0e7c86", pontos: M.cotacoes[tk].serie }], area: true, fmtY: (v, e) => (e ? U.num(v, 0) : "R$ " + U.num(v, 2)), fmtX: (d, l) => (l ? U.data(d) : U.mesAno(d)), altura: 200 });
+      bindWatch();
+    },
+  };
+  function bindWatch() {
+    $$("[data-watch]").forEach((b) => (b.onclick = (e) => { e.preventDefault(); e.stopPropagation(); const tk = b.dataset.watch, w = U.store.get("app:watch", []), on = !w.includes(tk); U.store.set("app:watch", on ? w.concat(tk) : w.filter((x) => x !== tk)); b.setAttribute("aria-pressed", String(on)); b.textContent = on ? "★" : "☆"; U.toast(on ? `${tk} na sua lista de acompanhamento` : `${tk} removido da lista`); }));
+  }
+
+  // ---------- Eventos ----------
+  function eventos(id) {
+    const held = new Set(itens(id).map((x) => x.cod)), out = [];
+    (P ? P.lancamentos(id) : []).filter((l) => l.status !== "pago").forEach((l) => out.push({ d: l.pagamento, e: "💰", t: `${l.tk}: pagamento de ${U.rotuloProv(l.tipo)}`, s: U.brl(l.liq), h: "#/proventos/receber" }));
+    M.eventos.filter((e) => held.has(e.ticker) && e.data >= M.BASE && e.tipo !== "Pagamento").forEach((e) => out.push({ d: e.data, e: e.tipo === "Data-com" ? "📌" : e.tipo === "Data ex" ? "✂️" : e.categoria === "Resultado" ? "📊" : "🗳️", t: `${e.ticker}: ${e.tipo}`, s: e.status + (e.valor ? ` · R$ ${U.num(e.valor, e.valor < 1 ? 4 : 2)} por cota` : ""), h: "#/ativo/" + e.ticker }));
+    return out.sort((a, b) => (a.d < b.d ? -1 : 1));
+  }
+  const linhaEvento = (e) => row(e.h, dataBox(e.d), U.esc(e.t), U.esc(e.s), I.chev);
+  T.eventos = { empilhada: true, titulo: () => "Eventos", html: ({ id }) => { const ev = eventos(id); return ev.length ? `<p class="small muted ap-nota" style="text-align:left">Proventos, data-com, resultados e assembleias dos seus ativos.</p><div class="card ap-card">${ev.map(linhaEvento).join("")}</div><div class="ap-leg-ev"><span>📌 data-com</span><span>✂️ data ex</span><span>💰 pagamento</span><span>📊 resultado</span><span>🗳️ assembleia</span></div>` : vazio("📅", "Nenhum evento", "Os eventos dos seus ativos aparecem aqui."); } };
+
+  // ---------- Notícias e conteúdos ----------
+  T.noticias = {
+    empilhada: true, titulo: () => "Notícias e conteúdos",
+    html: ({ id }) => { const its = F.montar(id).itens; return `<a class="card ap-card ap-bora" href="https://borainvestir.b3.com.br/noticias/" target="_blank" rel="noopener"><span class="lg" style="background:#7a3db8;font-size:20px">🗞️</span><div class="grow"><b>Notícias do mercado</b><span>No portal Bora Investir, da B3 ↗</span></div></a>${sec("Para você", "", `<div class="card ap-card">${its.filter((i) => i.grupo === "aprender").map(linhaConteudo).join("")}</div>`)}${sec("Da sua carteira", "", `<div class="card ap-card">${its.filter((i) => i.grupo !== "aprender").map((i) => row(i.url.replace("#/recebimentos", "#/proventos/receber").replace("#/calendario", "#/eventos").replace("#/mercado", "#/bolsa"), `<span class="lg" style="background:#e8f0fc;color:#06377b;font-size:20px">${{ Recebimentos: "💰", Calendário: "📅", Pendência: "⚠️", Assembleia: "🗳️", "Mercado hoje": "📈", "Ofertas públicas": "🚀", "Para refletir": "💭" }[i.formato] || "✨"}</span>`, `<span class="wrap2">${U.esc(i.titulo)}</span>`, U.esc(i.formato), I.chev)).join("")}</div>`)}`; },
+  };
+
+  // ---------- Aulas ----------
+  T.aulas = {
+    empilhada: true, titulo: () => "Aprenda a investir",
+    html: () => {
+      const f = VD.feitos(), n = f.size, tot = VD.AULAS.length, cursos = C.conteudos.filter((c) => c.formato === "Curso").slice(0, 6);
+      const guias = [["🥧", "Entenda a pizza da sua carteira", "Como seu dinheiro está dividido", "#/invest"], ["📈", "Sua carteira rendeu bem?", "Compare com CDI, Ibovespa e dólar", "#/graficos"], ["🧮", "Aporte ou rendimento?", "Veja de onde veio o crescimento", "#/graficos"], ["📌", "Data-com: quem recebe o provento", "Radar dos próximos pagamentos", "#/proventos/radar"]];
+      return `<div class="card ap-card ap-xp"><div class="lvl">${n >= tot ? "🏆" : n >= 5 ? "🚀" : n >= 2 ? "🌱" : "🐣"}</div><div class="grow"><span class="small muted">Seu progresso</span><b>${VD.xp()} XP · ${n} de ${tot} aulas</b><div class="bar" style="height:8px;margin-top:6px"><i style="width:${(n / tot) * 100}%;background:linear-gradient(90deg,#f59e0b,#ffcf4d)"></i></div></div></div>
+        ${sec("Comece por aqui", '<span class="small muted">1 min cada</span>', `<div class="ap-videos">${VD.AULAS.map((a, i) => `<button type="button" class="vcard" data-video="${a.id}"><div class="vthumb" style="background:${a.cor}"><span aria-hidden="true">${a.emoji}</span>${f.has(a.id) ? '<span class="chip ok done">✓</span>' : ""}<span class="dur">${a.dur}</span><span class="play">▶</span></div><div class="vbody"><span>Aula ${i + 1}</span><b>${U.esc(a.titulo)}</b></div></button>`).join("")}</div>`)}
+        ${sec("Aprenda a analisar sua carteira", "", `<div class="card ap-card">${guias.map(([e, t, s, h]) => row(h, `<span class="lg" style="background:#e8f0fc;font-size:20px">${e}</span>`, t, s, I.chev)).join("")}</div>`)}
+        ${sec("Cursos gratuitos da B3 Educação", "", `<div class="card ap-card">${cursos.map((c) => row(c.url, '<span class="lg" style="background:#0e7c86;font-size:20px">🎓</span>', `<span class="wrap2">${U.esc(c.titulo)}</span>`, `${c.dur} · ${c.nivel.map((x) => C.niveis[x]).join(", ")}`, "↗", ' target="_blank" rel="noopener"')).join("")}</div>`)}
+        ${sec("Glossário rápido", "", `<div class="card ap-card faq">${[["CDI", "Taxa que os bancos usam entre si. É a régua da renda fixa."], ["Dividend yield", "Quanto um ativo pagou de proventos em 12 meses, comparado ao preço."], ["Data-com", "Último dia para ter o ativo e receber o provento."], ["Preço médio", "Quanto você pagou, em média, por cada ação ou cota."], ["Liquidez", "Facilidade de vender sem perder valor."], ["ETF", "Um único ativo que carrega uma cesta de ações."]].map(([t, d]) => `<details><summary>${t}</summary><p>${d}</p></details>`).join("")}</div>`)}`;
     },
   };
 
-  // ---------- Mais ----------
-  T.mais = {
-    titulo: "Mais",
-    html({ id, params }) {
-      const aba = params[0] || "";
-      if (aba === "aprender") {
-        const f = VD.feitos(), n = f.size;
-        return `<div class="card xp ap-card"><div class="lvl">${n >= VD.AULAS.length ? "🏆" : n >= 2 ? "🌱" : "🐣"}</div><div style="flex:1"><div class="small muted">Seu nível</div><h2>${VD.xp()} XP · ${n}/${VD.AULAS.length} vídeos</h2><div class="bar" style="height:8px;margin-top:6px"><i style="width:${(n / VD.AULAS.length) * 100}%;background:linear-gradient(90deg,#f59e0b,#ffcf4d)"></i></div></div></div>
-          <div class="ap-videos">${VD.AULAS.map((a, i) => `<button class="vcard" data-video="${a.id}"><div class="vthumb" style="background:${a.cor}"><span aria-hidden="true">${a.emoji}</span>${f.has(a.id) ? '<span class="chip ok done">✓</span>' : ""}<span class="dur">${a.dur}</span><span class="play">▶</span></div><div class="vbody"><span>Aula ${i + 1}</span><b>${U.esc(a.titulo)}</b></div></button>`).join("")}</div>`;
-      }
-      if (aba === "relatorios") {
-        return `<div class="card ap-card">${[["pos", "📊", "Posição consolidada", "Todos os investimentos na data-base"], ["mov", "🔁", "Extrato de movimentações", "Compras, vendas, aplicações e resgates"], ["prov", "💰", "Proventos", "Pagos e a receber"]].map(([k, e, t, s]) => `<button class="ap-row ap-btnrow" data-csv="${k}"><span class="lg" style="background:#e8f0fc;color:#06377b;font-size:20px">${e}</span><div class="grow"><b>${t}</b><span>${s}</span></div><div class="ap-right"><span class="chip blue">⬇ CSV</span></div></button>`).join("")}</div>
-          <p class="small muted ap-nota">O arquivo abre no Excel e no Google Planilhas. A planilha completa (.xlsx com várias abas) está na versão web, em Relatórios.</p>`;
-      }
-      const pf = F.perfilDe(id), Pf = C.perfis[pf.perfil];
-      const item = (h, e, t, s) => `<a class="ap-row" href="${h}"><span class="lg" style="background:#e8f0fc;color:#06377b;font-size:20px">${e}</span><div class="grow"><b>${t}</b><span>${s}</span></div><div class="ap-right">${I.chev}</div></a>`;
-      return `<div class="card ap-card ap-perfil"><div class="lvl" style="background:${Pf.cor}">${{ con: "🛡️", mod: "⚖️", arr: "🚀" }[pf.perfil]}</div><div class="grow"><span class="small muted">Meu perfil de investidor${pf.origem === "inferido" ? " · estimado" : ""}</span><h2>${Pf.nome}</h2></div><a class="btn sm primary" href="#/perfil">${pf.origem === "inferido" ? "Descobrir" : "Refazer"}</a></div>
-        <div class="card ap-card">${item("#/mais/aprender", "🎬", "Aprender", "Vídeos de 1 minuto com quiz")}${item("#/mais/relatorios", "📄", "Relatórios e extratos", "Baixe sua posição e movimentações")}${item("#/notificacoes", "🔔", "Avisos", "Proventos, data-com e pendências")}</div>
-        <div class="card ap-card"><div class="ap-row"><span class="lg" style="background:#e8f0fc;color:#06377b">${I.olho}</span><div class="grow"><b>Ocultar valores</b><span>Esconde os valores em reais</span></div><div class="ap-right"><button class="ap-switch" id="swHide" aria-pressed="${U.state.hide}" aria-label="Ocultar valores"><i></i></button></div></div>
-          ${item("../", "🌐", "Abrir a versão web", "Mais detalhes e tabelas completas")}
-          <button class="ap-row ap-btnrow" id="sair"><span class="lg" style="background:#fdeceb;color:#b3261e;font-size:20px">↩</span><div class="grow"><b>Sair</b><span>Volta para a tela de entrada</span></div></button></div>
-        <p class="small muted ap-nota">B3 Investidor · protótipo de app · dados de teste</p>`;
-    },
-    after({ id, r, params }) {
-      document.querySelectorAll("[data-video]").forEach((b) => (b.onclick = () => VD.abrir(b.dataset.video)));
-      const sw = $("#swHide"); if (sw) sw.onclick = () => { U.state.hide = !U.state.hide; render(); };
-      const sair = $("#sair"); if (sair) sair.onclick = () => { U.store.set("app:logado", false); go("#/login"); };
-      document.querySelectorAll("[data-csv]").forEach((b) => (b.onclick = () => {
+  // ---------- Acompanhamento ----------
+  T.acompanhar = {
+    empilhada: true, titulo: () => "Lista de acompanhamento",
+    html: () => { const w = U.store.get("app:watch", []); return w.length ? `<div class="card ap-card">${w.map((tk) => { const info = infoAtivo(tk) || {}, c = M.cotacoes[tk]; return row("#/ativo/" + tk, logoTk(tk, "#4f6d9a"), tk, U.esc(info.nome || ""), c ? U.sinal(c.var) : I.chev); }).join("")}</div><p class="small muted ap-nota">Toque na ☆ de qualquer ativo para adicionar ou tirar da lista.</p>` : vazio("👀", "Sua lista está vazia", "Acompanhe ativos sem precisar tê-los: toque na ☆ na página do ativo.", '<a class="btn primary" href="#/bolsa">Explorar a bolsa</a>'); },
+  };
+
+  // ---------- Relatórios ----------
+  T.relatorios = {
+    empilhada: true, titulo: () => "Relatórios e extratos",
+    html: () => `<div class="card ap-card">${[["pos", "📊", "Posição consolidada", "Todos os investimentos"], ["mov", "🔁", "Movimentações", "Compras, vendas, aplicações e resgates"], ["prov", "💰", "Proventos", "Pagos e a receber"]].map(([k, e, t, s]) => `<button type="button" class="ap-row ap-btnrow" data-csv="${k}"><span class="lg" style="background:#e8f0fc;color:#06377b;font-size:20px">${e}</span><div class="grow"><b>${t}</b><span>${s}</span></div><div class="ap-right"><span class="chip blue">⬇ CSV</span></div></button>`).join("")}</div>
+      <a class="card ap-card ap-bora" href="../#/relatorios/planilha" target="_blank" rel="noopener"><span class="lg" style="background:#137a43;font-size:20px">📗</span><div class="grow"><b>Planilha Excel completa e informe de IR</b><span>Na versão para computador ↗</span></div></a>`,
+    after({ id, r }) {
+      $$("[data-csv]").forEach((b) => (b.onclick = () => {
         const k = b.dataset.csv;
-        if (k === "pos") U.downloadCSV("posicao.csv", [["Investimento", "Tipo", "Quantidade", "Valor"]].concat(K.itens(id).map((x) => [nomeItem(x), x.sub, x.q ?? "", x.valor.toFixed(2)])));
+        if (k === "pos") U.downloadCSV("posicao.csv", [["Investimento", "Tipo", "Quantidade", "Valor"]].concat(itens(id).map((x) => [nomeItem(x), x.sub, x.q ?? "", x.valor.toFixed(2)])));
         if (k === "mov") U.downloadCSV("movimentacoes.csv", [["Data", "Ativo", "Operação", "Quantidade", "Preço", "Valor"]].concat(r.inv.mov.map((m) => [m[0], m[2], m[3], m[5], m[6], m[7]])));
         if (k === "prov") U.downloadCSV("proventos.csv", [["Pagamento", "Ativo", "Tipo", "Status", "Valor líquido"]].concat((P ? P.lancamentos(id) : []).map((l) => [l.pagamento, l.tk, U.rotuloProv(l.tipo), l.status, (l.liq || 0).toFixed(2)])));
         U.toast("Arquivo baixado");
       }));
     },
   };
-  T.mais.tituloDe = (params) => ({ aprender: "Aprender", relatorios: "Relatórios" }[params[0]]);
 
-  // ---------- Avisos (sininho) ----------
+  // ---------- Menu ----------
+  T.menu = {
+    titulo: "Menu",
+    html({ id }) {
+      const n = nome().trim(), pf = F.perfilDe(id), Pf = C.perfis[pf.perfil], c = cfg();
+      const it = (h, e, t, s, ext) => row(h, `<span class="lg ap-ic">${e}</span>`, t, s, I.chev, ext ? ' target="_blank" rel="noopener"' : "");
+      const tg = (k, e, t, s, on) => `<div class="ap-row"><span class="lg ap-ic">${e}</span><div class="grow"><b>${t}</b><span>${s}</span></div><div class="ap-right"><button type="button" class="ap-switch" data-cfg="${k}" aria-pressed="${on}" aria-label="${t}"><i></i></button></div></div>`;
+      return `<div class="card ap-card ap-perfil"><div class="lvl" style="background:${Pf.cor}">${(n || "EU").slice(0, 2).toUpperCase()}</div><div class="grow"><b class="ap-big2">${n ? U.esc(n) : "Investidor"}</b><span class="muted small">Perfil ${Pf.nome}${pf.origem === "inferido" ? " (estimado)" : ""}</span></div><button type="button" class="btn sm" id="editNome">Editar</button></div>
+        <a class="card ap-card ap-aulas-banner" href="#/aulas"><span>🎓</span><div class="grow"><b>Aprenda a investir</b><span>Aulas de 1 minuto, cursos da B3 e como analisar sua carteira</span></div>${I.chev}</a>
+        ${sec("Meus investimentos", "", `<div class="card ap-card">${it("#/invest", "💼", "Carteira", "Posição e distribuição")}${it("#/proventos", "💰", "Proventos", "Recebidos, a receber e radar")}${it("#/extrato", "🧾", "Extrato", "Movimentações e proventos")}${it("#/graficos", "📈", "Gráficos", "Rentabilidade e aportes")}${it("#/relatorios", "📄", "Relatórios", "Baixar posição e extratos")}${it("#/eventos", "📅", "Eventos", "Data-com, pagamentos e assembleias")}</div>`)}
+        ${sec("Mercado", "", `<div class="card ap-card">${it("#/bolsa", "🏛️", "Bolsa", "Ibovespa, índices, moedas e cripto")}${it("#/acompanhar", "⭐", "Lista de acompanhamento", "Ativos que você segue")}${it("#/noticias", "🗞️", "Notícias e conteúdos", "Bora Investir e B3 Educação")}</div>`)}
+        ${sec("Perfil", "", `<div class="card ap-card">${it("#/perfil", "🧭", "Mapear meu perfil", pf.origem === "inferido" ? "Responda 8 perguntas (2 min)" : "Perfil " + Pf.nome + " · refazer")}</div>`)}
+        ${sec("Configurações", "", `<div class="card ap-card">${tg("bio", "🔐", "Entrar com biometria", "Face ID ou digital", c.bio)}${tg("notif", "🔔", "Notificações", "Proventos, data-com e avisos", c.notif)}${tg("geo", "📍", "Localização", "Usada só para segurança da conta", c.geo)}${tg("hide", "🙈", "Ocultar valores", "Esconde os valores em reais", U.state.hide)}<button type="button" class="ap-row ap-btnrow" id="mPerso"><span class="lg ap-ic">⚙️</span><div class="grow"><b>Personalizar tela inicial</b><span>Escolha e ordene os blocos</span></div><div class="ap-right">${I.chev}</div></button></div>`)}
+        ${sec("Ajuda", "", `<div class="card ap-card">${it("#/ajuda", "❓", "Central de ajuda", "Perguntas frequentes")}${it("#/termos", "📜", "Política e termos de uso", "Privacidade e uso dos dados")}<button type="button" class="ap-row ap-btnrow" id="mAvaliar"><span class="lg ap-ic">⭐</span><div class="grow"><b>Avaliar o app</b><span>Gostou ou não? Conte pra gente</span></div><div class="ap-right">${I.chev}</div></button>${it("../", "🖥️", "Versão para computador", "Mais detalhes e tabelas", true)}<button type="button" class="ap-row ap-btnrow" id="mSair"><span class="lg ap-ic" style="background:#fdeceb;color:#b3261e">↩</span><div class="grow"><b>Sair do aplicativo</b><span>Volta para a tela de entrada</span></div></button></div>`)}
+        <p class="small muted ap-nota">B3 Investidor · protótipo v2 · dados de teste</p>`;
+    },
+    after() {
+      $$("[data-cfg]").forEach((b) => (b.onclick = () => { const k = b.dataset.cfg; if (k === "hide") U.state.hide = !U.state.hide; else { setCfg(k, !cfg()[k]); U.toast({ bio: "Biometria", notif: "Notificações", geo: "Localização" }[k] + (cfg()[k] ? " ativada" : " desativada")); } render(true); }));
+      $("#mPerso").onclick = personalizar;
+      $("#mSair").onclick = () => { U.store.set("app:logado", false); go("#/login"); };
+      $("#editNome").onclick = () => abrirSheet(`<h2>Seu nome</h2><label class="ap-field">Como podemos te chamar?<input id="nomeIn" maxlength="24" value="${U.esc(nome().trim())}"></label><button class="btn primary ap-full" id="nomeOk">Salvar</button>`, () => { $("#nomeOk").onclick = () => { U.store.set("app:nome", $("#nomeIn").value.trim() || " "); fecharSheet(); render(true); }; });
+      $("#mAvaliar").onclick = () => abrirSheet(`<h2>O que você achou do app?</h2><div class="ap-2btn ap-thumbs"><button type="button" class="btn" data-nota="sim">👍 Gostei</button><button type="button" class="btn" data-nota="nao">👎 Não gostei</button></div><label class="ap-field">Quer contar mais? (opcional)<textarea id="avTxt" rows="3" placeholder="O que podemos melhorar?"></textarea></label><button class="btn primary ap-full" id="avOk">Enviar</button><p class="small muted">Protótipo: a avaliação fica salva só neste aparelho.</p>`, () => {
+        let nota = null; $$("[data-nota]").forEach((b) => (b.onclick = () => { nota = b.dataset.nota; $$("[data-nota]").forEach((x) => x.classList.toggle("primary", x === b)); }));
+        $("#avOk").onclick = () => { U.store.set("app:avaliacao", { nota, txt: $("#avTxt").value, em: new Date().toISOString() }); fecharSheet(); U.toast("Obrigado pela avaliação!"); };
+      });
+    },
+  };
+
+  // ---------- Ajuda, termos, avisos, perfil ----------
+  const FAQ = [["Por que meu saldo é diferente do da corretora?", "O app soma tudo o que está em seu nome na B3 e nas contas conectadas, na data-base. A corretora pode usar outro horário de preço ou incluir produtos fora da B3."], ["As cotações são em tempo real?", "Os gráficos da aba Bolsa e de cada ativo são reais, com atraso de cerca de 15 minutos. Os valores da sua carteira neste protótipo são de teste."], ["O que é data-com?", "É o último dia para ter o ativo e receber um provento. No dia seguinte (data ex), quem compra não recebe aquele pagamento."], ["Posso comprar ou vender pelo app?", "Não. Compras e vendas são feitas pela sua corretora. A Área do Investidor serve para consultar, entender e acompanhar."], ["A assistente de IA recomenda investimentos?", "Não. Ela explica seus números e mostra onde encontrar as coisas, mas não indica o que comprar ou vender."], ["Como mudo a tela inicial?", "Em Menu → Personalizar tela inicial, ou no botão no fim da tela Início."]];
+  T.ajuda = { empilhada: true, titulo: () => "Central de ajuda", html: () => `<div class="card ap-card faq">${FAQ.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div><button type="button" class="btn primary ap-full" data-ask="Preciso de ajuda para usar o app">✦ Falar com a assistente</button>` };
+  T.termos = { empilhada: true, titulo: () => "Política e termos", html: () => `<div class="card ap-card ap-texto"><h3>Protótipo de estudo</h3><p>Este app é um protótipo acadêmico, sem vínculo oficial com a B3. Os dados de carteira são fictícios.</p><h3>Seus dados</h3><p>Nada do que você digita (nome, preferências, avaliação) sai deste aparelho: fica guardado apenas no navegador. A assistente de IA, quando ligada a um servidor, recebe só um resumo da tela e da carteira de teste.</p><h3>Cotações</h3><p>Os gráficos de mercado são fornecidos pelo TradingView, com atraso. Não são recomendação de investimento.</p></div>` };
   function avisos(id) {
-    const r = window.CART.resumo(id), held = new Set(r.ativos.map((a) => a.tk)), out = [];
-    r.anunciados.slice().sort((a, b) => (a.data < b.data ? -1 : 1)).forEach((p) => out.push(["💰", `${p.tk}: ${U.brl(p.valor)} a receber`, `${U.rotuloProv(p.tp)} em ${U.data(p.data)}`, "#/proventos"]));
-    M.eventos.filter((e) => e.tipo === "Data-com" && held.has(e.ticker) && e.data >= M.BASE && e.data <= M.addDays(M.BASE, 20)).slice(0, 3).forEach((e) => out.push(["📌", `${e.ticker}: data-com em ${U.data(e.data)}`, "Último dia para ter direito ao provento", "#/ativo/" + e.ticker]));
-    if (r.pendInst) out.push(["⚠️", `${r.pendInst} não atualizou`, "Seu saldo pode estar incompleto", "../#/conta/contas"]);
+    const r = window.CART.resumo(id), out = [];
+    r.anunciados.slice().sort((a, b) => (a.data < b.data ? -1 : 1)).forEach((p) => out.push(["💰", `${p.tk}: ${U.brl(p.valor)} a receber`, `${U.rotuloProv(p.tp)} em ${U.data(p.data)}`, "#/proventos/receber"]));
+    eventos(id).filter((e) => e.e === "📌").slice(0, 3).forEach((e) => out.push(["📌", e.t, "Último dia para ter direito ao provento", e.h]));
+    if (r.pendInst) out.push(["⚠️", `${r.pendInst} não atualizou`, "Seu saldo pode estar incompleto", "#/menu"]);
     return out;
   }
-  T.notificacoes = {
-    empilhada: true, titulo: () => "Avisos",
-    html: ({ id }) => { const a = avisos(id); return `<div class="card ap-card">${a.length ? a.map(([e, t, s, h]) => `<a class="ap-row" href="${h}"><span class="lg" style="background:#e8f0fc;font-size:20px">${e}</span><div class="grow"><b>${U.esc(t)}</b><span>${U.esc(s)}</span></div><div class="ap-right">${I.chev}</div></a>`).join("") : '<div class="empty">Nenhum aviso agora ✓</div>'}</div><p class="small muted ap-nota">Você escolhe quais avisos receber na versão web, em Minha conta → Privacidade e alertas.</p>`; },
-  };
-
-  // ---------- Perfil (reaproveita o questionário do site) ----------
-  T.perfil = {
-    empilhada: true, titulo: () => "Meu perfil de investidor",
-    html: (ctx) => (window.VIEWS.perfil ? window.VIEWS.perfil.html(ctx) : "<div class='empty'>Indisponível</div>"),
-    after: (ctx) => { if (window.VIEWS.perfil && window.VIEWS.perfil.after) window.VIEWS.perfil.after(ctx); },
-  };
+  T.avisos = { empilhada: true, titulo: () => "Avisos", html: ({ id }) => { const a = avisos(id); return a.length ? `<div class="card ap-card">${a.map(([e, t, s, h]) => row(h, `<span class="lg ap-ic">${e}</span>`, U.esc(t), U.esc(s), I.chev)).join("")}</div>` : vazio("🔔", "Nenhum aviso", "Você está em dia."); } };
+  T.perfil = { empilhada: true, titulo: () => "Mapear meu perfil", html: (ctx) => (window.VIEWS.perfil ? window.VIEWS.perfil.html(ctx) : ""), after: (ctx) => window.VIEWS.perfil && window.VIEWS.perfil.after && window.VIEWS.perfil.after(ctx) };
 
   // ======================================================================
   // NAVEGAÇÃO
@@ -279,34 +473,35 @@
     let h = location.hash.replace(/^#\/?/, "") || "inicio";
     const base = h.split("/")[0];
     if (ALIAS[base]) h = ALIAS[base] + h.slice(base.length);
-    if (base === "aprender" && h.startsWith("mais/aprender/perfil")) h = "perfil";
+    if (h.startsWith("invest/rentabilidade")) h = "graficos";
     const [rota, ...params] = h.split("/");
     return { rota, params: params.map(decodeURIComponent) };
   }
-  function go(h) { if (location.hash === h) render(); else location.hash = h; }
-  const pilha = [];
+  function go(h, manterScroll) { if (location.hash === h) render(manterScroll); else { manter = !!manterScroll; location.hash = h; } }
+  let manter = false;
 
-  function render() {
+  function render(manterScroll) {
     let { rota, params } = parse();
     if (!U.store.get("app:logado", false)) rota = "login";
-    const tela = T[rota] || T.inicio, ctx = { id: invId, r: window.CART.resumo(invId), params, rerender: render };
-    const titulo = typeof tela.titulo === "function" ? tela.titulo(ctx) : (tela.tituloDe && tela.tituloDe(params)) || tela.titulo;
-    const sub = rota === "mais" && params[0];
-    const top = $("#apTop"), avs = rota !== "login" ? avisos(invId).length : 0;
+    const tela = T[rota] || T.inicio, ctx = { id: invId, r: window.CART.resumo(invId), params, rerender: () => render(true) };
+    const titulo = typeof tela.titulo === "function" ? tela.titulo(ctx) : tela.titulo;
+    const sc = $("#app"), y = sc.scrollTop;
     document.body.classList.toggle("ap-sem-abas", !!tela.semAbas);
     document.body.classList.toggle("ap-login-on", rota === "login");
-    top.innerHTML = tela.semAbas ? "" : (tela.empilhada || sub)
+    const avs = rota !== "login" ? avisos(invId).length : 0;
+    $("#apTop").innerHTML = tela.semAbas ? "" : tela.empilhada
       ? `<button class="ap-ib" id="voltar" aria-label="Voltar">${I.voltar}</button><h1 class="ap-h1">${U.esc(titulo || "")}</h1><span class="ap-ib-sp"></span>`
-      : `<img src="../assets/b3-logo.png" alt="B3" class="ap-logo"><h1 class="ap-h1">${rota === "inicio" ? "Olá! 👋" : U.esc(titulo || "")}</h1><button class="ap-ib" id="apHide" aria-pressed="${U.state.hide}" aria-label="Ocultar valores">${I.olho}</button><a class="ap-ib" href="#/notificacoes" aria-label="Avisos">${I.sino}${avs ? `<span class="badge">${avs}</span>` : ""}</a>`;
-    $("#apTabs").innerHTML = TABS.map(([k, t]) => `<a href="#/${k}" class="${rota === k || (rota === "ativo" && k === "mercado") ? "on" : ""}" ${rota === k ? 'aria-current="page"' : ""}>${I[k]}<span>${t}</span></a>`).join("");
-    const app = $("#app");
-    app.innerHTML = `<div class="ap-conteudo">${tela.html(ctx)}</div>`;
+      : `${rota === "inicio" ? `<img src="../assets/b3-logo.png" alt="B3" class="ap-logo">` : `<h1 class="ap-h1">${U.esc(titulo || "")}</h1>`}<span class="grow"></span><button class="ap-ib" id="apHide" aria-pressed="${U.state.hide}" aria-label="${U.state.hide ? "Mostrar valores" : "Ocultar valores"}">${U.state.hide ? I.olhoX : I.olho}</button><a class="ap-ib" href="#/avisos" aria-label="Avisos">${I.sino}${avs ? `<span class="badge">${avs}</span>` : ""}</a>`;
+    const aba = { ativo: "bolsa", extrato: "invest", graficos: "invest", eventos: "inicio", acompanhar: "bolsa", aulas: "menu", noticias: "inicio", relatorios: "menu", ajuda: "menu", termos: "menu", perfil: "menu", avisos: "inicio" }[rota] || rota;
+    $("#apTabs").innerHTML = TABS.map(([k, t]) => `<a href="#/${k}" class="${aba === k ? "on" : ""}" ${aba === k ? 'aria-current="page"' : ""}>${I[k]}<span>${t}</span></a>`).join("");
+    sc.innerHTML = `<div class="ap-conteudo ${tela.empilhada ? "ap-empilhada" : ""}">${tela.html(ctx)}</div>`;
     if (tela.after) tela.after(ctx);
-    const v = $("#voltar"); if (v) v.onclick = () => (history.length > 1 ? history.back() : go(sub ? "#/mais" : "#/inicio"));
-    const hb = $("#apHide"); if (hb) hb.onclick = () => { U.state.hide = !U.state.hide; U.toast(U.state.hide ? "Valores ocultos" : "Valores visíveis"); render(); };
+    $$("#app [data-video]").forEach((b) => (b.onclick = () => VD.abrir(b.dataset.video)));
+    const v = $("#voltar"); if (v) v.onclick = () => (history.length > 1 ? history.back() : go("#/inicio"));
+    const hb = $("#apHide"); if (hb) hb.onclick = () => { U.state.hide = !U.state.hide; U.toast(U.state.hide ? "Valores ocultos" : "Valores visíveis"); render(true); };
+    sc.scrollTop = manterScroll || manter ? y : 0; manter = false;
   }
-  let ultima = "";
-  window.addEventListener("hashchange", () => { const h = location.hash; render(); if (h.split("/").slice(0, 2).join("/") !== ultima) { $("#app").scrollTop = 0; window.scrollTo(0, 0); } ultima = h.split("/").slice(0, 2).join("/"); });
+  window.addEventListener("hashchange", () => render());
 
   // popover dos "i" (mesmo comportamento do site)
   let pop = null;
@@ -316,15 +511,18 @@
     const r = b.getBoundingClientRect(); pop.style.top = window.scrollY + r.bottom + 8 + "px"; pop.style.left = Math.max(8, Math.min(r.left - 20, innerWidth - pop.offsetWidth - 8)) + "px"; e.stopPropagation();
   });
 
-  // folha inferior (bottom sheet)
+  // folha inferior
   function abrirSheet(html, after) { const s = $("#sheet"), bg = $("#sheetBg"); s.innerHTML = `<div class="ap-grab"></div>${html}`; s.hidden = false; bg.hidden = false; requestAnimationFrame(() => { s.classList.add("on"); bg.classList.add("on"); }); bg.onclick = fecharSheet; if (after) after(); }
   function fecharSheet() { const s = $("#sheet"), bg = $("#sheetBg"); s.classList.remove("on"); bg.classList.remove("on"); setTimeout(() => { s.hidden = true; bg.hidden = true; }, 220); }
 
+  // relógio da barra de status (moldura no computador)
+  const hora = () => { const el = $("#hora"); if (el) el.textContent = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }); };
+
   // a assistente e os vídeos do site usam window.APP e window.TOUR
-  window.APP = { id: () => invId, render };
-  window.TOUR = { iniciar: () => { U.toast("Os tours guiados estão na versão web"); }, fechar() {} };
+  window.APP = { id: () => invId, render: () => render(true) };
+  window.TOUR = { iniciar: () => U.toast("Os tours guiados estão na versão para computador"), fechar() {} };
   window.APP_INICIAR = function () {
-    render();
+    render(); hora(); setInterval(hora, 30000);
     if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});
   };
 })();

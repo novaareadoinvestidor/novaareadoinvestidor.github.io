@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
   <title>B3 Investidor — app (protótipo)</title>
+  <meta name="description" content="Protótipo do app da Área do Investidor B3: carteira, proventos, bolsa ao vivo e aulas.">
   <meta name="theme-color" content="#06377b">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -19,18 +20,31 @@
   <link rel="stylesheet" href="app.css">
 </head>
 <body class="app">
-  <div class="phone" id="phone">
-    <header class="ap-top" id="apTop"></header>
-    <main class="ap-tela" id="app" tabindex="-1"></main>
-    <nav class="ap-tabs" id="apTabs" aria-label="Seções"></nav>
+  <div class="mesa">
+    <aside class="mesa-info" aria-hidden="true">
+      <img src="../assets/b3-logo.png" alt="">
+      <h2>B3 Investidor</h2>
+      <p>Protótipo do app da Área do Investidor. No celular, abra este mesmo link e toque em <b>Adicionar à Tela de Início</b>.</p>
+      <a href="../">Abrir a versão para computador →</a>
+    </aside>
 
-    <!-- Assistente de IA (o mesmo do site) -->
-    <button class="ai-fab" id="aiFab" aria-controls="aiPanel" aria-expanded="false"><span class="spark">✦</span><span class="lbl">Pergunte à IA</span><span class="ping" aria-hidden="true"></span></button>
-    <aside class="ai-panel" id="aiPanel" aria-label="Assistente de IA" aria-hidden="true"></aside>
+    <!-- Aparelho (no celular ocupa a tela toda; no computador aparece com moldura) -->
+    <div class="device" id="device">
+      <div class="ilha" aria-hidden="true"></div>
+      <div class="statusbar" aria-hidden="true"><span id="hora">9:41</span><span class="sb-ic">▮▮▮ 5G <i class="bat"></i></span></div>
 
-    <div class="ap-sheet-bg" id="sheetBg" hidden></div>
-    <section class="ap-sheet" id="sheet" role="dialog" aria-modal="true" hidden></section>
-    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      <header class="ap-top" id="apTop"></header>
+      <main class="ap-scroll" id="app" tabindex="-1"></main>
+      <nav class="ap-tabs" id="apTabs" aria-label="Seções"></nav>
+
+      <!-- Assistente de IA (o mesmo do site) -->
+      <button class="ai-fab" id="aiFab" aria-controls="aiPanel" aria-expanded="false"><span class="spark">✦</span><span class="lbl">Pergunte à IA</span><span class="ping" aria-hidden="true"></span></button>
+      <aside class="ai-panel" id="aiPanel" aria-label="Assistente de IA" aria-hidden="true"></aside>
+
+      <div class="ap-sheet-bg" id="sheetBg" hidden></div>
+      <section class="ap-sheet" id="sheet" role="dialog" aria-modal="true" hidden></section>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
   </div>
 
   <!-- Dados e cálculos compartilhados com o site (nada é duplicado) -->
@@ -47,6 +61,7 @@
   <script src="../js/feed.js"></script>
   <script src="../js/videos.js"></script>
   <script src="../js/views-perfil.js"></script>
+  <script src="listados.js"></script>
   <script src="app.js"></script>
   <script src="../js/chat.js"></script>
   <script>window.APP_INICIAR && window.APP_INICIAR();</script>

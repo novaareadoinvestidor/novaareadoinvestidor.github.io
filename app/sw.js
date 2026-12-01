@@ -1,6 +1,6 @@
 /* Modo offline do app: guarda as telas, os dados e o visual na primeira visita. */
-const CACHE = "b3-app-v1";
-const ARQUIVOS = ["./", "./index.html", "./app.css", "./app.js", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png",
+const CACHE = "b3-app-v2";
+const ARQUIVOS = ["./", "./index.html", "./app.css", "./app.js", "./listados.js", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png",
   "../css/styles.css", "../assets/b3-logo.png", "../js/data.js", "../js/catalogo.js", "../js/util.js", "../js/mercado.js", "../js/charts.js", "../js/carteira.js",
   "../js/cripto.js", "../js/rentabilidade.js", "../js/proventos.js", "../js/feed.js", "../js/videos.js", "../js/views-perfil.js", "../js/chat.js"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARQUIVOS)).then(() => self.skipWaiting())); });
