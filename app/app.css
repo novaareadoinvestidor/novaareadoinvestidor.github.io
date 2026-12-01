@@ -268,3 +268,66 @@ body.app .player-wrap { padding: 10px; }
 .ap-xp .grow { display: flex; flex-direction: column; gap: 2px; }
 .ap-wcart .ap-big { font-size: 23px; }
 .ap-mini-donut, .ap-mini-donut svg { width: 70px; height: 70px; }
+
+/* =====================================================================
+ * Estética v2.1 — mesma linguagem visual do site
+ * azul da marca #0b56b8 (botão ativo cheio, texto branco) · inativos brancos com desenho azul
+ * ===================================================================== */
+:root { --ap-azul: #0b56b8; --ap-azul-2: #0b4aa2; --ap-claro: #e8f0fc; --ap-borda: #c9dbf6; }
+
+/* barra de abas: ativa azul cheia, as outras brancas com o ícone azul */
+.ap-tabs { background: #fff; backdrop-filter: none; border-top: 1px solid #e6ebf3; box-shadow: 0 -8px 24px rgba(16, 32, 64, .07); gap: 6px; padding: 8px 10px calc(10px + env(safe-area-inset-bottom)); }
+.ap-tabs a { color: var(--ap-azul); background: #fff; border-radius: 16px; padding: 8px 0 7px; gap: 4px; font-size: 11.5px; font-weight: 650; transition: background .18s, color .18s, box-shadow .18s, transform .18s; }
+.ap-tabs a span { color: #5d6b85; transition: color .18s; }
+.ap-tabs a svg { padding: 0; background: none !important; border-radius: 0; }
+.ap-tabs a:active { transform: scale(.95); }
+.ap-tabs a.on { background: var(--ap-azul); color: #fff; box-shadow: 0 6px 16px rgba(11, 86, 184, .32); }
+.ap-tabs a.on span { color: #fff; }
+
+/* topo: botões redondos com o desenho azul */
+.ap-ib { color: var(--ap-azul); border-color: #dfe7f3; box-shadow: 0 1px 2px rgba(16, 32, 64, .05); }
+.ap-ib[aria-pressed="true"] { background: var(--ap-azul); border-color: var(--ap-azul); color: #fff; }
+.ap-h1 { color: var(--ink); font-weight: 750; letter-spacing: -.01em; }
+
+/* cartões no padrão do site */
+.ap-card, .ap-kpi { border-color: #e6ebf3; box-shadow: 0 1px 2px rgba(16, 32, 64, .04), 0 8px 24px rgba(16, 32, 64, .05); }
+.ap-sec-h h2 { font-weight: 750; letter-spacing: -.01em; }
+.ap-sec-h a { color: var(--ap-azul); }
+
+/* saudação do Início: cartão azul igual ao destaque do site */
+.hero.ap-ola { margin: 6px 0 0; padding: 20px 18px 18px; border-radius: 24px; }
+.ap-ola .ap-ola-dt { color: #cfe0fb; font-size: 14px; font-weight: 600; position: relative; z-index: 1; }
+.ap-ola h1 { color: #fff; font-size: 28px; margin: 2px 0 12px; position: relative; z-index: 1; }
+.ap-ola-l { display: flex; align-items: flex-start; gap: 10px; margin-top: 8px; position: relative; z-index: 1; }
+.ap-ola-l p { margin: 0; color: #e3edfc; font-size: 15px; line-height: 1.45; }
+.ap-ola-l b { color: #fff; }
+.ap-ola-ic { width: 30px; height: 30px; flex: none; border-radius: 10px; display: grid; place-items: center; background: rgba(255, 255, 255, .14); color: #fff; font-size: 12px; }
+.ap-ola-ic.up { color: #b7f5cf; } .ap-ola-ic.down { color: #ffd0cc; }
+
+/* botões de escolha (período, visão, filtro): igual às sub-abas do site */
+.ap-seg { background: var(--ap-claro); border: 1px solid var(--ap-borda); border-radius: 14px; padding: 4px; gap: 4px; }
+.ap-seg button { border-radius: 10px; color: var(--ap-azul-2); font-weight: 650; transition: background .15s, color .15s; }
+.ap-seg button[aria-pressed="true"] { background: var(--ap-azul); color: #fff; box-shadow: 0 4px 12px rgba(11, 86, 184, .28); }
+.hero .ap-seg { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .22); }
+.hero .ap-seg button { color: #dbe8fb; }
+.hero .ap-seg button[aria-pressed="true"] { background: #fff; color: var(--b3); box-shadow: none; }
+.ap-seg-scroll { scrollbar-width: none; } .ap-seg-scroll::-webkit-scrollbar { display: none; }
+
+/* atalhos e ícones de lista: quadradinho azul-claro com desenho azul */
+.ap-acoes a, .ap-acoes button { border-color: #e6ebf3; box-shadow: 0 1px 2px rgba(16, 32, 64, .04), 0 6px 16px rgba(16, 32, 64, .04); color: var(--ink); transition: transform .15s, border-color .15s; }
+.ap-acoes a:active, .ap-acoes button:active { transform: scale(.96); border-color: var(--ap-borda); }
+.ap-acoes span { background: var(--ap-claro); color: var(--ap-azul); border-radius: 14px; }
+.lg.ap-ic { background: var(--ap-claro); color: var(--ap-azul); }
+.ap-svg svg { display: block; }
+.ap-vazio-ic { background: var(--ap-claro); color: var(--ap-azul); }
+.ap-row:active { background: #f6f9fe; }
+.ap-right svg { color: #9fb0c8; }
+
+/* botões principais e chaves */
+body.app .btn.primary { background: var(--ap-azul); border-color: var(--ap-azul); box-shadow: 0 6px 16px rgba(11, 86, 184, .25); }
+.ap-switch[aria-pressed="true"] { background: var(--ap-azul); }
+.ap-personalizar { color: var(--ap-azul); font-weight: 650; gap: 8px; }
+.ap-aulas-banner { background: radial-gradient(120% 140% at 100% 0%, #1a6fd6 0%, var(--ap-azul) 40%, #06377b 90%); box-shadow: 0 12px 30px rgba(6, 55, 123, .25); }
+.ap-aulas-banner > span:first-child { width: 46px; height: 46px; border-radius: 14px; background: rgba(255, 255, 255, .16); display: grid; place-items: center; flex: none; }
+.ap-perfil .lvl { box-shadow: 0 6px 16px rgba(11, 86, 184, .25); }
+

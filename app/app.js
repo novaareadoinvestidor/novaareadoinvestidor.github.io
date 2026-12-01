@@ -40,6 +40,54 @@
     estrela: ic('<path d="M12 3l2.6 5.6L20 9.3l-4 4 1 5.7-5-2.8-5 2.8 1-5.7-4-4 5.4-.7z"/>', 20),
     face: ic('<path d="M7 3H5a2 2 0 0 0-2 2v2M17 3h2a2 2 0 0 1 2 2v2M7 21H5a2 2 0 0 1-2-2v-2M17 21h2a2 2 0 0 0 2-2v-2"/><path d="M9 9v1M15 9v1M12 9v4h-1M9 16c1.7 1.3 4.3 1.3 6 0"/>', 52),
   };
+  // ícones de linha no padrão do site (substituem os emojis em botões, menus e listas)
+  const SV = {
+    "🧾": '<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+    "💰": '<circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2s1 1.6 2.5 2 2.5.8 2.5 2-1 2-2.5 2c-1.2 0-2.2-.6-2.6-1.6M12 6v2m0 8v2"/>',
+    "📈": '<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/><path d="M15 8h5v5"/>',
+    "🏛": '<path d="M3 21h18M4 10h16M12 3 3 8h18z"/><path d="M6 10v8M10 10v8M14 10v8M18 10v8"/>',
+    "🎓": '<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>',
+    "📅": '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+    "📄": '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
+    "✦": '<path d="M12 3l1.9 5.6 5.6 1.9-5.6 1.9L12 18l-1.9-5.6-5.6-1.9 5.6-1.9z"/>',
+    "✨": '<path d="M12 3l1.9 5.6 5.6 1.9-5.6 1.9L12 18l-1.9-5.6-5.6-1.9 5.6-1.9z"/>',
+    "💼": '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',
+    "⭐": '<path d="M12 3l2.6 5.6L20 9.3l-4 4 1 5.7-5-2.8-5 2.8 1-5.7-4-4 5.4-.7z"/>',
+    "🗞": '<path d="M4 4h13v16H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v10a2 2 0 0 1-2 2M8 8h5M8 12h5M8 16h5"/>',
+    "📰": '<path d="M4 4h13v16H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v10a2 2 0 0 1-2 2M8 8h5M8 12h5M8 16h5"/>',
+    "🧭": '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+    "🔐": '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+    "🔔": '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/>',
+    "📍": '<path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+    "🙈": '<path d="M3 3l18 18M10.6 5.1A10.4 10.4 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/>',
+    "⚙": '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+    "❓": '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>',
+    "📜": '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+    "🖥": '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+    "↩": '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/>',
+    "📊": '<path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/>',
+    "🔁": '<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
+    "⚠": '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+    "🗳": '<path d="M4 14h16v6H4z"/><path d="m8 9 3 3 5-6"/>',
+    "📘": '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+    "🎬": '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/>',
+    "🧮": '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 18h.01M12 18h.01M16 18h.01"/>',
+    "🥧": '<path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',
+    "📌": '<path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v8"/>',
+    "👀": '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+    "🛎": '<path d="M4 18h16M6 18a6 6 0 0 1 12 0M12 9V7M10 7h4"/>',
+    "💭": '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/>',
+    "🚀": '<path d="M5 15c-1.5 1.5-2 5-2 5s3.5-.5 5-2M14 4c3-1 6-1 6-1s0 3-1 6l-7 7-5-5z"/><circle cx="15" cy="9" r="1.5"/>',
+  };
+  const svIc = (e, w = 22) => { const d = SV[String(e).replace(/️/g, "").trim()]; return d ? ic(d, w) : null; };
+  function iconizar(raiz) {
+    if (!raiz) return;
+    raiz.querySelectorAll(".lg.ap-ic, .ap-acoes span, .ap-vazio-ic, .ap-row > span.lg, .ap-bora > .lg, .ap-aulas-banner > span:first-child").forEach((el) => {
+      if (el.querySelector("img, svg") || el.children.length) return;
+      const s = svIc(el.textContent, el.classList.contains("ap-vazio-ic") ? 34 : 22); if (!s) return;
+      el.innerHTML = s; el.classList.add("ap-svg"); el.style.fontSize = "";
+    });
+  }
   const TABS = [["inicio", "Início"], ["invest", "Carteira"], ["proventos", "Proventos"], ["bolsa", "Bolsa"], ["menu", "Menu"]];
   // rotas usadas pela assistente de IA (iguais às do site) → telas do app
   const ALIAS = { carteira: "invest", "visao-geral": "inicio", mercado: "bolsa", aprender: "aulas", "para-voce": "noticias", relatorios: "relatorios", conta: "menu", tutoriais: "ajuda", recebimentos: "proventos", calendario: "eventos" };
@@ -160,9 +208,12 @@
       const res30 = K.resultado(id, "30D"), rec90 = P ? P.recebido(id, 3) : 0, n = nome().trim();
       const frase = Math.abs(res30.pct) < 0.05 ? "Seu patrimônio não teve alterações relevantes nos últimos 30 dias." : `Seu patrimônio ${res30.ganho >= 0 ? "subiu" : "caiu"} <b>${U.brl(Math.abs(res30.ganho))}</b> (${res30.ganho >= 0 ? "+" : "−"}${U.num(Math.abs(res30.pct), 2)}%) nos últimos 30 dias.`;
       const hj = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }), hoje = hj.charAt(0).toUpperCase() + hj.slice(1);
-      return `<section class="ap-ola"><span class="muted small">${hoje}</span><h1>Olá${n ? ", " + U.esc(n) : ""}! 👋</h1><p>${frase}</p><p>${rec90 > 0 ? `Você recebeu <b>${U.brl(rec90)}</b> em proventos nos últimos 90 dias.` : "Você não recebeu proventos nos últimos 90 dias."}</p></section>
+      const up30 = res30.ganho >= 0;
+      return `<section class="hero ap-ola"><span class="ap-ola-dt">${hoje}</span><h1>Olá${n ? ", " + U.esc(n) : ""}! 👋</h1>
+        <div class="ap-ola-l"><span class="ap-ola-ic ${up30 ? "up" : "down"}">${up30 ? "▲" : "▼"}</span><p>${frase}</p></div>
+        <div class="ap-ola-l"><span class="ap-ola-ic">${svIc("💰", 18)}</span><p>${rec90 > 0 ? `Você recebeu <b>${U.brl(rec90)}</b> em proventos nos últimos 90 dias.` : "Você não recebeu proventos nos últimos 90 dias."}</p></div></section>
         ${widgets().filter((w) => w.on && W[w.id]).map((w) => W[w.id](id)).join("")}
-        <button type="button" class="btn ghost ap-full ap-personalizar" id="personalizar">⚙️ Personalizar tela inicial</button>`;
+        <button type="button" class="btn ghost ap-full ap-personalizar" id="personalizar">${svIc("⚙", 20)} Personalizar tela inicial</button>`;
     },
     after({ id }) {
       const dn = $("#wDonut"); if (dn) CH.rosca(dn, classes(id), { centro: "", sub: "" });
@@ -385,7 +436,7 @@
   // ---------- Notícias e conteúdos ----------
   T.noticias = {
     empilhada: true, titulo: () => "Notícias e conteúdos",
-    html: ({ id }) => { const its = F.montar(id).itens; return `<a class="card ap-card ap-bora" href="https://borainvestir.b3.com.br/noticias/" target="_blank" rel="noopener"><span class="lg" style="background:#7a3db8;font-size:20px">🗞️</span><div class="grow"><b>Notícias do mercado</b><span>No portal Bora Investir, da B3 ↗</span></div></a>${sec("Para você", "", `<div class="card ap-card">${its.filter((i) => i.grupo === "aprender").map(linhaConteudo).join("")}</div>`)}${sec("Da sua carteira", "", `<div class="card ap-card">${its.filter((i) => i.grupo !== "aprender").map((i) => row(i.url.replace("#/recebimentos", "#/proventos/receber").replace("#/calendario", "#/eventos").replace("#/mercado", "#/bolsa"), `<span class="lg" style="background:#e8f0fc;color:#06377b;font-size:20px">${{ Recebimentos: "💰", Calendário: "📅", Pendência: "⚠️", Assembleia: "🗳️", "Mercado hoje": "📈", "Ofertas públicas": "🚀", "Para refletir": "💭" }[i.formato] || "✨"}</span>`, `<span class="wrap2">${U.esc(i.titulo)}</span>`, U.esc(i.formato), I.chev)).join("")}</div>`)}`; },
+    html: ({ id }) => { const its = F.montar(id).itens; return `<a class="card ap-card ap-bora" href="https://borainvestir.b3.com.br/noticias/" target="_blank" rel="noopener"><span class="lg" style="background:#7a3db8;font-size:20px">🗞️</span><div class="grow"><b>Notícias do mercado</b><span>No portal Bora Investir, da B3 ↗</span></div></a>${sec("Para você", "", `<div class="card ap-card">${its.filter((i) => i.grupo === "aprender").map(linhaConteudo).join("")}</div>`)}${sec("Da sua carteira", "", `<div class="card ap-card">${its.filter((i) => i.grupo !== "aprender").map((i) => row(i.url.replace("#/recebimentos", "#/proventos/receber").replace("#/calendario", "#/eventos").replace("#/mercado", "#/bolsa"), `<span class="lg ap-ic">${{ Recebimentos: "💰", Calendário: "📅", Pendência: "⚠️", Assembleia: "🗳️", "Mercado hoje": "📈", "Ofertas públicas": "🚀", "Para refletir": "💭" }[i.formato] || "✨"}</span>`, `<span class="wrap2">${U.esc(i.titulo)}</span>`, U.esc(i.formato), I.chev)).join("")}</div>`)}`; },
   };
 
   // ---------- Aulas ----------
@@ -396,7 +447,7 @@
       const guias = [["🥧", "Entenda a pizza da sua carteira", "Como seu dinheiro está dividido", "#/invest"], ["📈", "Sua carteira rendeu bem?", "Compare com CDI, Ibovespa e dólar", "#/graficos"], ["🧮", "Aporte ou rendimento?", "Veja de onde veio o crescimento", "#/graficos"], ["📌", "Data-com: quem recebe o provento", "Radar dos próximos pagamentos", "#/proventos/radar"]];
       return `<div class="card ap-card ap-xp"><div class="lvl">${n >= tot ? "🏆" : n >= 5 ? "🚀" : n >= 2 ? "🌱" : "🐣"}</div><div class="grow"><span class="small muted">Seu progresso</span><b>${VD.xp()} XP · ${n} de ${tot} aulas</b><div class="bar" style="height:8px;margin-top:6px"><i style="width:${(n / tot) * 100}%;background:linear-gradient(90deg,#f59e0b,#ffcf4d)"></i></div></div></div>
         ${sec("Comece por aqui", '<span class="small muted">1 min cada</span>', `<div class="ap-videos">${VD.AULAS.map((a, i) => `<button type="button" class="vcard" data-video="${a.id}"><div class="vthumb" style="background:${a.cor}"><span aria-hidden="true">${a.emoji}</span>${f.has(a.id) ? '<span class="chip ok done">✓</span>' : ""}<span class="dur">${a.dur}</span><span class="play">▶</span></div><div class="vbody"><span>Aula ${i + 1}</span><b>${U.esc(a.titulo)}</b></div></button>`).join("")}</div>`)}
-        ${sec("Aprenda a analisar sua carteira", "", `<div class="card ap-card">${guias.map(([e, t, s, h]) => row(h, `<span class="lg" style="background:#e8f0fc;font-size:20px">${e}</span>`, t, s, I.chev)).join("")}</div>`)}
+        ${sec("Aprenda a analisar sua carteira", "", `<div class="card ap-card">${guias.map(([e, t, s, h]) => row(h, `<span class="lg ap-ic">${e}</span>`, t, s, I.chev)).join("")}</div>`)}
         ${sec("Cursos gratuitos da B3 Educação", "", `<div class="card ap-card">${cursos.map((c) => row(c.url, '<span class="lg" style="background:#0e7c86;font-size:20px">🎓</span>', `<span class="wrap2">${U.esc(c.titulo)}</span>`, `${c.dur} · ${c.nivel.map((x) => C.niveis[x]).join(", ")}`, "↗", ' target="_blank" rel="noopener"')).join("")}</div>`)}
         ${sec("Glossário rápido", "", `<div class="card ap-card faq">${[["CDI", "Taxa que os bancos usam entre si. É a régua da renda fixa."], ["Dividend yield", "Quanto um ativo pagou de proventos em 12 meses, comparado ao preço."], ["Data-com", "Último dia para ter o ativo e receber o provento."], ["Preço médio", "Quanto você pagou, em média, por cada ação ou cota."], ["Liquidez", "Facilidade de vender sem perder valor."], ["ETF", "Um único ativo que carrega uma cesta de ações."]].map(([t, d]) => `<details><summary>${t}</summary><p>${d}</p></details>`).join("")}</div>`)}`;
     },
@@ -411,7 +462,7 @@
   // ---------- Relatórios ----------
   T.relatorios = {
     empilhada: true, titulo: () => "Relatórios e extratos",
-    html: () => `<div class="card ap-card">${[["pos", "📊", "Posição consolidada", "Todos os investimentos"], ["mov", "🔁", "Movimentações", "Compras, vendas, aplicações e resgates"], ["prov", "💰", "Proventos", "Pagos e a receber"]].map(([k, e, t, s]) => `<button type="button" class="ap-row ap-btnrow" data-csv="${k}"><span class="lg" style="background:#e8f0fc;color:#06377b;font-size:20px">${e}</span><div class="grow"><b>${t}</b><span>${s}</span></div><div class="ap-right"><span class="chip blue">⬇ CSV</span></div></button>`).join("")}</div>
+    html: () => `<div class="card ap-card">${[["pos", "📊", "Posição consolidada", "Todos os investimentos"], ["mov", "🔁", "Movimentações", "Compras, vendas, aplicações e resgates"], ["prov", "💰", "Proventos", "Pagos e a receber"]].map(([k, e, t, s]) => `<button type="button" class="ap-row ap-btnrow" data-csv="${k}"><span class="lg ap-ic">${e}</span><div class="grow"><b>${t}</b><span>${s}</span></div><div class="ap-right"><span class="chip blue">⬇ CSV</span></div></button>`).join("")}</div>
       <a class="card ap-card ap-bora" href="../#/relatorios/planilha" target="_blank" rel="noopener"><span class="lg" style="background:#137a43;font-size:20px">📗</span><div class="grow"><b>Planilha Excel completa e informe de IR</b><span>Na versão para computador ↗</span></div></a>`,
     after({ id, r }) {
       $$("[data-csv]").forEach((b) => (b.onclick = () => {
@@ -496,6 +547,7 @@
     $("#apTabs").innerHTML = TABS.map(([k, t]) => `<a href="#/${k}" class="${aba === k ? "on" : ""}" ${aba === k ? 'aria-current="page"' : ""}>${I[k]}<span>${t}</span></a>`).join("");
     sc.innerHTML = `<div class="ap-conteudo ${tela.empilhada ? "ap-empilhada" : ""}">${tela.html(ctx)}</div>`;
     if (tela.after) tela.after(ctx);
+    iconizar(sc);
     $$("#app [data-video]").forEach((b) => (b.onclick = () => VD.abrir(b.dataset.video)));
     const v = $("#voltar"); if (v) v.onclick = () => (history.length > 1 ? history.back() : go("#/inicio"));
     const hb = $("#apHide"); if (hb) hb.onclick = () => { U.state.hide = !U.state.hide; U.toast(U.state.hide ? "Valores ocultos" : "Valores visíveis"); render(true); };
@@ -512,7 +564,7 @@
   });
 
   // folha inferior
-  function abrirSheet(html, after) { const s = $("#sheet"), bg = $("#sheetBg"); s.innerHTML = `<div class="ap-grab"></div>${html}`; s.hidden = false; bg.hidden = false; requestAnimationFrame(() => { s.classList.add("on"); bg.classList.add("on"); }); bg.onclick = fecharSheet; if (after) after(); }
+  function abrirSheet(html, after) { const s = $("#sheet"), bg = $("#sheetBg"); s.innerHTML = `<div class="ap-grab"></div>${html}`; s.hidden = false; bg.hidden = false; requestAnimationFrame(() => { s.classList.add("on"); bg.classList.add("on"); }); bg.onclick = fecharSheet; if (after) after(); iconizar(s); }
   function fecharSheet() { const s = $("#sheet"), bg = $("#sheetBg"); s.classList.remove("on"); bg.classList.remove("on"); setTimeout(() => { s.hidden = true; bg.hidden = true; }, 220); }
 
   // relógio da barra de status (moldura no computador)
