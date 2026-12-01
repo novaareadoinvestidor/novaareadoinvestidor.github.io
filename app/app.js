@@ -15,11 +15,11 @@
   const cfg = () => Object.assign({ bio: true, geo: false, notif: true }, U.store.get("app:cfg", {}));
   const setCfg = (k, v) => { const c = cfg(); c[k] = v; U.store.set("app:cfg", c); };
   const nome = () => U.store.get("app:nome", "");
-  const WIDGETS = [["carteira", "Minha carteira"], ["indices", "Índices do mercado"], ["acesso", "Acesso rápido"], ["evolucao", "Evolução patrimonial"], ["ativos", "Seus ativos hoje"], ["eventos", "Próximos eventos"], ["aulas", "Continue aprendendo"], ["noticias", "Notícias e conteúdos"]];
+  const WIDGETS = [["assistente", "Assistente B3"], ["carteira", "Minha carteira"], ["indices", "Índices do mercado"], ["acesso", "Acesso rápido"], ["evolucao", "Evolução patrimonial"], ["ativos", "Seus ativos hoje"], ["eventos", "Próximos eventos"], ["aulas", "Continue aprendendo"], ["noticias", "Notícias e conteúdos"]];
   function widgets() {
     const salvo = U.store.get("app:widgets", null), ids = WIDGETS.map((w) => w[0]);
     const lista = (salvo || ids.map((id) => ({ id, on: true }))).filter((w) => ids.includes(w.id));
-    ids.forEach((id) => { if (!lista.some((w) => w.id === id)) lista.push({ id, on: true }); });
+    ids.forEach((id) => { if (!lista.some((w) => w.id === id)) (id === "assistente" ? lista.unshift({ id, on: true }) : lista.push({ id, on: true })); });
     return lista;
   }
 
@@ -78,15 +78,34 @@
     "🛎": '<path d="M4 18h16M6 18a6 6 0 0 1 12 0M12 9V7M10 7h4"/>',
     "💭": '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/>',
     "🚀": '<path d="M5 15c-1.5 1.5-2 5-2 5s3.5-.5 5-2M14 4c3-1 6-1 6-1s0 3-1 6l-7 7-5-5z"/><circle cx="15" cy="9" r="1.5"/>',
+    "📉": '<path d="M3 3v18h18"/><path d="m7 9 4 4 3-3 6 6"/><path d="M15 16h5v-5"/>',
+    "⏳": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    "📡": '<path d="M4.9 19.1A10 10 0 0 1 4.9 4.9M19.1 4.9a10 10 0 0 1 0 14.2M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4"/><circle cx="12" cy="12" r="2"/>',
+    "🔎": '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    "📗": '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/>',
+    "✂": '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/>',
+    "👍": '<path d="M7 10v11M15 5.9 14 10h5.8a2 2 0 0 1 2 2.3l-1.4 7a2 2 0 0 1-2 1.7H7V10l4-8a3 3 0 0 1 4 3.9z"/>',
+    "👎": '<path d="M17 14V3M9 18.1l1-4.1H4.2a2 2 0 0 1-2-2.3l1.4-7A2 2 0 0 1 5.6 3H17v11l-4 8a3 3 0 0 1-4-3.9z"/>',
+    "🏆": '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
+    "🍕": '<path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',
+    "🤝": '<path d="M11 17l2 2a1.4 1.4 0 0 0 2-2M14 14l2.5 2.5a1.4 1.4 0 0 0 2-2l-3.9-3.9a2.8 2.8 0 0 0-4 0l-.9.9a1.4 1.4 0 0 1-2-2l2.8-2.8a5 5 0 0 1 6 0l.7.4L21 6M3 6l5 5M21 13l-2 2M3 13l5 5"/>',
+    "🌳": '<path d="M12 22v-7M9 18h6"/><path d="M12 2a6 6 0 0 0-5.7 7.9A4.5 4.5 0 0 0 8.5 18h7a4.5 4.5 0 0 0 2.2-8.1A6 6 0 0 0 12 2z"/>',
+    "☃": '<path d="M3 3v18h18"/><path d="M7 16c3 0 5-1 7-4s4-6 6-7"/>',
+    "🧺": '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+    "🎢": '<path d="M3 12h3l3-8 6 16 3-8h3"/>',
+    "🪙": '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
   };
   const svIc = (e, w = 22) => { const d = SV[String(e).replace(/️/g, "").trim()]; return d ? ic(d, w) : null; };
   function iconizar(raiz) {
     if (!raiz) return;
-    raiz.querySelectorAll(".lg.ap-ic, .ap-acoes span, .ap-vazio-ic, .ap-row > span.lg, .ap-bora > .lg, .ap-aulas-banner > span:first-child").forEach((el) => {
+    raiz.querySelectorAll(".lg.ap-ic, .ap-acoes span, .ap-vazio-ic, .ap-row > span.lg, .ap-bora > .lg, .ap-aulas-banner > span:first-child, .alert > .ic, [data-ic]").forEach((el) => {
       if (el.querySelector("img, svg") || el.children.length) return;
       const s = svIc(el.textContent, el.classList.contains("ap-vazio-ic") ? 34 : 22); if (!s) return;
       el.innerHTML = s; el.classList.add("ap-svg"); el.style.fontSize = "";
     });
+    // rede de segurança: textos que vêm de módulos compartilhados com o site não levam emoji no app
+    const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT); const re = /(?![↗↑↓→←✓★☆▲▼▶⬇↺✕])\p{Extended_Pictographic}\uFE0F?(\u200D\p{Extended_Pictographic}\uFE0F?)*\s?/gu;
+    for (let n = w.nextNode(); n; n = w.nextNode()) if (re.test(n.nodeValue)) { re.lastIndex = 0; n.nodeValue = n.nodeValue.replace(re, ""); }
   }
   const TABS = [["inicio", "Início"], ["invest", "Carteira"], ["proventos", "Proventos"], ["bolsa", "Bolsa"], ["menu", "Menu"]];
   // rotas usadas pela assistente de IA (iguais às do site) → telas do app
@@ -176,8 +195,11 @@
     return `<a class="card ap-card ap-wcart" href="#/invest"><div class="ap-wcart-t"><div><span class="muted small">Minha carteira</span><b class="ap-big">${U.brl(res.fim)}</b><span class="${up ? "pos" : "neg"}">${up ? "▲" : "▼"} ${sinalBrl(res.ganho)} (${up ? "+" : ""}${U.num(res.pct, 2)}%) <span class="muted">em 30 dias</span></span></div><div class="ap-mini-donut" id="wDonut"></div></div>
       <div class="ap-barra">${cl.map((c) => `<i style="width:${c.pct}%;background:${c.cor}" title="${c.nome}"></i>`).join("")}</div><div class="ap-leg">${cl.slice(0, 4).map((c) => `<span><i style="background:${c.cor}"></i>${c.nome} ${U.num(c.pct, 0)}%</span>`).join("")}</div></a>`;
   };
+  W.assistente = () => `<section class="ap-sec"><div class="card ap-card ap-assist"><div class="ap-assist-h"><span class="ap-assist-av">${svIc("✦", 24)}</span><div><b>Tem alguma dúvida?</b><span>Pergunte do seu jeito, escrevendo ou falando. A assistente explica tudo em palavras simples.</span></div></div>
+      <div class="ap-assist-in"><button type="button" class="ap-assist-campo" data-ask="">Escreva sua pergunta aqui</button><button type="button" class="ap-assist-mic" id="assistMic" aria-label="Falar a pergunta">${ic('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>', 24)}<span>Falar</span></button></div>
+      <div class="ap-assist-sug">${["Quanto ganhei este mês?", "Quanto vou receber?", "Como uso o aplicativo?"].map((q) => `<button type="button" data-ask="${q}">${q}</button>`).join("")}</div></div></section>`;
   W.indices = () => sec("Índices do mercado", '<a href="#/bolsa">Bolsa →</a>', `<div class="card ap-card ap-fita" id="wFita"></div>`);
-  W.acesso = () => sec("Acesso rápido", "", `<div class="ap-acoes">${[["#/extrato", "🧾", "Extrato"], ["#/proventos", "💰", "Proventos"], ["#/graficos", "📈", "Rentab."], ["#/bolsa", "🏛️", "Bolsa"], ["#/aulas", "🎓", "Aulas"], ["#/eventos", "📅", "Eventos"], ["#/relatorios", "📄", "Relatórios"], ["ia", "✦", "Pergunte"]].map(([h, e, t]) => (h === "ia" ? `<button type="button" data-ask="Como está minha carteira hoje?"><span>${e}</span>${t}</button>` : `<a href="${h}"><span>${e}</span>${t}</a>`)).join("")}</div>`);
+  W.acesso = () => sec("Acesso rápido", "", `<div class="ap-acoes">${[["#/extrato", "🧾", "Extrato"], ["#/proventos", "💰", "Proventos"], ["#/graficos", "📈", "Rentab."], ["#/bolsa", "🏛️", "Bolsa"], ["#/aulas", "🎓", "Aulas"], ["#/eventos", "📅", "Eventos"], ["#/relatorios", "📄", "Relatórios"], ["ia", "✦", "Assistente"]].map(([h, e, t]) => (h === "ia" ? `<button type="button" data-ask="Como está minha carteira hoje?"><span>${e}</span>${t}</button>` : `<a href="${h}"><span>${e}</span>${t}</a>`)).join("")}</div>`);
   W.evolucao = (id) => { const p = U.store.get("app:perEvo", "6M"); return sec("Evolução patrimonial", "", `<div class="card ap-card"><div class="chart" id="wEvo"></div>${seg("evo", p, [["7D", "7D"], ["30D", "30D"], ["6M", "6M"], ["12M", "12M"], ["24M", "2A"], ["TUDO", "Tudo"]])}</div>`); };
   W.ativos = (id) => {
     const ls = rv(id).map((x) => Object.assign({ x }, variacoes(x))).sort((a, b) => b.d1 - a.d1); if (!ls.length) return "";
@@ -190,7 +212,7 @@
   };
   W.aulas = () => {
     const f = VD.feitos(), prox = VD.AULAS.find((a) => !f.has(a.id)) || VD.AULAS[0];
-    return sec("Continue aprendendo", '<a href="#/aulas">Aulas</a>', `<button type="button" class="card ap-card ap-aula" data-video="${prox.id}"><span class="ap-aula-th" style="background:${prox.cor}">${prox.emoji}<i>▶</i></span><div class="grow"><span class="muted small">${f.size} de ${VD.AULAS.length} aulas · ${VD.xp()} XP</span><b>${U.esc(prox.titulo)}</b><span class="muted small">${prox.dur} · termina com um quiz</span></div></button>`);
+    return sec("Continue aprendendo", '<a href="#/aulas">Aulas</a>', `<button type="button" class="card ap-card ap-aula" data-video="${prox.id}"><span class="ap-aula-th" style="background:${prox.cor}">${svIc(prox.emoji, 28) || ""}<i>▶</i></span><div class="grow"><span class="muted small">${f.size} de ${VD.AULAS.length} aulas · ${VD.xp()} XP</span><b>${U.esc(prox.titulo)}</b><span class="muted small">${prox.dur} · termina com um quiz</span></div></button>`);
   };
   W.noticias = (id) => {
     const its = F.montar(id).itens.filter((i) => i.grupo === "aprender").slice(0, 3);
@@ -209,7 +231,7 @@
       const frase = Math.abs(res30.pct) < 0.05 ? "Seu patrimônio não teve alterações relevantes nos últimos 30 dias." : `Seu patrimônio ${res30.ganho >= 0 ? "subiu" : "caiu"} <b>${U.brl(Math.abs(res30.ganho))}</b> (${res30.ganho >= 0 ? "+" : "−"}${U.num(Math.abs(res30.pct), 2)}%) nos últimos 30 dias.`;
       const hj = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }), hoje = hj.charAt(0).toUpperCase() + hj.slice(1);
       const up30 = res30.ganho >= 0;
-      return `<section class="hero ap-ola"><span class="ap-ola-dt">${hoje}</span><h1>Olá${n ? ", " + U.esc(n) : ""}! 👋</h1>
+      return `<section class="hero ap-ola"><span class="ap-ola-dt">${hoje}</span><h1>Olá${n ? ", " + U.esc(n) : ""}!</h1>
         <div class="ap-ola-l"><span class="ap-ola-ic ${up30 ? "up" : "down"}">${up30 ? "▲" : "▼"}</span><p>${frase}</p></div>
         <div class="ap-ola-l"><span class="ap-ola-ic">${svIc("💰", 18)}</span><p>${rec90 > 0 ? `Você recebeu <b>${U.brl(rec90)}</b> em proventos nos últimos 90 dias.` : "Você não recebeu proventos nos últimos 90 dias."}</p></div></section>
         ${widgets().filter((w) => w.on && W[w.id]).map((w) => W[w.id](id)).join("")}
@@ -221,6 +243,7 @@
       const evo = $("#wEvo"); if (evo) { const p = U.store.get("app:perEvo", "6M"), r = K.resultado(id, p), up = r.ganho >= 0; CH.linha(evo, { series: [{ nome: "Patrimônio", cor: up ? "#137a43" : "#b3261e", pontos: r.serie }], area: true, fmtY, fmtX: (d, l) => (l ? U.data(d) : p === "7D" || p === "30D" ? U.dataCurta(d) : U.mesAno(d)), altura: 170 }); }
       $$("[data-evo]").forEach((b) => (b.onclick = () => { U.store.set("app:perEvo", b.dataset.evo); render(true); }));
       $("#personalizar").onclick = personalizar;
+      const am = $("#assistMic"); if (am) am.onclick = () => window.CHAT.microfone();
     },
   };
   function personalizar() {
@@ -410,7 +433,7 @@
         ${ind && info.tipo === "fii" ? sec("Indicadores", '<span class="small muted">ilustrativos</span>', `<div class="card ap-card ap-grid3">${cel("P/VP", U.num(ind.pvp, 2))}${cel("Div. yield", U.num(ind.dy, 1) + "%")}${cel("Vacância", ind.vacancia == null ? "—" : U.num(ind.vacancia, 1) + "%")}</div>`) : ""}
         ${prox ? sec("Próximo provento", "", `<div class="card ap-card">${row("#/proventos/radar", dataBox(prox.dataCom), `Data-com · ${prox.tipo}`, `R$ ${U.num(prox.valor, prox.valor < 1 ? 4 : 2)} por cota · paga ${U.data(prox.pagamento)}`, `<span class="chip ${prox.status === "Confirmado" ? "ok" : "warn"}">${prox.status}</span>`)}</div>`) : ""}
         ${ult.length ? sec("Últimos proventos", "", `<div class="card ap-card">${ult.map((p) => row("#/proventos", dataBox(p.pagamento), p.tipo, "data-com " + U.data(p.dataCom), `<b>R$ ${U.num(p.valor, p.valor < 1 ? 4 : 2)}</b>`)).join("")}</div>`) : ""}
-        <button type="button" class="btn ap-full" data-ask="Me explique como está ${U.esc(tk)}${x ? " na minha carteira" : ""}">✦ Perguntar à IA sobre ${U.esc(tk)}</button>`;
+        <button type="button" class="btn ap-full" data-ask="Me explique como está ${U.esc(tk)}${x ? " na minha carteira" : ""}">${svIc("✦", 18)} Perguntar à assistente sobre ${U.esc(tk)}</button>`;
     },
     after({ params }) {
       const tk = params[0], el = $("#tvAtivo");
@@ -431,7 +454,7 @@
     return out.sort((a, b) => (a.d < b.d ? -1 : 1));
   }
   const linhaEvento = (e) => row(e.h, dataBox(e.d), U.esc(e.t), U.esc(e.s), I.chev);
-  T.eventos = { empilhada: true, titulo: () => "Eventos", html: ({ id }) => { const ev = eventos(id); return ev.length ? `<p class="small muted ap-nota" style="text-align:left">Proventos, data-com, resultados e assembleias dos seus ativos.</p><div class="card ap-card">${ev.map(linhaEvento).join("")}</div><div class="ap-leg-ev"><span>📌 data-com</span><span>✂️ data ex</span><span>💰 pagamento</span><span>📊 resultado</span><span>🗳️ assembleia</span></div>` : vazio("📅", "Nenhum evento", "Os eventos dos seus ativos aparecem aqui."); } };
+  T.eventos = { empilhada: true, titulo: () => "Eventos", html: ({ id }) => { const ev = eventos(id); return ev.length ? `<p class="small muted ap-nota" style="text-align:left">Proventos, data-com, resultados e assembleias dos seus ativos.</p><div class="card ap-card">${ev.map(linhaEvento).join("")}</div><div class="ap-leg-ev">${[["📌", "data-com"], ["✂", "data ex"], ["💰", "pagamento"], ["📊", "resultado"], ["🗳", "assembleia"]].map(([e, t]) => `<span>${svIc(e, 15)} ${t}</span>`).join("")}</div>` : vazio("📅", "Nenhum evento", "Os eventos dos seus ativos aparecem aqui."); } };
 
   // ---------- Notícias e conteúdos ----------
   T.noticias = {
@@ -445,8 +468,8 @@
     html: () => {
       const f = VD.feitos(), n = f.size, tot = VD.AULAS.length, cursos = C.conteudos.filter((c) => c.formato === "Curso").slice(0, 6);
       const guias = [["🥧", "Entenda a pizza da sua carteira", "Como seu dinheiro está dividido", "#/invest"], ["📈", "Sua carteira rendeu bem?", "Compare com CDI, Ibovespa e dólar", "#/graficos"], ["🧮", "Aporte ou rendimento?", "Veja de onde veio o crescimento", "#/graficos"], ["📌", "Data-com: quem recebe o provento", "Radar dos próximos pagamentos", "#/proventos/radar"]];
-      return `<div class="card ap-card ap-xp"><div class="lvl">${n >= tot ? "🏆" : n >= 5 ? "🚀" : n >= 2 ? "🌱" : "🐣"}</div><div class="grow"><span class="small muted">Seu progresso</span><b>${VD.xp()} XP · ${n} de ${tot} aulas</b><div class="bar" style="height:8px;margin-top:6px"><i style="width:${(n / tot) * 100}%;background:linear-gradient(90deg,#f59e0b,#ffcf4d)"></i></div></div></div>
-        ${sec("Comece por aqui", '<span class="small muted">1 min cada</span>', `<div class="ap-videos">${VD.AULAS.map((a, i) => `<button type="button" class="vcard" data-video="${a.id}"><div class="vthumb" style="background:${a.cor}"><span aria-hidden="true">${a.emoji}</span>${f.has(a.id) ? '<span class="chip ok done">✓</span>' : ""}<span class="dur">${a.dur}</span><span class="play">▶</span></div><div class="vbody"><span>Aula ${i + 1}</span><b>${U.esc(a.titulo)}</b></div></button>`).join("")}</div>`)}
+      return `<div class="card ap-card ap-xp"><div class="lvl">${n >= tot ? svIc("🏆", 26) : n}</div><div class="grow"><span class="small muted">Seu progresso</span><b>${VD.xp()} XP · ${n} de ${tot} aulas</b><div class="bar" style="height:8px;margin-top:6px"><i style="width:${(n / tot) * 100}%;background:linear-gradient(90deg,#f59e0b,#ffcf4d)"></i></div></div></div>
+        ${sec("Comece por aqui", '<span class="small muted">1 min cada</span>', `<div class="ap-videos">${VD.AULAS.map((a, i) => `<button type="button" class="vcard" data-video="${a.id}"><div class="vthumb" style="background:${a.cor}"><span class="ap-vic" aria-hidden="true">${svIc(a.emoji, 34) || ""}</span>${f.has(a.id) ? '<span class="chip ok done">✓ Feita</span>' : ""}<span class="dur">${a.dur}</span><span class="play">▶</span></div><div class="vbody"><span>Aula ${i + 1}</span><b>${U.esc(a.titulo)}</b></div></button>`).join("")}</div>`)}
         ${sec("Aprenda a analisar sua carteira", "", `<div class="card ap-card">${guias.map(([e, t, s, h]) => row(h, `<span class="lg ap-ic">${e}</span>`, t, s, I.chev)).join("")}</div>`)}
         ${sec("Cursos gratuitos da B3 Educação", "", `<div class="card ap-card">${cursos.map((c) => row(c.url, '<span class="lg" style="background:#0e7c86;font-size:20px">🎓</span>', `<span class="wrap2">${U.esc(c.titulo)}</span>`, `${c.dur} · ${c.nivel.map((x) => C.niveis[x]).join(", ")}`, "↗", ' target="_blank" rel="noopener"')).join("")}</div>`)}
         ${sec("Glossário rápido", "", `<div class="card ap-card faq">${[["CDI", "Taxa que os bancos usam entre si. É a régua da renda fixa."], ["Dividend yield", "Quanto um ativo pagou de proventos em 12 meses, comparado ao preço."], ["Data-com", "Último dia para ter o ativo e receber o provento."], ["Preço médio", "Quanto você pagou, em média, por cada ação ou cota."], ["Liquidez", "Facilidade de vender sem perder valor."], ["ETF", "Um único ativo que carrega uma cesta de ações."]].map(([t, d]) => `<details><summary>${t}</summary><p>${d}</p></details>`).join("")}</div>`)}`;
@@ -483,6 +506,7 @@
       const it = (h, e, t, s, ext) => row(h, `<span class="lg ap-ic">${e}</span>`, t, s, I.chev, ext ? ' target="_blank" rel="noopener"' : "");
       const tg = (k, e, t, s, on) => `<div class="ap-row"><span class="lg ap-ic">${e}</span><div class="grow"><b>${t}</b><span>${s}</span></div><div class="ap-right"><button type="button" class="ap-switch" data-cfg="${k}" aria-pressed="${on}" aria-label="${t}"><i></i></button></div></div>`;
       return `<div class="card ap-card ap-perfil"><div class="lvl" style="background:${Pf.cor}">${(n || "EU").slice(0, 2).toUpperCase()}</div><div class="grow"><b class="ap-big2">${n ? U.esc(n) : "Investidor"}</b><span class="muted small">Perfil ${Pf.nome}${pf.origem === "inferido" ? " (estimado)" : ""}</span></div><button type="button" class="btn sm" id="editNome">Editar</button></div>
+        <button type="button" class="card ap-card ap-bora ap-assist-menu" data-ask=""><span class="lg">${svIc("✦", 22)}</span><div class="grow"><b>Falar com a assistente</b><span>Tire dúvidas escrevendo ou falando</span></div>${I.chev}</button>
         <a class="card ap-card ap-aulas-banner" href="#/aulas"><span>🎓</span><div class="grow"><b>Aprenda a investir</b><span>Aulas de 1 minuto, cursos da B3 e como analisar sua carteira</span></div>${I.chev}</a>
         ${sec("Meus investimentos", "", `<div class="card ap-card">${it("#/invest", "💼", "Carteira", "Posição e distribuição")}${it("#/proventos", "💰", "Proventos", "Recebidos, a receber e radar")}${it("#/extrato", "🧾", "Extrato", "Movimentações e proventos")}${it("#/graficos", "📈", "Gráficos", "Rentabilidade e aportes")}${it("#/relatorios", "📄", "Relatórios", "Baixar posição e extratos")}${it("#/eventos", "📅", "Eventos", "Data-com, pagamentos e assembleias")}</div>`)}
         ${sec("Mercado", "", `<div class="card ap-card">${it("#/bolsa", "🏛️", "Bolsa", "Ibovespa, índices, moedas e cripto")}${it("#/acompanhar", "⭐", "Lista de acompanhamento", "Ativos que você segue")}${it("#/noticias", "🗞️", "Notícias e conteúdos", "Bora Investir e B3 Educação")}</div>`)}
@@ -496,7 +520,7 @@
       $("#mPerso").onclick = personalizar;
       $("#mSair").onclick = () => { U.store.set("app:logado", false); go("#/login"); };
       $("#editNome").onclick = () => abrirSheet(`<h2>Seu nome</h2><label class="ap-field">Como podemos te chamar?<input id="nomeIn" maxlength="24" value="${U.esc(nome().trim())}"></label><button class="btn primary ap-full" id="nomeOk">Salvar</button>`, () => { $("#nomeOk").onclick = () => { U.store.set("app:nome", $("#nomeIn").value.trim() || " "); fecharSheet(); render(true); }; });
-      $("#mAvaliar").onclick = () => abrirSheet(`<h2>O que você achou do app?</h2><div class="ap-2btn ap-thumbs"><button type="button" class="btn" data-nota="sim">👍 Gostei</button><button type="button" class="btn" data-nota="nao">👎 Não gostei</button></div><label class="ap-field">Quer contar mais? (opcional)<textarea id="avTxt" rows="3" placeholder="O que podemos melhorar?"></textarea></label><button class="btn primary ap-full" id="avOk">Enviar</button><p class="small muted">Protótipo: a avaliação fica salva só neste aparelho.</p>`, () => {
+      $("#mAvaliar").onclick = () => abrirSheet(`<h2>O que você achou do app?</h2><div class="ap-2btn ap-thumbs"><button type="button" class="btn" data-nota="sim">${svIc("👍", 20)} Gostei</button><button type="button" class="btn" data-nota="nao">${svIc("👎", 20)} Não gostei</button></div><label class="ap-field">Quer contar mais? (opcional)<textarea id="avTxt" rows="3" placeholder="O que podemos melhorar?"></textarea></label><button class="btn primary ap-full" id="avOk">Enviar</button><p class="small muted">Protótipo: a avaliação fica salva só neste aparelho.</p>`, () => {
         let nota = null; $$("[data-nota]").forEach((b) => (b.onclick = () => { nota = b.dataset.nota; $$("[data-nota]").forEach((x) => x.classList.toggle("primary", x === b)); }));
         $("#avOk").onclick = () => { U.store.set("app:avaliacao", { nota, txt: $("#avTxt").value, em: new Date().toISOString() }); fecharSheet(); U.toast("Obrigado pela avaliação!"); };
       });
@@ -505,7 +529,7 @@
 
   // ---------- Ajuda, termos, avisos, perfil ----------
   const FAQ = [["Por que meu saldo é diferente do da corretora?", "O app soma tudo o que está em seu nome na B3 e nas contas conectadas, na data-base. A corretora pode usar outro horário de preço ou incluir produtos fora da B3."], ["As cotações são em tempo real?", "Os gráficos da aba Bolsa e de cada ativo são reais, com atraso de cerca de 15 minutos. Os valores da sua carteira neste protótipo são de teste."], ["O que é data-com?", "É o último dia para ter o ativo e receber um provento. No dia seguinte (data ex), quem compra não recebe aquele pagamento."], ["Posso comprar ou vender pelo app?", "Não. Compras e vendas são feitas pela sua corretora. A Área do Investidor serve para consultar, entender e acompanhar."], ["A assistente de IA recomenda investimentos?", "Não. Ela explica seus números e mostra onde encontrar as coisas, mas não indica o que comprar ou vender."], ["Como mudo a tela inicial?", "Em Menu → Personalizar tela inicial, ou no botão no fim da tela Início."]];
-  T.ajuda = { empilhada: true, titulo: () => "Central de ajuda", html: () => `<div class="card ap-card faq">${FAQ.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div><button type="button" class="btn primary ap-full" data-ask="Preciso de ajuda para usar o app">✦ Falar com a assistente</button>` };
+  T.ajuda = { empilhada: true, titulo: () => "Central de ajuda", html: () => `<div class="card ap-card faq">${FAQ.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div><button type="button" class="btn primary ap-full" data-ask="Preciso de ajuda para usar o app">${svIc("✦", 18)} Falar com a assistente</button>` };
   T.termos = { empilhada: true, titulo: () => "Política e termos", html: () => `<div class="card ap-card ap-texto"><h3>Protótipo de estudo</h3><p>Este app é um protótipo acadêmico, sem vínculo oficial com a B3. Os dados de carteira são fictícios.</p><h3>Seus dados</h3><p>Nada do que você digita (nome, preferências, avaliação) sai deste aparelho: fica guardado apenas no navegador. A assistente de IA, quando ligada a um servidor, recebe só um resumo da tela e da carteira de teste.</p><h3>Cotações</h3><p>Os gráficos de mercado são fornecidos pelo TradingView, com atraso. Não são recomendação de investimento.</p></div>` };
   function avisos(id) {
     const r = window.CART.resumo(id), out = [];
@@ -573,8 +597,15 @@
   // a assistente e os vídeos do site usam window.APP e window.TOUR
   window.APP = { id: () => invId, render: () => render(true) };
   window.TOUR = { iniciar: () => U.toast("Os tours guiados estão na versão para computador"), fechar() {} };
+  function fabAssistente() {
+    const sc = $("#app"), fab = $("#aiFab"); let ultimo = 0;
+    sc.addEventListener("scroll", () => { const y = sc.scrollTop; fab.classList.toggle("mini", y > 80 && y > ultimo); ultimo = y; }, { passive: true });
+    if (!U.store.get("app:chatVisto", false)) document.body.classList.add("ap-dica-chat");
+    const x = $("#aiDicaX"); if (x) x.onclick = (e) => { e.stopPropagation(); document.body.classList.remove("ap-dica-chat"); U.store.set("app:chatVisto", true); };
+    const d = $("#aiDica"); if (d) d.onclick = () => window.CHAT.abrir();
+  }
   window.APP_INICIAR = function () {
-    render(); hora(); setInterval(hora, 30000);
+    render(); hora(); setInterval(hora, 30000); fabAssistente();
     if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});
   };
 })();

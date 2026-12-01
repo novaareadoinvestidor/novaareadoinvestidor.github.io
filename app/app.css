@@ -331,3 +331,86 @@ body.app .btn.primary { background: var(--ap-azul); border-color: var(--ap-azul)
 .ap-aulas-banner > span:first-child { width: 46px; height: 46px; border-radius: 14px; background: rgba(255, 255, 255, .16); display: grid; place-items: center; flex: none; }
 .ap-perfil .lvl { box-shadow: 0 6px 16px rgba(11, 86, 184, .25); }
 
+
+/* =====================================================================
+ * v2.2 — sem emojis + Assistente B3 em destaque (pensado também para idosos)
+ * ===================================================================== */
+.ap-ola h1 { margin-bottom: 10px; }
+.alert > .ic.ap-svg { color: var(--pos); } .alert:not(.ok):not(.info-a) > .ic.ap-svg { color: var(--neg); } .alert.info-a > .ic.ap-svg { color: var(--ap-azul); }
+.ap-leg-ev span { display: inline-flex; align-items: center; gap: 5px; } .ap-leg-ev svg { color: var(--ap-azul); }
+.ap-xp .lvl { background: linear-gradient(135deg, #1a6fd6, var(--ap-azul)); font-size: 22px; }
+.ap-videos .vthumb .ap-vic { color: #fff; opacity: .95; display: grid; place-items: center; }
+.ap-aula-th { color: #fff; }
+.ap-thumbs .btn { gap: 8px; }
+.ap-thumbs .btn svg { color: var(--ap-azul); }
+
+/* cartão da assistente no Início */
+.ap-assist { padding: 16px; border: 1.5px solid var(--ap-borda); background: linear-gradient(180deg, #f5f9ff, #fff 60%); }
+.ap-assist-h { display: flex; gap: 12px; align-items: flex-start; }
+.ap-assist-h > div { display: flex; flex-direction: column; gap: 3px; }
+.ap-assist-h b { font-size: 18px; }
+.ap-assist-h span:not(.ap-assist-av) { color: var(--ink-2); font-size: 15px; line-height: 1.4; }
+.ap-assist-av { width: 46px; height: 46px; border-radius: 15px; flex: none; display: grid; place-items: center; color: #fff; background: radial-gradient(120% 140% at 100% 0%, #1a6fd6 0%, var(--ap-azul) 45%, #06377b 100%); box-shadow: 0 6px 16px rgba(11, 86, 184, .3); }
+.ap-assist-in { display: flex; gap: 8px; margin-top: 14px; }
+.ap-assist-campo { flex: 1; min-width: 0; height: 54px; border-radius: 16px; border: 1.5px solid var(--ap-borda); background: #fff; color: var(--muted); font: inherit; font-size: 16px; text-align: left; padding: 0 16px; cursor: text; }
+.ap-assist-mic { height: 54px; padding: 0 14px; border-radius: 16px; border: 0; background: var(--ap-azul); color: #fff; display: flex; align-items: center; gap: 6px; font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; box-shadow: 0 6px 16px rgba(11, 86, 184, .3); }
+.ap-assist-sug { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.ap-assist-sug button { text-align: left; border: 1px solid #dfe7f3; background: #fff; border-radius: 14px; padding: 12px 14px; font: inherit; font-size: 15.5px; font-weight: 600; color: var(--ap-azul-2); cursor: pointer; }
+.ap-assist-sug button:active, .ap-assist-campo:active { background: var(--ap-claro); }
+button.ap-bora { width: 100%; font: inherit; text-align: left; cursor: pointer; }
+.ap-assist-menu { border: 1.5px solid var(--ap-borda); }
+.ap-assist-menu .lg { background: var(--ap-azul); color: #fff; }
+
+/* botão flutuante com nome (encolhe ao rolar para baixo) */
+body.app .ai-fab { height: 56px; padding: 0 20px 0 10px; gap: 8px; bottom: calc(92px + env(safe-area-inset-bottom)); transition: padding .2s, gap .2s, transform .15s; }
+body.app .ai-fab .spark { width: 38px; height: 38px; font-size: 0; }
+body.app .ai-fab .lbl { display: inline; font-size: 16px; white-space: nowrap; max-width: 140px; overflow: hidden; transition: max-width .2s, opacity .2s; }
+body.app .ai-fab.mini { padding: 0 9px; gap: 0; }
+body.app .ai-fab.mini .lbl { max-width: 0; opacity: 0; }
+body.app .ai-fab::before { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 0 rgba(11, 86, 184, .45); animation: ap-pulso 2.4s ease-out 3; pointer-events: none; }
+@keyframes ap-pulso { 0% { box-shadow: 0 0 0 0 rgba(11, 86, 184, .45); } 100% { box-shadow: 0 0 0 16px rgba(11, 86, 184, 0); } }
+.ai-dica { display: none; position: absolute; right: 16px; bottom: calc(158px + env(safe-area-inset-bottom)); z-index: 61; max-width: 250px; background: var(--ink); color: #fff; border-radius: 16px; padding: 12px 36px 12px 14px; box-shadow: 0 12px 30px rgba(8, 18, 40, .3); cursor: pointer; animation: entra .3s ease; }
+.ai-dica::after { content: ""; position: absolute; right: 34px; bottom: -7px; width: 14px; height: 14px; background: var(--ink); transform: rotate(45deg); border-radius: 2px; }
+.ai-dica b { display: block; font-size: 16px; } .ai-dica span { font-size: 14.5px; color: #d5deec; line-height: 1.4; display: block; margin-top: 2px; }
+.ai-dica button { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .12); color: #fff; cursor: pointer; font-size: 13px; }
+body.ap-dica-chat:not(.chat-open):not(.ap-login-on):not(.ap-sem-abas) .ai-dica { display: block; }
+
+/* painel da assistente: tela cheia dentro do aparelho */
+body.app .ai-panel { height: 100%; border-radius: 0; border: 0; z-index: 94; }
+@media (min-width: 720px) and (min-height: 640px) { body.app .ai-panel { padding-top: 46px; } }
+body.app .ai-head { padding: 12px 12px 12px 16px; gap: 10px; padding-top: calc(12px + env(safe-area-inset-top)); }
+body.app .ai-head .av { width: 44px; height: 44px; border-radius: 14px; background: radial-gradient(120% 140% at 100% 0%, #1a6fd6 0%, var(--ap-azul) 45%, #06377b 100%); }
+.ai-head-t { flex: 1; min-width: 0; } .ai-head-t b { font-size: 18px; }
+.ai-hb { width: 44px; height: 44px; border-radius: 14px; border: 1px solid #dfe7f3; background: #fff; color: var(--ap-azul); display: grid; place-items: center; cursor: pointer; font: inherit; font-weight: 800; font-size: 16px; flex: none; }
+.ai-hb[aria-pressed="true"] { background: var(--ap-azul); border-color: var(--ap-azul); color: #fff; }
+.ai-hb.ai-x { background: var(--ap-claro); border-color: var(--ap-borda); }
+body.app .ai-msgs { padding: 16px; gap: 14px; }
+body.app .msg { font-size: 16.5px; line-height: 1.55; max-width: 92%; }
+body.app .msg.bot { box-shadow: 0 1px 2px rgba(16, 32, 64, .04); }
+body.app .msg .txt { white-space: pre-wrap; }
+body.app .msg .acts { flex-direction: column; align-items: stretch; gap: 6px; }
+body.app .msg .acts button { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; border-radius: 12px; padding: 10px 12px; font-size: 15px; background: var(--ap-claro); border-color: var(--ap-borda); color: var(--ap-azul-2); }
+.msg .ouvir { margin-top: 10px; display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; color: var(--ap-azul); font: inherit; font-weight: 700; font-size: 14.5px; padding: 6px 0; cursor: pointer; }
+.msg .ouvir[aria-pressed="true"] { color: var(--neg); }
+body.app .ai-sugs { display: flex; flex-direction: column; gap: 6px; padding: 10px 14px 0; border-top: 1px solid var(--line); background: #fff; }
+.ai-sugs-t { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+body.app .ai-sugs button { text-align: left; border-radius: 12px; padding: 10px 14px; font-size: 15px; font-weight: 600; color: var(--ap-azul-2); border-color: #dfe7f3; }
+body.app .ai-form { gap: 8px; padding: 10px 14px 8px; background: #fff; }
+body.app .ai-form input { height: 54px; font-size: 17px; border-radius: 16px; border: 1.5px solid var(--ap-borda); }
+.ai-mic, .ai-send { width: 54px; height: 54px; border-radius: 16px; border: 0; display: grid; place-items: center; cursor: pointer; flex: none; }
+body.app .ai-form .ai-mic { background: var(--ap-claro); color: var(--ap-azul); width: 54px; height: 54px; }
+body.app .ai-form .ai-mic.on { background: var(--neg); color: #fff; animation: ap-pulso 1.2s ease-out infinite; }
+body.app .ai-form .ai-send { background: var(--ap-azul); color: #fff; width: 54px; height: 54px; }
+body.app .ai-foot { background: #fff; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+/* letra grande */
+.ai-panel.grande .msg { font-size: 20px; }
+.ai-panel.grande .msg .acts button, .ai-panel.grande .ai-sugs button { font-size: 18px; padding: 12px 14px; }
+.ai-panel.grande .ai-form input { font-size: 19px; }
+.ai-panel.grande .msg .ouvir { font-size: 17px; }
+body.app .ai-msgs .ai-sugs { border-top: 0; background: transparent; padding: 2px 0 0; align-self: stretch; }
+body.app .ai-msgs .ai-sugs button { background: #fff; }
+.ai-head-t small { white-space: nowrap; }
+body.app .ai-form input { min-width: 0; width: 100%; }
+.ap-videos .vthumb .ap-vic { margin-bottom: 22px; }
+.ap-videos .vthumb .play { width: 30px; height: 30px; right: 8px; bottom: 8px; font-size: 11px; }
+.ap-videos .vthumb .dur { left: 8px; bottom: 8px; }

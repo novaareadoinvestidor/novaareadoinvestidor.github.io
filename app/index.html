@@ -37,8 +37,9 @@
       <main class="ap-scroll" id="app" tabindex="-1"></main>
       <nav class="ap-tabs" id="apTabs" aria-label="Seções"></nav>
 
-      <!-- Assistente de IA (o mesmo do site) -->
-      <button class="ai-fab" id="aiFab" aria-controls="aiPanel" aria-expanded="false"><span class="spark">✦</span><span class="lbl">Pergunte à IA</span><span class="ping" aria-hidden="true"></span></button>
+      <!-- Assistente B3 (versão do app: tela cheia, letra grande e voz) -->
+      <button class="ai-fab" id="aiFab" aria-controls="aiPanel" aria-expanded="false" aria-label="Abrir a assistente para tirar dúvidas"><span class="spark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.6 5.6 1.9-5.6 1.9L12 18l-1.9-5.6-5.6-1.9 5.6-1.9z"/><path d="M19 3v4M17 5h4"/></svg></span><span class="lbl">Tirar dúvidas</span><span class="ping" aria-hidden="true"></span></button>
+      <div class="ai-dica" id="aiDica" role="note"><b>Precisa de ajuda?</b><span>Toque aqui e pergunte do seu jeito. Pode até falar.</span><button type="button" id="aiDicaX" aria-label="Fechar aviso">✕</button></div>
       <aside class="ai-panel" id="aiPanel" aria-label="Assistente de IA" aria-hidden="true"></aside>
 
       <div class="ap-sheet-bg" id="sheetBg" hidden></div>
@@ -63,7 +64,7 @@
   <script src="../js/views-perfil.js"></script>
   <script src="listados.js"></script>
   <script src="app.js"></script>
-  <script src="../js/chat.js"></script>
+  <script src="assistente.js"></script>
   <script>window.APP_INICIAR && window.APP_INICIAR();</script>
 </body>
 </html>
