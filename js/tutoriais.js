@@ -56,8 +56,8 @@
       { rota: "conta/permissoes", sel: "#app .card", titulo: "Permissões", texto: "Veja quem pode ler seus dados e retire o acesso quando quiser." },
     ] },
     { id: "documentos", cat: "Relatórios", ic: "📄", titulo: "Tabelas, extratos e informes", desc: "Onde estão os números em tabela e como exportar.", passos: [
-      { rota: "relatorios", sel: "#app .card", titulo: "Tudo em tabela, num lugar só", texto: "As outras abas usam gráficos. Quando precisar conferir número por número, venha aqui." },
-      { rota: "relatorios", sel: "[data-csv]", titulo: "Baixar CSV", texto: "Exporte para abrir no Excel ou enviar para o contador." },
+      { rota: "relatorios", sel: ".ir-topo", titulo: "Seu IR num lugar só", texto: "O imposto do mês, quanto falta da declaração e o próximo prazo, logo no topo." },
+      { rota: "relatorios/tabelas", sel: "details.rel-bloco", titulo: "Tabelas e downloads", texto: "Quando precisar conferir número por número, abra um bloco e baixe em Excel ou CSV." },
       { rota: "relatorios/informes", sel: "#app .alert", titulo: "Imposto de Renda", texto: "O informe ajuda, mas não inclui corretagem nem ganho de capital." },
     ] },
   ];

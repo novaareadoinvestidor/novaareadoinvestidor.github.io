@@ -930,3 +930,87 @@ button.edu-b3card-btn { border: 0; width: 100%; cursor: pointer; font-family: in
 .gl .gl-link { font-size: 14px; font-weight: 650; color: #0b56b8; text-decoration: none; line-height: 1.4; }
 .gl .gl-link:hover { text-decoration: underline; }
 .grid.g4:has(.gl) { align-items: start; }
+
+/* ===== Relatórios e IR: painel "Seu IR" e "Seu ano na bolsa" ===== */
+.ir-topo { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 16px; }
+.ir-card { border-radius: 20px; padding: 22px 24px; background: #fff; border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(6, 55, 123, .06); }
+.ir-card p { margin: 6px 0 0; color: var(--ink-2); font-size: 15px; }
+.ir-lbl { display: block; font-size: 14px; font-weight: 600; color: var(--ink-2); }
+.ir-num { display: block; font-size: clamp(30px, 3.4vw, 42px); line-height: 1.1; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.ir-mes { background: linear-gradient(135deg, #06377b, #0b56b8); color: #fff; border: 0; }
+.ir-mes .ir-lbl, .ir-mes p { color: #d6e5fb; }
+.ir-isen { margin-top: 14px; font-size: 13px; color: #d6e5fb; }
+.ir-isen-bar { height: 8px; border-radius: 99px; background: rgba(255, 255, 255, .2); overflow: hidden; margin-bottom: 6px; }
+.ir-isen-bar i { display: block; height: 100%; background: #5be49b; border-radius: 99px; min-width: 6px; }
+.ir-decl { display: flex; gap: 16px; align-items: center; }
+.ir-anel { width: 84px; height: 84px; flex: none; transform: rotate(-90deg); }
+.ir-anel circle { fill: none; stroke: #e6eef9; stroke-width: 6; }
+.ir-anel circle + circle { stroke: #137a43; stroke-linecap: round; transition: stroke-dasharray .6s ease; }
+.ir-prazo .ir-num { color: #b45309; }
+.ir-pend-item { display: grid; grid-template-columns: 10px 1fr auto; gap: 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.ir-pend-item i { width: 10px; height: 10px; border-radius: 50%; background: var(--b3); }
+.ir-pend-item.alerta i { background: #dc2626; }
+.ir-pend-item.espera i { background: #f59e0b; }
+.ir-pend-item b { display: block; }
+.ir-pend-item span { font-size: 14px; color: var(--ink-2); }
+.ir-sec-h h2 { margin: 0 0 4px; font-size: 22px; }
+.ir-sec-h p { margin: 0 0 14px; color: var(--ink-2); }
+.ir-fichas { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.ir-ficha { display: flex; flex-direction: column; gap: 10px; border-top: 5px solid #f59e0b; transition: box-shadow .2s; }
+.ir-ficha.ok { border-top-color: #137a43; }
+.ir-ficha.pisca { box-shadow: 0 0 0 4px #9ec5ff; }
+.ir-ficha h3 { margin: 4px 0 4px; font-size: 18px; }
+.ir-ficha header p { margin: 0 0 8px; font-size: 14px; color: var(--ink-2); }
+.ir-st { display: inline-block; font-size: 12.5px; font-weight: 700; padding: 3px 10px; border-radius: 99px; background: #fff4db; color: #92400e; }
+.ir-ficha.ok .ir-st { background: #e3f6ea; color: #137a43; }
+.ir-tot { display: block; font-size: 26px; font-variant-numeric: tabular-nums; }
+.ir-ficha details summary { cursor: pointer; font-weight: 600; color: var(--b3); padding: 6px 0; }
+.ir-ficha .ir-ok { margin-top: auto; }
+.ir-linha { padding: 10px 0; border-top: 1px dashed var(--line); }
+.ir-linha > b { display: block; }
+.ir-campo { display: grid; grid-template-columns: 1fr; gap: 4px; margin-top: 8px; position: relative; }
+.ir-campo > span { font-size: 12.5px; color: var(--muted); }
+.ir-campo code { display: block; background: #f3f6fb; border-radius: 8px; padding: 8px 76px 8px 10px; font: 13.5px/1.45 Inter, sans-serif; white-space: normal; overflow-wrap: anywhere; }
+.ir-copy { position: absolute; right: 6px; bottom: 5px; font: 600 12.5px Inter, sans-serif; padding: 5px 10px; border-radius: 8px; border: 1px solid #b7cdf0; background: #fff; color: #0b4aa2; cursor: pointer; }
+.ir-cal { list-style: none; padding: 0; margin: 6px 0 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; position: relative; }
+.ir-cal::before { content: ""; position: absolute; left: 6px; right: 6px; top: 11px; height: 3px; background: #dbe6f5; border-radius: 3px; }
+.ir-cal li { position: relative; padding: 0 10px 0 0; }
+.ir-cal li b { display: block; font-size: 15px; height: 24px; }
+.ir-cal li::before { content: ""; display: block; width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 3px solid var(--b3); margin: 4px 0 10px; position: relative; z-index: 1; }
+.ir-cal li.hoje::before { background: var(--b3); }
+.ir-cal li span { display: block; font-weight: 600; font-size: 14.5px; }
+.ir-cal li small { display: block; color: var(--ink-2); font-size: 13px; margin-top: 2px; }
+.ir-ponte { display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: inherit; border: 1px solid #c9dbf6; background: #f4f8fe; }
+.ir-ponte b { font-size: 18px; color: #0b4aa2; }
+.ir-ponte span { color: var(--ink-2); }
+.ir-ponte.ano { background: linear-gradient(135deg, #fff4db, #fde7f0); border-color: #f2d3a6; }
+.ir-ponte.ano b { color: #9b2c5e; }
+.ir-cel { position: fixed; left: 50%; top: 90px; transform: translateX(-50%); z-index: 80; background: #137a43; color: #fff; padding: 16px 26px; border-radius: 16px; box-shadow: 0 14px 40px rgba(19, 122, 67, .35); text-align: center; animation: irCel .5s ease; }
+.ir-cel b { display: block; font-size: 20px; }
+@keyframes irCel { from { transform: translate(-50%, -14px) scale(.9); opacity: 0; } to { transform: translate(-50%, 0) scale(1); opacity: 1; } }
+.rel-bloco { background: #fff; border: 1px solid var(--line); border-radius: 16px; margin-bottom: 12px; }
+.rel-bloco > summary { list-style: none; cursor: pointer; padding: 18px 22px; display: flex; justify-content: space-between; align-items: center; }
+.rel-bloco > summary::-webkit-details-marker { display: none; }
+.rel-bloco > summary::after { content: "+"; font-size: 26px; color: var(--b3); }
+.rel-bloco[open] > summary::after { content: "–"; }
+.rel-bloco > summary b { display: block; font-size: 18px; }
+.rel-bloco > summary small { color: var(--ink-2); font-size: 14px; }
+.rel-corpo { padding: 0 14px 14px; }
+.ano-h { display: flex; justify-content: space-between; gap: 16px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 14px; }
+.ano-h h2 { margin: 0; font-size: 26px; }
+.ano-h p { margin: 4px 0 0; color: var(--ink-2); max-width: 620px; }
+.ano-ctl { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.ano-row { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 2px 14px; }
+.ano-row:focus-visible { outline: 3px solid #5b9cff; outline-offset: 4px; border-radius: 12px; }
+.ano-card { flex: 0 0 min(300px, 80%); min-height: 380px; scroll-snap-align: start; border-radius: 24px; padding: 26px; color: #fff; background: radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, .22), transparent 55%), var(--c); display: flex; flex-direction: column; justify-content: flex-end; position: relative; overflow: hidden; }
+.ano-card::after { content: ""; position: absolute; width: 180px; height: 180px; border-radius: 50%; border: 26px solid rgba(255, 255, 255, .12); top: -50px; left: -60px; }
+.ano-card b { font-size: clamp(34px, 4vw, 48px); line-height: 1.05; position: relative; z-index: 1; overflow-wrap: anywhere; }
+.ano-card p { font-size: 17px; margin: 10px 0 0; position: relative; z-index: 1; }
+.ano-card.longo b { font-size: clamp(28px, 2.6vw, 34px); white-space: nowrap; }
+.ano-card b::first-letter { text-transform: uppercase; }
+.ano-n { position: absolute; top: 18px; right: 20px; font-size: 13px; opacity: .8; }
+.ano-sub { margin-top: 12px; font-size: 14px; background: rgba(255, 255, 255, .18); padding: 4px 10px; border-radius: 99px; align-self: flex-start; position: relative; z-index: 1; }
+.ano-nav { display: flex; gap: 8px; margin: 4px 0 10px; }
+@media (max-width: 1000px) { .ir-topo { grid-template-columns: 1fr; } .ir-cal { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 18px; } .ir-cal::before { display: none; } }
+@media (max-width: 560px) { .ir-cal { grid-template-columns: 1fr 1fr; } .ir-pend-item { grid-template-columns: 10px 1fr; } .ir-pend-item .btn { grid-column: 2; justify-self: start; } }
+@media (prefers-reduced-motion: reduce) { .ir-cel { animation: none; } .ir-anel circle + circle { transition: none; } }

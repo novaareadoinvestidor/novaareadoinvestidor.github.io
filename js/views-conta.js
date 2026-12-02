@@ -85,11 +85,22 @@
 
   V.relatorios = {
     html(ctx) {
-      const { id, r, params } = ctx, aba = params[0] || "";
-      const abas = [["", "Posição"], ["movimentacoes", "Extrato"], ["planilha", "⬇ Baixar planilha (Excel)"], ["proventos", "Proventos"], ["informes", "Informes e IR"]];
+      const { id, r, params } = ctx, aba0 = params[0] || "";
+      // Nova estrutura: "Seu IR" (painel) · "Seu ano na bolsa" · "Tabelas e downloads" (as tabelas antigas, em blocos que abrem e fecham).
+      // As rotas antigas (#/relatorios/movimentacoes, /planilha, /proventos, /informes) continuam valendo e abrem o bloco certo.
+      const abas = [["", "Seu IR"], ["ano", "Seu ano na bolsa"], ["tabelas", "Tabelas e downloads"]];
+      const BLOCOS = [["posicao", "Posição consolidada", "Cada investimento, quantidade e valor, em todas as contas"], ["movimentacoes", "Extrato", "Compras, vendas, aplicações, resgates e proventos creditados"], ["proventos", "Proventos", "Pagos e anunciados"], ["informes", "Informes e prévia do IR", "Isentos, JCP e bens e direitos do ano"], ["planilha", "Planilha Excel completa", "Escolha o período e o que entra; cada parte vira uma aba"]];
+      const titulo = `<div class="page-head"><div><h1>Relatórios e IR</h1><p>Seu imposto de renda sem susto, e todos os números em tabela para baixar</p></div></div>`;
+      if (!aba0) return titulo + V._sub("relatorios", "", abas) + V._ir.html(ctx);
+      if (aba0 === "ano") return titulo + V._sub("relatorios", "ano", abas) + V._anoBolsa.html(ctx);
+      const abrir = BLOCOS.some((b) => b[0] === aba0) ? aba0 : "";
+      return titulo + V._sub("relatorios", "tabelas", abas) + BLOCOS.map(([k, t, d]) => `<details class="rel-bloco" id="rel-${k}" ${k === abrir ? "open" : ""}><summary><span><b>${t}</b><small>${d}</small></span></summary><div class="rel-corpo">${V.relatorios._corpo(ctx, k)}</div></details>`).join("");
+    },
+    _corpo(ctx, aba) {
+      const { id, r } = ctx;
       let corpo = "";
       const its = K.itens(id), p = perRel(), de = inicioPer(p);
-      if (!aba) {
+      if (aba === "posicao") {
         const tot = its.reduce((a, x) => a + x.valor, 0);
         corpo = `<section class="card"><div class="card-h"><div><h2>Posição consolidada</h2><div class="sub">Todas as contas · ${U.data(D.dataBase)}</div></div><div style="display:flex;gap:8px"><button class="btn sm primary" data-xls="pos">⬇ Excel</button><button class="btn sm" data-csv="pos">CSV</button></div></div>
           ${tabela([{ t: "Investimento" }, { t: "Tipo" }, { t: "Onde está" }, { t: "Quantidade", n: 1 }, { t: "Valor", n: 1 }, { t: "% do total", n: 1 }],
@@ -126,9 +137,14 @@
             ${ir.jcp.length ? `<h3 style="margin:18px 0 6px">JCP por ativo</h3>${tabela([{ t: "Ativo" }, { t: "Valor no ano", n: 1 }], ir.jcp.map(([tk, v]) => [V._linkAtivo(tk), U.brl(v)]), ["Total", `<b>${U.brl(soma(ir.jcp))}</b>`])}` : ""}</section>
           <section class="card section">${[[`Informe de rendimentos ${ano}`, "Documento oficial publicado a partir de fevereiro de " + (ano + 1), null, "Em fev/" + (ano + 1)], [`Informe de rendimentos ${ano - 1}`, ir25.qtd ? `${ir25.qtd} proventos (o histórico desta conta começa em dez/${ano - 1})` : "Sem proventos no ano", "ir25", "Disponível"], ["Extrato de posição", "Todas as contas, na data-base", "pos", "Disponível"], ["Extrato completo", "Movimentações e proventos do período escolhido", "ext", "Disponível"]].map(([t, s, k, st]) => `<div class="list-item"><span style="font-size:24px" aria-hidden="true">📄</span><div class="grow"><div class="t">${t}</div><div class="s">${s}</div></div><span class="chip ${k ? "ok" : ""}">${st}</span>${k ? `<button class="btn sm" data-xls="${k}">⬇ Excel</button><button class="btn sm ghost" data-csv="${k}">CSV</button>` : ""}</div>`).join("")}</section>`;
       }
-      return `<div class="page-head"><div><h1>Relatórios</h1><p>Todos os números em tabela, para conferir e baixar em Excel</p></div></div>${V._sub("relatorios", aba, abas)}${corpo}`;
+      return corpo;
     },
     after(ctx) {
+      const aba0 = ctx.params[0] || "";
+      if (!aba0) V._ir.after(ctx);
+      if (aba0 === "ano") V._anoBolsa.after(ctx);
+      const aberto = document.querySelector("details.rel-bloco[open]");
+      if (aberto && aba0 !== "tabelas") aberto.scrollIntoView({ block: "start" });
       const { id, r } = ctx, p = perRel(), de = U.store.get("rel:de", null) && p === "custom" ? U.store.get("rel:de") : inicioPer(p);
       const sufixo = `${D.dataBase}`;
       const inc = U.store.get("rel:incluir", { resumo: true, extrato: true, posicao: true, movimentacoes: true, proventos: true, ir: true });
