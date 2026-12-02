@@ -518,3 +518,4 @@ button.ap-b3card-btn { border: 0; width: 100%; font-family: inherit; cursor: poi
 .ap-aula2-b { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 3px; }
 .ap-aula2-b b { font-size: 16.5px; }
 .ap-aula2-cta { margin-top: 8px; align-self: flex-start; background: #ffd862; color: #002c63; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 9px 16px; border-radius: 99px; }
+.ap-b3card p { flex: none; } .ap-b3card-btn { margin-top: auto; }
