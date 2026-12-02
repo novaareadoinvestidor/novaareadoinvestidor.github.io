@@ -229,8 +229,13 @@
   // ---------- Cursos da B3 Educação (js/edu-b3.js): perfil + tipos de investimento da carteira ----------
   const E = window.EDU;
   // card no formato do B3 Educação: thumb, nível | duração, título, descrição e Acessar (conteúdo original)
-  const linhaCurso = (c) => `<article class="ap-b3card"><img src="${c.img}" alt="" loading="lazy"><div class="ap-b3card-b"><div class="ap-b3card-f"><span>${U.esc(c.nivelNome)}</span>${c.dur ? `<i></i><span>${U.esc(c.dur)}</span>` : ""}</div><h3>${U.esc(c.titulo)}</h3><p>${U.esc(c.resumo)}</p><a class="ap-b3card-btn" href="${c.url}" target="_blank" rel="noopener" data-edu="${c.id}">Acessar</a></div></article>`;
-  const fileira = (lst) => `<div class="ap-b3fila">${lst.map(linhaCurso).join("")}</div>`;
+  const linhaCurso = (c, rodape = "") => `<article class="ap-b3card"><img src="${c.img}" alt="" loading="lazy"><div class="ap-b3card-b"><div class="ap-b3card-f"><span>${U.esc(c.nivelNome)}</span>${c.dur ? `<i></i><span>${U.esc(c.dur)}</span>` : ""}</div><h3>${U.esc(c.titulo)}</h3><p>${U.esc(c.resumo)}</p><a class="ap-b3card-btn" href="${c.url}" target="_blank" rel="noopener" data-edu="${c.id}">Acessar</a></div>${rodape}</article>`;
+  const fileira = (lst) => `<div class="ap-b3fila">${lst.map((c) => linhaCurso(c)).join("")}</div>`;
+  // ---------- Trilha (gamificação integrada ao B3 Educação, js/trilha.js) ----------
+  const TR = window.TRILHA;
+  const cardAula = (a, i, feitas) => { const feita = feitas.has(a.id); return `<article class="ap-b3card"><div class="ap-b3thumb"><img src="${TR.capa(a)}" alt="" loading="lazy">${feita ? '<span class="ap-tr-ok">Concluída</span>' : ""}</div><div class="ap-b3card-b"><div class="ap-b3card-f"><span>Aula ${i + 1}</span><i></i><span>1 min</span><i></i><span>+${TR.XP_AULA} XP</span></div><h3>${U.esc(a.titulo)}</h3><p>${U.esc(TR.resumo(a))}</p><button type="button" class="ap-b3card-btn" data-video="${a.id}">${feita ? "Rever aula" : "Assistir"}</button></div></article>`; };
+  const cardCursoTrilha = (x, conc) => { const c = Object.assign({}, x.curso, { nivelNome: E.NIVEL_NOME[x.curso.nivel] }), ok = conc.has(c.id); return linhaCurso(c, `<div class="ap-tr-foot"><span>Ligado à aula <b>${U.esc(x.aula.titulo)}</b></span><button type="button" class="ap-tr-btn${ok ? " ok" : ""}" data-concluir="${c.id}" aria-pressed="${ok}">${ok ? "Concluído · +" + TR.XP_CURSO + " XP" : "Marcar como concluído · +" + TR.XP_CURSO + " XP"}</button></div>`); };
+  const topoTrilha = () => { const N = TR.nivel(), Rz = TR.resumoTrilha(); return `<div class="card ap-card ap-trilha"><div class="ap-trilha-t">${TR.selo(N.atual.n, 58)}<div class="grow"><span class="small muted">Sua trilha de aprendizado</span><b>Nível ${N.atual.n} · ${N.atual.nome}</b><div class="ap-trilha-bar"><i style="width:${N.pct}%"></i></div><span class="small muted">${N.xp} XP${N.prox ? ` · faltam ${N.falta} para ${N.prox.nome}` : " · nível máximo"}</span></div></div><div class="ap-trilha-n"><div><b>${Rz.aulas}/${Rz.totAulas}</b><span>aulas rápidas</span></div><div><b>${Rz.cursos}/${Rz.totCursos}</b><span>cursos B3 concluídos</span></div></div>${Rz.proxima ? `<button type="button" class="btn primary ap-full" data-video="${Rz.proxima.id}">${Rz.aulas ? "Continuar trilha" : "Começar trilha"}</button>` : ""}</div>`; };
   W.cursos = (id) => {
     if (!E) return "";
     const f = E.feed(id), lst = f.porTipo.slice(0, 2).map((g) => g.cursos[0] && [g.cursos[0], g.tipo]).filter(Boolean).concat(f.destaques.slice(0, 1).map((c) => [c]));
@@ -238,7 +243,8 @@
   };
   W.aulas = () => {
     const f = VD.feitos(), prox = VD.AULAS.find((a) => !f.has(a.id)) || VD.AULAS[0];
-    return sec("Continue aprendendo", '<a href="#/aulas">Aulas</a>', `<button type="button" class="card ap-card ap-aula" data-video="${prox.id}"><span class="ap-aula-th" style="background:${prox.cor}">${svIc(prox.emoji, 28) || ""}<i>▶</i></span><div class="grow"><span class="muted small">${f.size} de ${VD.AULAS.length} aulas · ${VD.xp()} XP</span><b>${U.esc(prox.titulo)}</b><span class="muted small">${prox.dur} · termina com um quiz</span></div></button>`);
+    const N = TR.nivel();
+    return sec("Continue aprendendo", '<a href="#/aulas">Trilha</a>', `<button type="button" class="card ap-card ap-aula2" data-video="${prox.id}"><img src="${TR.capa(prox)}" alt="" loading="lazy"><div class="ap-aula2-b"><span class="muted small">Nível ${N.atual.n} · ${N.atual.nome} · ${N.xp} XP · ${f.size} de ${VD.AULAS.length} aulas</span><b>${U.esc(prox.titulo)}</b><span class="ap-aula2-cta">Assistir · 1 min · +${TR.XP_AULA} XP</span></div></button>`);
   };
   W.noticias = (id) => {
     const its = F.montar(id).itens.filter((i) => i.grupo === "aprender").slice(0, 3);
@@ -513,10 +519,12 @@
   T.aulas = {
     empilhada: true, titulo: () => "Aprenda a investir",
     html: () => {
-      const f = VD.feitos(), n = f.size, tot = VD.AULAS.length, cursos = C.conteudos.filter((c) => c.formato === "Curso").slice(0, 6);
+
       const guias = [["🥧", "Entenda a pizza da sua carteira", "Como seu dinheiro está dividido", "#/invest"], ["📈", "Sua carteira rendeu bem?", "Compare com CDI, Ibovespa e dólar", "#/graficos"], ["🧮", "Aporte ou rendimento?", "Veja de onde veio o crescimento", "#/graficos"], ["📌", "Data-com: quem recebe o provento", "Radar dos próximos pagamentos", "#/proventos/radar"]];
-      return `<div class="card ap-card ap-xp"><div class="lvl">${n >= tot ? svIc("🏆", 26) : n}</div><div class="grow"><span class="small muted">Seu progresso</span><b>${VD.xp()} XP · ${n} de ${tot} aulas</b><div class="bar" style="height:8px;margin-top:6px"><i style="width:${(n / tot) * 100}%;background:linear-gradient(90deg,#f59e0b,#ffcf4d)"></i></div></div></div>
-        ${sec("Comece por aqui", '<span class="small muted">1 min cada</span>', `<div class="ap-videos">${VD.AULAS.map((a, i) => `<button type="button" class="vcard" data-video="${a.id}"><div class="vthumb" style="background:${a.cor}"><span class="ap-vic" aria-hidden="true">${svIc(a.emoji, 34) || ""}</span>${f.has(a.id) ? '<span class="chip ok done">✓ Feita</span>' : ""}<span class="dur">${a.dur}</span><span class="play">▶</span></div><div class="vbody"><span>Aula ${i + 1}</span><b>${U.esc(a.titulo)}</b></div></button>`).join("")}</div>`)}
+      const feitas = VD.feitos(), conc = TR.concluidos();
+      return `${topoTrilha()}
+        ${sec("Etapa 1 · Aulas rápidas", `<span class="small muted">+${TR.XP_AULA} XP cada</span>`, `<div class="ap-b3fila">${VD.AULAS.map((a, i) => cardAula(a, i, feitas)).join("")}</div>`)}
+        ${sec("Etapa 2 · Cursos do B3 Educação", `<span class="small muted">+${TR.XP_CURSO} XP cada</span>`, `<p class="small muted" style="margin:-4px 2px 10px">O curso completo e gratuito ligado a cada aula. Ao concluir, marque aqui.</p><div class="ap-b3fila">${TR.cursosDaTrilha().map((x) => cardCursoTrilha(x, conc)).join("")}</div>`)}
         ${sec("Aprenda a analisar sua carteira", "", `<div class="card ap-card">${guias.map(([e, t, s, h]) => row(h, `<span class="lg ap-ic">${e}</span>`, t, s, I.chev)).join("")}</div>`)}
         ${E ? (() => { const f = E.feed(window.APP.id()); return sec("Cursos da B3 Educação para você", '<a href="#/cursos">Ver todos</a>', `${fileira(f.porTipo.slice(0, 2).map((g) => g.cursos[0]).concat(f.destaques.slice(0, 2)))}<a class="btn primary ap-full" href="#/cursos">Ver cursos pelo meu perfil e carteira</a>`); })() : ""}
         ${sec("Glossário rápido", "", `<div class="card ap-card faq">${[["CDI", "Taxa que os bancos usam entre si. É a régua da renda fixa."], ["Dividend yield", "Quanto um ativo pagou de proventos em 12 meses, comparado ao preço."], ["Data-com", "Último dia para ter o ativo e receber o provento."], ["Preço médio", "Quanto você pagou, em média, por cada ação ou cota."], ["Liquidez", "Facilidade de vender sem perder valor."], ["ETF", "Um único ativo que carrega uma cesta de ações."]].map(([t, d]) => `<details><summary>${t}</summary><p>${d}</p></details>`).join("")}</div>`)}`;
@@ -644,6 +652,7 @@
   }
   window.addEventListener("hashchange", () => render());
   document.addEventListener("click", (e) => { const a = e.target.closest("[data-edu]"); if (a && window.EDU) window.EDU.marcarVisto(a.dataset.edu); });
+  document.addEventListener("click", (e) => { const b = e.target.closest("[data-concluir]"); if (!b || !window.TRILHA) return; const ok = window.TRILHA.alternarCurso(b.dataset.concluir); U.toast(ok ? `Curso concluído: +${window.TRILHA.XP_CURSO} XP` : "Conclusão desmarcada"); render(true); });
 
   // popover dos "i" (mesmo comportamento do site)
   let pop = null;

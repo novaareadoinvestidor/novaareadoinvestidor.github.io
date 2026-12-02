@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1216" height="320" viewBox="0 0 1216 320">
+  <defs>
+    <linearGradient id="fundo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#001b44"/><stop offset=".55" stop-color="#002c63"/><stop offset="1" stop-color="#0b56b8"/>
+    </linearGradient>
+    <pattern id="pontos" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2" fill="#ffffff" fill-opacity=".09"/></pattern>
+  </defs>
+  <rect width="1216" height="320" fill="url(#fundo)"/>
+  <rect x="740" width="476" height="320" fill="url(#pontos)"/>
+  <circle cx="1000" cy="160" r="150" fill="#ffffff" fill-opacity=".05"/>
+  <circle cx="1000" cy="160" r="108" fill="#ffffff" fill-opacity=".07"/>
+  <g transform="translate(904 64) scale(8)" fill="none" stroke="#9cc4ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></g>
+  <rect x="812" y="34" width="22" height="22" fill="#ffd862"/><rect x="840" y="34" width="22" height="22" fill="#ffd862" fill-opacity=".55"/><rect x="812" y="62" width="22" height="22" fill="#ffd862" fill-opacity=".55"/>
+  <g fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-weight="700">
+    <text x="56" y="74" font-size="34">[B]</text><text x="110" y="54" font-size="17">3</text>
+  </g>
+  <rect x="56" y="94" width="214" height="34" rx="17" fill="none" stroke="#ffd862" stroke-width="2"/>
+  <text x="163" y="117" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="15" letter-spacing="1.5" fill="#ffd862">AULA RÁPIDA · 1 MIN</text>
+  <text x="56" y="198" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="58" fill="#ffffff">ETFs de</text>
+  <text x="56" y="268" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="68" fill="#ffd862">Criptomoedas</text>
+</svg>

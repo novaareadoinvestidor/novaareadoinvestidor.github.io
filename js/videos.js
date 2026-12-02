@@ -59,7 +59,11 @@ window.VIDEOS = (function () {
   ];
 
   const feitos = () => new Set(U.store.get("videos:feitos", []));
-  const xp = () => feitos().size * 10;
+  // XP total da trilha (aulas rápidas + cursos do B3 Educação concluídos), calculado em js/trilha.js
+  const xp = () => (window.TRILHA ? window.TRILHA.xp() : feitos().size * 10);
+  const FUNDO = "radial-gradient(120% 140% at 100% 0%, #1a6fd6 0%, #0b56b8 35%, #002c63 85%)";
+  const IC = { prev: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>', pause: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>', play: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>', next: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>', voz: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>', x: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>' };
+  const cena = (html) => (window.TRILHA ? window.TRILHA.iconesCena(html) : html);
 
   // ---------------- Player ----------------
   let st = null;
@@ -68,8 +72,8 @@ window.VIDEOS = (function () {
     fechar();
     st = { a, i: 0, tocando: true, voz: U.store.get("videos:voz", true), timer: null };
     const wrap = document.createElement("div"); wrap.className = "player-wrap"; wrap.id = "playerWrap";
-    wrap.innerHTML = `<div class="player" role="dialog" aria-modal="true" aria-label="Vídeo: ${U.esc(a.titulo)}"><div class="ptitle"><span>🎬 ${U.esc(a.titulo)}</span><span>Videoaula animada · com legenda</span></div><div class="stage" id="stage" style="background:${a.cor}"></div>
-      <div class="pctl"><button id="pPrev" aria-label="Cena anterior">⏮</button><button id="pPlay" aria-label="Pausar">⏸</button><button id="pNext" aria-label="Próxima cena">⏭</button><div class="pbar" id="pbar">${a.cenas.map((_, k) => `<i data-k="${k}"><b></b></i>`).join("")}<i data-k="quiz" title="Quiz"><b></b></i></div><button id="pVoz" aria-pressed="${st.voz}" aria-label="Narração por voz" title="Narração por voz">🔊</button><button id="pX" aria-label="Fechar vídeo">✕</button></div></div>`;
+    wrap.innerHTML = `<div class="player" role="dialog" aria-modal="true" aria-label="Vídeo: ${U.esc(a.titulo)}"><div class="ptitle"><span>${U.esc(a.titulo)}</span><span>Aula rápida · com legenda e narração</span></div><div class="stage" id="stage" style="background:${FUNDO}"></div>
+      <div class="pctl"><button id="pPrev" aria-label="Cena anterior">${IC.prev}</button><button id="pPlay" aria-label="Pausar">${IC.pause}</button><button id="pNext" aria-label="Próxima cena">${IC.next}</button><div class="pbar" id="pbar">${a.cenas.map((_, k) => `<i data-k="${k}"><b></b></i>`).join("")}<i data-k="quiz" title="Quiz"><b></b></i></div><button id="pVoz" aria-pressed="${st.voz}" aria-label="Narração por voz" title="Narração por voz">${IC.voz}</button><button id="pX" aria-label="Fechar vídeo">${IC.x}</button></div></div>`;
     document.body.appendChild(wrap);
     wrap.addEventListener("click", (e) => { if (e.target === wrap) fechar(); });
     document.getElementById("pX").onclick = fechar;
@@ -83,7 +87,7 @@ window.VIDEOS = (function () {
     document.getElementById("pPlay").focus();
   }
   function teclas(e) { if (!st) return; if (e.key === "Escape") fechar(); if (e.key === " " && e.target.tagName !== "BUTTON") { e.preventDefault(); alternar(); } if (e.key === "ArrowRight") ir(st.i + 1); if (e.key === "ArrowLeft") ir(Math.max(0, st.i - 1)); }
-  function alternar() { st.tocando = !st.tocando; document.getElementById("pPlay").textContent = st.tocando ? "⏸" : "▶"; document.getElementById("pPlay").setAttribute("aria-label", st.tocando ? "Pausar" : "Continuar"); if (st.tocando) ir(st.i); else { clearTimeout(st.timer); try { speechSynthesis.cancel(); } catch (e) {} } }
+  function alternar() { st.tocando = !st.tocando; document.getElementById("pPlay").innerHTML = st.tocando ? IC.pause : IC.play; document.getElementById("pPlay").setAttribute("aria-label", st.tocando ? "Pausar" : "Continuar"); if (st.tocando) ir(st.i); else { clearTimeout(st.timer); try { speechSynthesis.cancel(); } catch (e) {} } }
   function falar(txt, fim) {
     try {
       if (!st.voz || !("speechSynthesis" in window)) return false;
@@ -101,7 +105,7 @@ window.VIDEOS = (function () {
     const stage = document.getElementById("stage");
     if (i >= a.cenas.length) return quiz();
     const c = a.cenas[i];
-    stage.innerHTML = `<div class="scene">${c.v}</div><div class="caption" aria-live="polite">${U.esc(c.t)}</div>`;
+    stage.innerHTML = `<div class="scene">${cena(c.v)}</div><div class="caption" aria-live="polite">${U.esc(c.t)}</div>`;
     const dur = Math.max(4200, c.t.length * 62);
     const bar = document.querySelectorAll("#pbar i")[i].querySelector("b");
     if (st.tocando) {
@@ -114,22 +118,23 @@ window.VIDEOS = (function () {
   function quiz() {
     const a = st.a, q = a.quiz, stage = document.getElementById("stage");
     stage.style.aspectRatio = "auto";
-    stage.innerHTML = `<div class="quizv" style="width:100%"><div class="small" style="color:#ffcf4d;font-weight:700;margin-bottom:6px">⚡ TESTE RÁPIDO · vale 10 XP</div><h3>${U.esc(q.p)}</h3>${q.o.map((o, k) => `<button class="op" data-k="${k}">${U.esc(o)}</button>`).join("")}<p id="qFb" aria-live="polite"></p></div>`;
+    stage.innerHTML = `<div class="quizv" style="width:100%"><div class="small" style="color:#ffd862;font-weight:700;letter-spacing:1px;margin-bottom:6px">TESTE RÁPIDO · +10 XP</div><h3>${U.esc(q.p)}</h3>${q.o.map((o, k) => `<button class="op" data-k="${k}">${U.esc(o)}</button>`).join("")}<p id="qFb" aria-live="polite"></p></div>`;
     falar(q.p);
     stage.querySelectorAll(".op").forEach((b) => b.addEventListener("click", () => {
       const k = +b.dataset.k, fb = document.getElementById("qFb");
       if (k === q.c) {
         b.classList.add("ok"); stage.querySelectorAll(".op").forEach((x) => (x.disabled = true));
         const novo = !feitos().has(a.id); const s = feitos(); s.add(a.id); U.store.set("videos:feitos", [...s]);
-        fb.innerHTML = `✅ ${U.esc(q.e)} ${novo ? "<b>+10 XP!</b>" : ""}<br><br><button class="btn primary" id="qFim">${proxima() ? "Próximo vídeo →" : "Concluir"}</button> <button class="btn" id="qRev" style="background:transparent;color:#fff">Rever</button>`;
+        const cb = window.TRILHA && window.TRILHA.curso(a.id);
+        fb.innerHTML = `<b style="color:#b7f5cf">Resposta certa.</b> ${U.esc(q.e)} ${novo ? "<b>+10 XP</b>" : ""}${cb ? `<span class="qcurso">Quer ir além? Curso completo e gratuito no B3 Educação: <a href="${cb.url}" target="_blank" rel="noopener">${U.esc(cb.titulo)} ↗</a> (+50 XP ao concluir)</span>` : ""}<br><button class="btn primary" id="qFim">${proxima() ? "Próxima aula →" : "Concluir"}</button> <button class="btn" id="qRev" style="background:transparent;color:#fff">Rever</button>`;
         confete(stage); falar(q.e);
         document.getElementById("qFim").onclick = () => { const p = proxima(); fechar(); if (p) abrir(p.id); else if (window.APP) window.APP.render(); };
         document.getElementById("qRev").onclick = () => { stage.style.aspectRatio = ""; ir(0); };
-      } else { b.classList.add("no"); fb.textContent = "Quase! Tente outra opção 🙂"; }
+      } else { b.classList.add("no"); fb.textContent = "Quase. Tente outra opção."; }
     }));
   }
   function proxima() { const f = feitos(); return AULAS.find((x) => !f.has(x.id) && x.id !== (st && st.a.id)); }
-  function confete(el) { const c = document.createElement("div"); c.className = "confetti"; const cores = ["#ffcf4d", "#22c55e", "#60a5fa", "#f472b6", "#fff"]; for (let k = 0; k < 60; k++) { const i = document.createElement("i"); i.style.left = Math.random() * 100 + "%"; i.style.background = cores[k % 5]; i.style.animationDelay = Math.random() * 0.5 + "s"; c.appendChild(i); } el.appendChild(c); setTimeout(() => c.remove(), 2600); }
+  function confete(el) { const c = document.createElement("div"); c.className = "confetti"; const cores = ["#ffd862", "#ffffff", "#9cc4ff", "#ffd862", "#5b9cff"]; for (let k = 0; k < 60; k++) { const i = document.createElement("i"); i.style.left = Math.random() * 100 + "%"; i.style.background = cores[k % 5]; i.style.animationDelay = Math.random() * 0.5 + "s"; c.appendChild(i); } el.appendChild(c); setTimeout(() => c.remove(), 2600); }
   function fechar() {
     if (!st && !document.getElementById("playerWrap")) return;
     if (st) clearTimeout(st.timer);

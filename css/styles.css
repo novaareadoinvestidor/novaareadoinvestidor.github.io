@@ -880,3 +880,41 @@ button.mn-go:hover { color: var(--b3); text-decoration: underline; }
 .edu-b3card-btn { display: flex; align-items: center; justify-content: center; height: 42px; border-radius: 100px; background: #ffd862; color: #002c63; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; text-decoration: none; }
 .edu-b3card-btn:hover { background: #ffcd38; }
 .vthumb.vthumb-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* ===== Aprender → Trilha (gamificação integrada ao B3 Educação) ===== */
+.trilha-top { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.trilha-top > svg { flex: none; filter: drop-shadow(0 8px 16px rgba(0, 44, 99, .25)); }
+.trilha-info { flex: 1; min-width: 240px; }
+.trilha-info h2 { margin: 2px 0 10px; }
+.trilha-bar { height: 10px; border-radius: 99px; background: #e6ebf3; overflow: hidden; max-width: 460px; margin-bottom: 6px; }
+.trilha-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #0b56b8, #5b9cff); }
+.trilha-stats { display: flex; gap: 10px; }
+.trilha-stats div { background: var(--b3-50); border: 1px solid var(--b3-100); border-radius: 12px; padding: 10px 14px; min-width: 120px; }
+.trilha-stats b { display: block; font-size: 22px; color: var(--b3); font-variant-numeric: tabular-nums; }
+.trilha-stats span { font-size: 13px; color: var(--ink-2); }
+.trilha-niveis { list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; padding: 0; margin: 14px 0 0; }
+.trilha-niveis li { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; color: var(--muted); }
+.trilha-niveis li b { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #e6ebf3; color: var(--muted); font-size: 13px; }
+.trilha-niveis li span { font-weight: 650; font-size: 14px; color: var(--ink-2); }
+.trilha-niveis li small { font-size: 12px; }
+.trilha-niveis li.on b { background: #0b56b8; color: #fff; }
+.trilha-niveis li.atual { border-color: #0b56b8; box-shadow: 0 0 0 2px rgba(11, 86, 184, .15); }
+@media (max-width: 760px) { .trilha-niveis { grid-template-columns: repeat(3, 1fr); } }
+.trilha-thumb { position: relative; }
+.trilha-ok, .trilha-b3 { position: absolute; top: 8px; padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; }
+.trilha-ok { left: 8px; background: #e9f6ef; color: #137a43; }
+.trilha-b3 { right: 8px; background: rgba(0, 44, 99, .85); color: #fff; }
+.trilha-aula.feita .edu-b3card-img { filter: saturate(.85); }
+button.edu-b3card-btn { border: 0; width: 100%; cursor: pointer; font-family: inherit; }
+.trilha-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 16px 14px; border-top: 1px solid #eef0f3; font-size: 13.5px; color: var(--muted); }
+.trilha-foot .btn { font-size: 13.5px; }
+.trilha-foot .btn.trilha-feito { background: #e9f6ef; border-color: #c7e8d5; color: #137a43; }
+.trilha-ic { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: linear-gradient(135deg, #0b56b8, #06377b); flex: none; }
+.gl .gl-ic { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--b3-50); color: #0b56b8; font-size: 24px; margin-bottom: 8px; }
+.vthumb .vic { display: grid; place-items: center; }
+/* player: ícones no lugar dos emojis */
+.scene .pic { display: inline-block; vertical-align: middle; color: #fff; }
+.scene .em .pic { color: #ffd862; }
+.qcurso { display: block; margin: 12px 0 14px; padding: 10px 12px; border-radius: 10px; background: rgba(255, 255, 255, .1); font-size: 14.5px; line-height: 1.45; }
+.qcurso a { color: #ffd862; font-weight: 700; }
+.pctl button svg { display: block; margin: auto; }

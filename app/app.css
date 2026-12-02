@@ -494,3 +494,27 @@ body.app .ap-site .cal .ev span { display: none; }
 body.app .ap-site .subtabs { width: 100%; }
 body.app .ap-site .list-item { flex-wrap: wrap; gap: 8px 12px; }
 body.app .ap-site .list-item .grow { flex: 1 1 200px; min-width: 0; }
+
+/* Trilha (gamificação integrada ao B3 Educação) */
+.ap-trilha { padding: 16px; }
+.ap-trilha-t { display: flex; align-items: center; gap: 12px; }
+.ap-trilha-t > svg { flex: none; }
+.ap-trilha-t .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.ap-trilha-t .grow b { font-size: 18px; }
+.ap-trilha-bar { height: 8px; border-radius: 99px; background: #e6ebf3; overflow: hidden; margin: 4px 0 2px; }
+.ap-trilha-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #0b56b8, #5b9cff); }
+.ap-trilha-n { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+.ap-trilha-n div { background: var(--ap-claro); border: 1px solid var(--ap-borda); border-radius: 12px; padding: 8px 12px; }
+.ap-trilha-n b { display: block; font-size: 20px; color: var(--ap-azul); }
+.ap-trilha-n span { font-size: 12.5px; color: var(--ink-2); }
+.ap-b3thumb { position: relative; }
+.ap-tr-ok { position: absolute; top: 6px; left: 6px; background: #e9f6ef; color: #137a43; font-size: 10.5px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; padding: 3px 8px; border-radius: 99px; }
+button.ap-b3card-btn { border: 0; width: 100%; font-family: inherit; cursor: pointer; }
+.ap-tr-foot { border-top: 1px solid #eef0f3; padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; color: var(--muted); }
+.ap-tr-btn { height: 38px; border-radius: 99px; border: 1.5px solid var(--ap-azul); background: #fff; color: var(--ap-azul); font: inherit; font-weight: 700; font-size: 13px; cursor: pointer; }
+.ap-tr-btn.ok { border-color: #c7e8d5; background: #e9f6ef; color: #137a43; }
+.ap-aula2 { display: block; width: 100%; padding: 0; overflow: hidden; text-align: left; cursor: pointer; font: inherit; }
+.ap-aula2 img { width: 100%; aspect-ratio: 608 / 160; object-fit: cover; display: block; }
+.ap-aula2-b { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 3px; }
+.ap-aula2-b b { font-size: 16.5px; }
+.ap-aula2-cta { margin-top: 8px; align-self: flex-start; background: #ffd862; color: #002c63; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 9px 16px; border-radius: 99px; }
