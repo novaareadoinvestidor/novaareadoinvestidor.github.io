@@ -1053,3 +1053,7 @@ button.edu-b3card-btn { border: 0; width: 100%; cursor: pointer; font-family: in
 .gls-painel { display: flex; flex-direction: column; }
 .gls-conteudo { flex: 1; display: flex; flex-direction: column; }
 .gls-nav { margin-top: auto; padding-top: 16px; }
+
+/* assistente: de onde veio a resposta (modo híbrido) */
+.msg .ai-fonte { display: inline-block; margin-top: 8px; padding: 2px 8px; border-radius: 99px; font-size: 11.5px; font-weight: 650; letter-spacing: .2px; background: #eef3fb; color: #4f6d9a; }
+.msg .ai-fonte.ia { background: #f1eafb; color: #6d28d9; }

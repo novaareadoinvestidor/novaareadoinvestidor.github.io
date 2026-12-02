@@ -521,3 +521,4 @@ button.ap-b3card-btn { border: 0; width: 100%; font-family: inherit; cursor: poi
 .ap-b3card p { flex: none; } .ap-b3card-btn { margin-top: auto; }
 .ap-gloss details p { line-height: 1.55; }
 .ap-gloss-link { display: block; margin: 0 0 12px; font-size: 14px; font-weight: 650; color: var(--ap-azul); text-decoration: none; }
+.msg .ai-fonte { display: table; }

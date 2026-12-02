@@ -38,7 +38,23 @@ window.CHAT = (function () {
   }
 
   // ------------- Assistente local (modo demonstração) -------------
-  const has = (t, ...ws) => ws.some((w) => t.includes(w));
+  // ------------- Modo híbrido (economia de IA) -------------
+  // Pergunta curta e direta sobre UM tema conhecido -> resposta pronta (sem chamar a IA, sem custo).
+  // Comparações, "por que", vários temas na mesma frase ou tema desconhecido -> vai para a IA (quando o servidor está ligado).
+  // As sugestões em botão são perguntas conhecidas: sempre resposta pronta.
+  let sonda = null;
+  const has = (t, ...ws) => { const ok = ws.some((w) => t.includes(w)); if (ok && sonda) { sonda.push(ws[0]); return false; } return ok; };
+  const COMPLEXA = /(^|\s)(por que|porque|pq|diferenca|compar\w*|explique|explica melhor|e se|deveria|melhor|pior|simul\w*|teria|ganharia|se eu)(\s|$|\?)/;
+  function temasDa(pergunta) { sonda = []; try { local(pergunta); } catch (e) {} const r = sonda; sonda = null; return r; }
+  function respostaPronta(pergunta, sugestao) {
+    const temas = temasDa(pergunta);
+    if (sugestao) return temas.length ? local(pergunta) : null; // sugestão sem resposta pronta vai para a IA
+    const t = U.normaliza(pergunta).replace(/[?!.,;:]/g, " ");
+    if (t.split(/\s+/).filter(Boolean).length > 12 || COMPLEXA.test(" " + t + " ")) return null;
+    return temas.length === 1 ? local(pergunta) : null;
+  }
+  const contarUso = (fonte) => { const u = U.store.get("chat:uso", { pronta: 0, ia: 0 }); if (fonte in u) { u[fonte]++; U.store.set("chat:uso", u); } };
+  const rotuloFonte = (m) => (m.fonte === "pronta" ? '<span class="ai-fonte">Resposta rápida</span>' : m.fonte === "ia" ? '<span class="ai-fonte ia">Resposta da IA</span>' : "");
   function local(pergunta) {
     const t = U.normaliza(pergunta), x = contexto(), brl = (v) => U.brl(v, true);
     const id = window.APP.id();
@@ -46,7 +62,7 @@ window.CHAT = (function () {
       const ct = K.contribuicao(id, "30D"), mais = ct[0], menos = ct[ct.length - 1];
       return `Nos últimos 30 dias sua carteira ${x.ganho_30d >= 0 ? "ganhou" : "perdeu"} ${brl(Math.abs(x.ganho_30d))} (${x.ganho_30d_pct >= 0 ? "+" : ""}${U.num(x.ganho_30d_pct, 2)}%).\n\nQuem mais ajudou: ${mais.tipo === "rf" ? mais.nome : mais.cod} (${brl(mais.ganho)}). Quem mais pesou contra: ${menos.tipo === "rf" ? menos.nome : menos.cod} (${brl(menos.ganho)}).\n\nIsso é variação de mercado — não conta dinheiro que você colocou ou tirou.\n[[ir:carteira/rentabilidade]]`;
     }
-    if (has(t, "saldo", "patrimonio", "quanto eu tenho", "total")) return `Seu saldo total hoje é ${brl(x.saldo_total)}, somando B3 e corretoras.\n\nDivisão: ${x.distribuicao.join(" · ")}.\n[[ir:carteira]]`;
+    if (has(t, "saldo", "patrimonio", "quanto eu tenho", "total", "minha carteira")) return `Seu saldo total hoje é ${brl(x.saldo_total)}, somando B3 e corretoras.\n\nDivisão: ${x.distribuicao.join(" · ")}.\n[[ir:carteira]]`;
     if (has(t, "maior investimento", "maior ativo", "concentr", "diversific")) {
       const top = K.itens(id)[0];
       return `Seu maior investimento é ${top.tipo === "rf" ? top.nome : top.cod}, com ${U.num(top.pct, 1)}% da carteira.${top.pct > 30 ? "\n\nIsso é uma concentração alta: se ele cair, sente-se muito no total. Diversificar ajuda a suavizar." : "\n\nNenhum investimento passa de 30% — sinal de boa divisão."}\n[[video:diversificar]]`;
@@ -92,7 +108,7 @@ window.CHAT = (function () {
 
   function desenhar() {
     const box = document.getElementById("aiMsgs"); if (!box) return;
-    box.innerHTML = hist.map((m, i) => { if (m.role === "user") return `<div class="msg me">${U.esc(m.content)}</div>`; const { limpo, acoes } = separar(m.content); return `<div class="msg bot">${U.esc(limpo)}${acoes.length ? `<div class="acts">${acoes.map(([a, b]) => `<button data-a="${a}" data-b="${U.esc(b)}">${U.esc(rotuloAcao(a, b))}</button>`).join("")}</div>` : ""}</div>`; }).join("");
+    box.innerHTML = hist.map((m, i) => { if (m.role === "user") return `<div class="msg me">${U.esc(m.content)}</div>`; const { limpo, acoes } = separar(m.content); return `<div class="msg bot">${U.esc(limpo)}${rotuloFonte(m)}${acoes.length ? `<div class="acts">${acoes.map(([a, b]) => `<button data-a="${a}" data-b="${U.esc(b)}">${U.esc(rotuloAcao(a, b))}</button>`).join("")}</div>` : ""}</div>`; }).join("");
     box.querySelectorAll("[data-a]").forEach((b) => b.addEventListener("click", () => executar(b.dataset.a, b.dataset.b)));
     box.scrollTop = box.scrollHeight;
     sugestoes();
@@ -101,23 +117,28 @@ window.CHAT = (function () {
     const el = document.getElementById("aiSugs"); if (!el) return;
     const base = (location.hash.replace(/^#\/?/, "") || "inicio").split("/")[0];
     el.innerHTML = (SUG[base] || SUG.inicio).map((s) => `<button>${U.esc(s)}</button>`).join("");
-    el.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => enviar(b.textContent)));
+    el.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => enviar(b.textContent, true)));
   }
 
-  async function enviar(txt) {
+  async function enviar(txt, sugestao) {
     txt = (txt || "").trim(); if (!txt) return;
     hist.push({ role: "user", content: txt }); desenhar();
     const box = document.getElementById("aiMsgs"); box.insertAdjacentHTML("beforeend", '<div class="msg bot" id="aiTyping"><span class="typing"><i></i><i></i><i></i></span></div>'); box.scrollTop = box.scrollHeight;
-    let resposta = null;
+    let resposta = null, fonte = "demo";
     if (modo === "ia") {
-      try {
-        const r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mensagens: hist.slice(-20), contexto: contexto() }) });
-        const j = await r.json(); if (r.ok && j.texto) resposta = j.texto; else if (j.erro) resposta = "⚠️ " + j.erro + "\n\n" + local(txt);
-      } catch (e) { resposta = null; }
+      resposta = respostaPronta(txt, sugestao);
+      if (resposta) { fonte = "pronta"; await new Promise((r) => setTimeout(r, 300)); }
+      else {
+        try {
+          const r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mensagens: hist.slice(-20).map(({ role, content }) => ({ role, content })), contexto: contexto() }) });
+          const j = await r.json(); if (r.ok && j.texto) { resposta = j.texto; fonte = "ia"; }
+        } catch (e) { resposta = null; }
+      }
     } else await new Promise((r) => setTimeout(r, 450));
-    if (!resposta) resposta = local(txt);
+    if (!resposta) { resposta = local(txt); fonte = modo === "ia" ? "pronta" : "demo"; }
+    contarUso(fonte);
     const t = document.getElementById("aiTyping"); if (t) t.remove();
-    hist.push({ role: "assistant", content: resposta }); hist = hist.slice(-40); U.store.set("chat:hist", hist); desenhar();
+    hist.push({ role: "assistant", content: resposta, fonte }); hist = hist.slice(-40); U.store.set("chat:hist", hist); desenhar();
   }
 
   function montar() {
@@ -131,7 +152,7 @@ window.CHAT = (function () {
     if (!hist.length) boasVindas(); else desenhar();
     fetch("/api/status").then((r) => r.json()).then((j) => { modo = j.ia ? "ia" : "demo"; rotuloModo(j.modelo); }).catch(() => { modo = "demo"; rotuloModo(); });
   }
-  function rotuloModo(modelo) { const el = document.getElementById("aiModo"); if (el) el.innerHTML = modo === "ia" ? `<i></i>IA ativa · Claude` : `<i style="background:#f59e0b"></i>Modo demonstração (respostas locais)`; }
+  function rotuloModo(modelo) { const el = document.getElementById("aiModo"); if (el) el.innerHTML = modo === "ia" ? `<i></i>IA ativa · modo híbrido` : `<i style="background:#f59e0b"></i>Modo demonstração (respostas locais)`; }
   function boasVindas() {
     const x = contexto();
     hist = [{ role: "assistant", content: `Oi! Eu sou a assistente da sua Área do Investidor ✦\n\nPosso explicar seus números enquanto você navega — a tela continua aberta ao lado. Hoje seu saldo é ${U.brl(x.saldo_total, true)} e nos últimos 30 dias você ${x.ganho_30d >= 0 ? "ganhou" : "perdeu"} ${U.brl(Math.abs(x.ganho_30d), true)}.\n\nPergunte o que quiser ou escolha uma sugestão abaixo.` }];
@@ -142,7 +163,7 @@ window.CHAT = (function () {
     aberto = true; document.body.classList.add("chat-open"); painel.setAttribute("aria-hidden", "false"); fab.setAttribute("aria-expanded", "true");
     sugestoes(); setTimeout(() => document.getElementById("aiIn").focus(), 250);
     redesenhar();
-    if (pergunta) enviar(pergunta);
+    if (pergunta) enviar(pergunta, true);
   }
   function fechar() { aberto = false; document.body.classList.remove("chat-open"); painel.setAttribute("aria-hidden", "true"); fab.setAttribute("aria-expanded", "false"); fab.focus(); redesenhar(); }
   // a área principal muda de largura quando o chat abre/fecha: redesenha os gráficos
