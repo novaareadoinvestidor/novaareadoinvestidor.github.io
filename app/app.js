@@ -15,7 +15,7 @@
   const cfg = () => Object.assign({ bio: true, geo: false, notif: true }, U.store.get("app:cfg", {}));
   const setCfg = (k, v) => { const c = cfg(); c[k] = v; U.store.set("app:cfg", c); };
   const nome = () => U.store.get("app:nome", "");
-  const WIDGETS = [["assistente", "Assistente B3"], ["carteira", "Minha carteira"], ["indices", "Índices do mercado"], ["acesso", "Acesso rápido"], ["evolucao", "Evolução patrimonial"], ["ativos", "Seus ativos hoje"], ["eventos", "Próximos eventos"], ["aulas", "Continue aprendendo"], ["noticias", "Notícias e conteúdos"]];
+  const WIDGETS = [["assistente", "Assistente B3"], ["carteira", "Minha carteira"], ["indices", "Índices do mercado"], ["acesso", "Acesso rápido"], ["evolucao", "Evolução patrimonial"], ["ativos", "Seus ativos hoje"], ["eventos", "Próximos eventos"], ["aulas", "Continue aprendendo"], ["cursos", "Cursos para você"], ["noticias", "Notícias e conteúdos"]];
   function widgets() {
     const salvo = U.store.get("app:widgets", null), ids = WIDGETS.map((w) => w[0]);
     const lista = (salvo || ids.map((id) => ({ id, on: true }))).filter((w) => ids.includes(w.id));
@@ -209,6 +209,14 @@
   W.eventos = (id) => {
     const ev = eventos(id).slice(0, 3);
     return sec("Próximos eventos", '<a href="#/eventos">Agenda</a>', `<div class="card ap-card">${ev.length ? ev.map(linhaEvento).join("") : vazio("📅", "Nada marcado", "Quando seus ativos tiverem proventos ou assembleias, eles aparecem aqui.")}</div>`);
+  };
+  // ---------- Cursos da B3 Educação (js/edu-b3.js): perfil + tipos de investimento da carteira ----------
+  const E = window.EDU;
+  const linhaCurso = (c, tipo) => { const t = tipo || c.tipos[0]; return `<a class="ap-row ap-curso" href="${c.url}" target="_blank" rel="noopener" data-edu="${c.id}"><span class="lg" style="background:${E.cor(t)}">${E.svg(t, 22)}</span><div class="grow"><b class="wrap2">${U.esc(c.titulo)}</b><span>${U.esc(c.formato)} · ${c.nivelNome}${c.dur ? " · " + U.esc(c.dur) : ""}${c.visto ? " · aberto" : ""}</span>${c.motivos[0] ? `<em>${U.esc(c.motivos[0])}</em>` : ""}</div><div class="ap-right">${ic('<path d="M7 17 17 7M8 7h9v9"/>', 18)}</div></a>`; };
+  W.cursos = (id) => {
+    if (!E) return "";
+    const f = E.feed(id), lst = f.porTipo.slice(0, 2).map((g) => g.cursos[0] && [g.cursos[0], g.tipo]).filter(Boolean).concat(f.destaques.slice(0, 1).map((c) => [c]));
+    return sec("Cursos para você", '<a href="#/cursos">Ver todos</a>', `<div class="card ap-card">${lst.map(([c, t]) => linhaCurso(c, t)).join("")}</div><p class="small muted ap-nota">B3 Educação, gratuitos · perfil ${f.perfilNome} e sua carteira</p>`);
   };
   W.aulas = () => {
     const f = VD.feitos(), prox = VD.AULAS.find((a) => !f.has(a.id)) || VD.AULAS[0];
@@ -471,12 +479,29 @@
       return `<div class="card ap-card ap-xp"><div class="lvl">${n >= tot ? svIc("🏆", 26) : n}</div><div class="grow"><span class="small muted">Seu progresso</span><b>${VD.xp()} XP · ${n} de ${tot} aulas</b><div class="bar" style="height:8px;margin-top:6px"><i style="width:${(n / tot) * 100}%;background:linear-gradient(90deg,#f59e0b,#ffcf4d)"></i></div></div></div>
         ${sec("Comece por aqui", '<span class="small muted">1 min cada</span>', `<div class="ap-videos">${VD.AULAS.map((a, i) => `<button type="button" class="vcard" data-video="${a.id}"><div class="vthumb" style="background:${a.cor}"><span class="ap-vic" aria-hidden="true">${svIc(a.emoji, 34) || ""}</span>${f.has(a.id) ? '<span class="chip ok done">✓ Feita</span>' : ""}<span class="dur">${a.dur}</span><span class="play">▶</span></div><div class="vbody"><span>Aula ${i + 1}</span><b>${U.esc(a.titulo)}</b></div></button>`).join("")}</div>`)}
         ${sec("Aprenda a analisar sua carteira", "", `<div class="card ap-card">${guias.map(([e, t, s, h]) => row(h, `<span class="lg ap-ic">${e}</span>`, t, s, I.chev)).join("")}</div>`)}
-        ${sec("Cursos gratuitos da B3 Educação", "", `<div class="card ap-card">${cursos.map((c) => row(c.url, '<span class="lg" style="background:#0e7c86;font-size:20px">🎓</span>', `<span class="wrap2">${U.esc(c.titulo)}</span>`, `${c.dur} · ${c.nivel.map((x) => C.niveis[x]).join(", ")}`, "↗", ' target="_blank" rel="noopener"')).join("")}</div>`)}
+        ${E ? (() => { const f = E.feed(window.APP.id()); return sec("Cursos da B3 Educação para você", '<a href="#/cursos">Ver todos</a>', `<div class="card ap-card">${f.porTipo.slice(0, 2).map((g) => linhaCurso(g.cursos[0], g.tipo)).concat(f.destaques.slice(0, 2).map((c) => linhaCurso(c))).join("")}</div><a class="btn primary ap-full" href="#/cursos">Ver cursos pelo meu perfil e carteira</a>`); })() : ""}
         ${sec("Glossário rápido", "", `<div class="card ap-card faq">${[["CDI", "Taxa que os bancos usam entre si. É a régua da renda fixa."], ["Dividend yield", "Quanto um ativo pagou de proventos em 12 meses, comparado ao preço."], ["Data-com", "Último dia para ter o ativo e receber o provento."], ["Preço médio", "Quanto você pagou, em média, por cada ação ou cota."], ["Liquidez", "Facilidade de vender sem perder valor."], ["ETF", "Um único ativo que carrega uma cesta de ações."]].map(([t, d]) => `<details><summary>${t}</summary><p>${d}</p></details>`).join("")}</div>`)}`;
     },
   };
 
   // ---------- Acompanhamento ----------
+  T.cursos = {
+    empilhada: true, titulo: () => "Cursos para você",
+    html({ id }) {
+      if (!E) return vazio("🎓", "Cursos indisponíveis", "Não foi possível carregar o catálogo da B3 Educação.");
+      const f = E.feed(id, U.store.get("edu:verComo", null));
+      return `<section class="hero ap-cursos-hero"><span class="ap-ola-dt">Cursos gratuitos da B3 Educação</span><h1>Perfil ${f.perfilNome}</h1><p>Escolhemos pelo perfil e pelos tipos de investimento que você tem. Seu perfil: <b>${E.PERFIL_NOME[f.perfilProprio]}</b>${f.origem === "inferido" ? " (estimado pela carteira)" : ""}.</p>
+          <span class="ap-cursos-lbl">Ver cursos para o perfil</span>${seg("vercomo", f.perfil, [["con", "Conservador"], ["mod", "Moderado"], ["arr", "Arrojado"]])}</section>
+        ${f.porTipo.length ? `<div class="ap-sec-h ap-sec-solta"><h2>Pelo que você tem na carteira</h2></div>${f.porTipo.map((g) => `<div class="card ap-card ap-edu-tipo"><div class="ap-edu-h"><span class="lg" style="background:${E.cor(g.tipo)}">${E.svg(g.tipo, 22)}</span><div class="grow"><b>${U.esc(g.nome)}</b><span>${U.num(g.pct, 1)}% da sua carteira</span><div class="ap-edu-bar"><i style="width:${Math.max(3, g.pct)}%;background:${E.cor(g.tipo)}"></i></div></div></div>${g.foraDoPerfil ? `<p class="ap-edu-aviso">Costuma combinar com perfis mais arrojados. Estes cursos ajudam a entender os riscos.</p>` : ""}${g.cursos.map((c) => linhaCurso(Object.assign({}, c, { motivos: c.motivos.slice(1) }), g.tipo)).join("")}<a class="ap-edu-mais" href="${g.url}" target="_blank" rel="noopener">Tudo sobre ${U.esc(g.nome.split(" (")[0])} na B3 Educação ↗</a></div>`).join("")}` : ""}
+        ${sec("Para o seu perfil", "", `<div class="card ap-card">${f.destaques.map((c) => linhaCurso(c)).join("")}</div>`)}
+        ${f.proximos.length ? sec("Próximo passo", "", `<p class="small muted" style="margin:-4px 2px 10px">Tipos que combinam com o perfil ${f.perfilNome} e ainda não estão na sua carteira. Para conhecer; não é recomendação.</p><div class="card ap-card">${f.proximos.map((c) => linhaCurso(c)).join("")}</div>`) : ""}
+        <a class="btn ap-full" href="https://edu.b3.com.br/educacao-financeira/cursos" target="_blank" rel="noopener">Ver todos os cursos na B3 Educação ↗</a>
+        <p class="small muted ap-nota">Os cursos abrem no site oficial da B3 Educação. Não é recomendação de investimento.</p>`;
+    },
+    after({ id, rerender }) {
+      $$("[data-vercomo]").forEach((b) => (b.onclick = () => { U.store.set("edu:verComo", b.dataset.vercomo === window.FEED.perfilDe(id).perfil ? null : b.dataset.vercomo); rerender(); }));
+    },
+  };
   T.acompanhar = {
     empilhada: true, titulo: () => "Lista de acompanhamento",
     html: () => { const w = U.store.get("app:watch", []); return w.length ? `<div class="card ap-card">${w.map((tk) => { const info = infoAtivo(tk) || {}, c = M.cotacoes[tk]; return row("#/ativo/" + tk, logoTk(tk, "#4f6d9a"), tk, U.esc(info.nome || ""), c ? U.sinal(c.var) : I.chev); }).join("")}</div><p class="small muted ap-nota">Toque na ☆ de qualquer ativo para adicionar ou tirar da lista.</p>` : vazio("👀", "Sua lista está vazia", "Acompanhe ativos sem precisar tê-los: toque na ☆ na página do ativo.", '<a class="btn primary" href="#/bolsa">Explorar a bolsa</a>'); },
@@ -510,7 +535,7 @@
         <a class="card ap-card ap-aulas-banner" href="#/aulas"><span>🎓</span><div class="grow"><b>Aprenda a investir</b><span>Aulas de 1 minuto, cursos da B3 e como analisar sua carteira</span></div>${I.chev}</a>
         ${sec("Meus investimentos", "", `<div class="card ap-card">${it("#/invest", "💼", "Carteira", "Posição e distribuição")}${it("#/proventos", "💰", "Proventos", "Recebidos, a receber e radar")}${it("#/extrato", "🧾", "Extrato", "Movimentações e proventos")}${it("#/graficos", "📈", "Gráficos", "Rentabilidade e aportes")}${it("#/relatorios", "📄", "Relatórios", "Baixar posição e extratos")}${it("#/eventos", "📅", "Eventos", "Data-com, pagamentos e assembleias")}</div>`)}
         ${sec("Mercado", "", `<div class="card ap-card">${it("#/bolsa", "🏛️", "Bolsa", "Ibovespa, índices, moedas e cripto")}${it("#/acompanhar", "⭐", "Lista de acompanhamento", "Ativos que você segue")}${it("#/noticias", "🗞️", "Notícias e conteúdos", "Bora Investir e B3 Educação")}</div>`)}
-        ${sec("Perfil", "", `<div class="card ap-card">${it("#/perfil", "🧭", "Mapear meu perfil", pf.origem === "inferido" ? "Responda 8 perguntas (2 min)" : "Perfil " + Pf.nome + " · refazer")}</div>`)}
+        ${sec("Perfil", "", `<div class="card ap-card">${it("#/cursos", "🎓", "Cursos para o meu perfil", "B3 Educação, pelo perfil e pela carteira")}${it("#/perfil", "🧭", "Mapear meu perfil", pf.origem === "inferido" ? "Responda 8 perguntas (2 min)" : "Perfil " + Pf.nome + " · refazer")}</div>`)}
         ${sec("Configurações", "", `<div class="card ap-card">${tg("bio", "🔐", "Entrar com biometria", "Face ID ou digital", c.bio)}${tg("notif", "🔔", "Notificações", "Proventos, data-com e avisos", c.notif)}${tg("geo", "📍", "Localização", "Usada só para segurança da conta", c.geo)}${tg("hide", "🙈", "Ocultar valores", "Esconde os valores em reais", U.state.hide)}<button type="button" class="ap-row ap-btnrow" id="mPerso"><span class="lg ap-ic">⚙️</span><div class="grow"><b>Personalizar tela inicial</b><span>Escolha e ordene os blocos</span></div><div class="ap-right">${I.chev}</div></button></div>`)}
         ${sec("Ajuda", "", `<div class="card ap-card">${it("#/ajuda", "❓", "Central de ajuda", "Perguntas frequentes")}${it("#/termos", "📜", "Política e termos de uso", "Privacidade e uso dos dados")}<button type="button" class="ap-row ap-btnrow" id="mAvaliar"><span class="lg ap-ic">⭐</span><div class="grow"><b>Avaliar o app</b><span>Gostou ou não? Conte pra gente</span></div><div class="ap-right">${I.chev}</div></button>${it("../", "🖥️", "Versão para computador", "Mais detalhes e tabelas", true)}<button type="button" class="ap-row ap-btnrow" id="mSair"><span class="lg ap-ic" style="background:#fdeceb;color:#b3261e">↩</span><div class="grow"><b>Sair do aplicativo</b><span>Volta para a tela de entrada</span></div></button></div>`)}
         <p class="small muted ap-nota">B3 Investidor · protótipo v2 · dados de teste</p>`;
@@ -567,7 +592,7 @@
     $("#apTop").innerHTML = tela.semAbas ? "" : tela.empilhada
       ? `<button class="ap-ib" id="voltar" aria-label="Voltar">${I.voltar}</button><h1 class="ap-h1">${U.esc(titulo || "")}</h1><span class="ap-ib-sp"></span>`
       : `${rota === "inicio" ? `<img src="../assets/b3-logo.png" alt="B3" class="ap-logo">` : `<h1 class="ap-h1">${U.esc(titulo || "")}</h1>`}<span class="grow"></span><button class="ap-ib" id="apHide" aria-pressed="${U.state.hide}" aria-label="${U.state.hide ? "Mostrar valores" : "Ocultar valores"}">${U.state.hide ? I.olhoX : I.olho}</button><a class="ap-ib" href="#/avisos" aria-label="Avisos">${I.sino}${avs ? `<span class="badge">${avs}</span>` : ""}</a>`;
-    const aba = { ativo: "bolsa", extrato: "invest", graficos: "invest", eventos: "inicio", acompanhar: "bolsa", aulas: "menu", noticias: "inicio", relatorios: "menu", ajuda: "menu", termos: "menu", perfil: "menu", avisos: "inicio" }[rota] || rota;
+    const aba = { cursos: "menu", ativo: "bolsa", extrato: "invest", graficos: "invest", eventos: "inicio", acompanhar: "bolsa", aulas: "menu", noticias: "inicio", relatorios: "menu", ajuda: "menu", termos: "menu", perfil: "menu", avisos: "inicio" }[rota] || rota;
     $("#apTabs").innerHTML = TABS.map(([k, t]) => `<a href="#/${k}" class="${aba === k ? "on" : ""}" ${aba === k ? 'aria-current="page"' : ""}>${I[k]}<span>${t}</span></a>`).join("");
     sc.innerHTML = `<div class="ap-conteudo ${tela.empilhada ? "ap-empilhada" : ""}">${tela.html(ctx)}</div>`;
     if (tela.after) tela.after(ctx);
@@ -578,6 +603,7 @@
     sc.scrollTop = manterScroll || manter ? y : 0; manter = false;
   }
   window.addEventListener("hashchange", () => render());
+  document.addEventListener("click", (e) => { const a = e.target.closest("[data-edu]"); if (a && window.EDU) window.EDU.marcarVisto(a.dataset.edu); });
 
   // popover dos "i" (mesmo comportamento do site)
   let pop = null;

@@ -65,7 +65,7 @@ window.FEED = (function () {
     }
 
     // ---------- Conteúdo educativo das esferas B3 ----------
-    const conteudo = C.conteudos.map((c) => {
+    let conteudo = C.conteudos.map((c) => {
       let s = 0; const mot = [];
       if (c.perfis.includes(pf.perfil)) { s += 4; mot.push(`Perfil ${C.perfis[pf.perfil].nome}${pf.origem === "inferido" ? " (inferido da carteira)" : ""}`); }
       if (pf.nivel && c.nivel.includes(pf.nivel)) { s += 2; mot.push(`Nível ${C.niveis[pf.nivel]}`); }
@@ -75,7 +75,10 @@ window.FEED = (function () {
       if (cart.length) { s += (pf.interesses || []).length ? 1 : 2; mot.push("Você investe em " + cart.map(nomeTema).join(", ")); }
       if (!c.perfis.includes(pf.perfil)) s -= 3;
       return Object.assign({}, c, { grupo: "aprender", motivos: mot, score: s, externo: c.url.startsWith("http"), cta: ctaPorFormato(c.formato) });
-    }).filter((c) => c.score > 0 && !ocultos.has(c.id)).sort((a, b) => b.score - a.score).slice(0, LIMITE_CONTEUDO);
+    }).filter((c) => c.score > 0 && !ocultos.has(c.id)).sort((a, b) => b.score - a.score);
+    // empate de pontuação: alterna as fontes (B3 Educação, Bora Investir, Tesouro...) para o feed não ficar repetitivo
+    const vez = {}; conteudo.forEach((c) => { const k = c.score + "|" + c.esfera; vez[k] = (vez[k] || 0) + 1; c._vez = vez[k]; });
+    conteudo.sort((a, b) => b.score - a.score || a._vez - b._vez); conteudo.splice(LIMITE_CONTEUDO);
 
     // Intercala: 2 cards dinâmicos de maior prioridade, depois alterna conteúdo e eventos
     const dinamicos = itens.filter((i) => !ocultos.has(i.id)).sort((a, b) => b.score - a.score);
