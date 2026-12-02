@@ -1057,3 +1057,8 @@ button.edu-b3card-btn { border: 0; width: 100%; cursor: pointer; font-family: in
 /* assistente: de onde veio a resposta (modo híbrido) */
 .msg .ai-fonte { display: inline-block; margin-top: 8px; padding: 2px 8px; border-radius: 99px; font-size: 11.5px; font-weight: 650; letter-spacing: .2px; background: #eef3fb; color: #4f6d9a; }
 .msg .ai-fonte.ia { background: #f1eafb; color: #6d28d9; }
+
+/* ===== Ícones no lugar de emojis (js/icones.js) ===== */
+.ic-emo { display: inline-flex; align-items: center; justify-content: center; width: 1em; height: 1em; vertical-align: -0.14em; line-height: 1; }
+.ic-emo svg { width: 1em; height: 1em; display: block; }
+.ic-ponto { display: inline-block; width: .62em; height: .62em; border-radius: 50%; vertical-align: .04em; }
