@@ -155,7 +155,8 @@ window.EDU = (function () {
     const NIVEL_PERFIL = { con: 1, mod: 2, arr: 3 }[perfil];
     const pontua = (c) => {
       let s = 0; const motivos = [];
-      const meus = c.tipos.filter((t) => tem.has(t)).sort((x, y) => tem.get(y).pct - tem.get(x).pct);
+      const especulativo = ["derivativos", "daytrade"].includes(c.tipos[0]) && c.tipos[0] !== "cripto";
+      const meus = especulativo ? [] : c.tipos.filter((t) => tem.has(t)).sort((x, y) => tem.get(y).pct - tem.get(x).pct);
       if (meus.length) { s += 3 + tem.get(meus[0]).pct / 12; motivos.push(`Você tem ${meus.slice(0, 2).map((t) => tem.get(t).nome).join(" e ")} na carteira`); }
       if (c.perfis.includes(perfil)) { s += 5; motivos.push(`Combina com o perfil ${PERFIL_NOME[perfil]}`); } else s -= 6;
       if (nivel) { if (c.nivel === nivel) { s += 2; motivos.push(`Nível ${NIVEL_NOME[nivel].toLowerCase()}`); } else if (nivel === "ini" && c.nivel !== "ini") s -= 2; }
