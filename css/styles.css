@@ -921,3 +921,12 @@ button.edu-b3card-btn { border: 0; width: 100%; cursor: pointer; font-family: in
 .edu-b3card p { flex: none; } .edu-b3card-btn { margin-top: auto; }
 .card.gl { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; }
 .card.gl .gl-d { font-size: 15px; line-height: 1.5; }
+/* glossário: termo (botão) + explicação + link da matéria no Bora Investir */
+.card.gl { padding: 0; }
+.gl .gl-t { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; padding: 18px 18px 14px; background: none; border: 0; text-align: left; cursor: pointer; font: inherit; color: inherit; }
+.gl .gl-t b { font-size: 18px; }
+.gl .gl-d { padding: 0 18px 18px; }
+.gl .gl-d p { margin: 0 0 10px; font-size: 14.5px; line-height: 1.55; color: var(--ink-2); }
+.gl .gl-link { font-size: 14px; font-weight: 650; color: #0b56b8; text-decoration: none; line-height: 1.4; }
+.gl .gl-link:hover { text-decoration: underline; }
+.grid.g4:has(.gl) { align-items: start; }

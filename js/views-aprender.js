@@ -89,8 +89,8 @@
       <div class="edu-grid">${VD.AULAS.map((a, i) => cardAula(a, i, feitas)).join("")}</div>
       <h2 class="section" style="margin-bottom:6px">Etapa 2 · Cursos completos do B3 Educação</h2><p class="muted" style="margin:0 0 14px">O curso gratuito ligado a cada aula. Ao concluir no B3 Educação, marque aqui e ganhe ${T.XP_CURSO} XP.</p>
       <div class="edu-grid">${cursos.join("")}</div>
-      <h2 class="section" style="margin-bottom:6px">Glossário</h2><p class="muted" style="margin:0 0 14px">Toque num cartão para ver o significado.</p>
-      <div class="grid g4">${(window.TRILHA ? window.TRILHA.GLOSSARIO : []).map(([t, e, d]) => `<button class="card gl" style="text-align:left;cursor:pointer;min-height:150px" aria-expanded="false"><div class="gl-ic" aria-hidden="true">${ico(e)}</div><b style="font-size:18px">${t}</b><p class="gl-d" style="margin:8px 0 0;color:var(--ink-2)" hidden>${d}</p><span class="gl-h small muted">Toque para ver ↓</span></button>`).join("")}</div>
+      <h2 class="section" style="margin-bottom:6px">Glossário</h2><p class="muted" style="margin:0 0 14px">Toque num termo para ver a explicação e a matéria do Bora Investir sobre ele.</p>
+      <div class="grid g4">${(window.TRILHA ? window.TRILHA.GLOSSARIO : []).map(([t, e, d, url, mat]) => `<div class="card gl"><button type="button" class="gl-t" aria-expanded="false"><span class="gl-ic" aria-hidden="true">${ico(e)}</span><b>${t}</b><span class="gl-h small muted">Toque para ver ↓</span></button><div class="gl-d" hidden><p>${d}</p><a class="gl-link" href="${url}" target="_blank" rel="noopener">Leia no Bora Investir: ${mat} ↗</a></div></div>`).join("")}</div>
       <section class="card section" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><span class="trilha-ic" aria-hidden="true">${icoG(D_FMT.Curso, 26)}</span><div style="flex:1;min-width:220px"><h2>Quer ir mais fundo?</h2><p class="muted" style="margin:4px 0 0">Todos os cursos gratuitos do B3 Educação e as notícias do Bora Investir.</p></div><a class="btn" href="https://edu.b3.com.br/" target="_blank" rel="noopener">B3 Educação ↗</a><a class="btn" href="https://borainvestir.b3.com.br/" target="_blank" rel="noopener">Bora Investir ↗</a></section>`;
   }
 
@@ -123,7 +123,7 @@
       const { params } = ctx, aba = params[0] || "";
       document.querySelectorAll("[data-video]").forEach((b) => b.addEventListener("click", () => VD.abrir(b.dataset.video)));
       document.querySelectorAll("[data-concluir]").forEach((b) => b.addEventListener("click", () => { const ok = window.TRILHA.alternarCurso(b.dataset.concluir); U.toast(ok ? `Curso concluído: +${window.TRILHA.XP_CURSO} XP` : "Conclusão desmarcada"); ctx.rerender(); }));
-      document.querySelectorAll(".gl").forEach((b) => b.addEventListener("click", () => { const d = b.querySelector(".gl-d"), o = d.hidden; d.hidden = !o; b.querySelector(".gl-h").hidden = o; b.setAttribute("aria-expanded", String(o)); }));
+      document.querySelectorAll(".gl-t").forEach((b) => b.addEventListener("click", () => { const d = b.parentElement.querySelector(".gl-d"), o = d.hidden; d.hidden = !o; b.querySelector(".gl-h").hidden = o; b.setAttribute("aria-expanded", String(o)); }));
       if (aba === "para-voce") {
         V._bindFeed(ctx.rerender);
         const rest = document.getElementById("restaurarFeed"); if (rest) rest.addEventListener("click", () => { F.restaurar(ctx.id); ctx.rerender(); });
