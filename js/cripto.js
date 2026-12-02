@@ -21,7 +21,7 @@ window.CRIPTO = (function () {
     const h = hash(id);
     if (inv.perfilCarteira === "Renda fixa" && h % 3 !== 0) return [];
     const pct = (inv.perfilCarteira === "Renda fixa" ? 0.015 : 0.03) + (h % 50) / 1000;
-    const base = totalB3 * pct;
+    const base = inv.criptoAlvo || totalB3 * pct; // criptoAlvo: valor definido para o investidor de teste padrão
     const inst = (window.CART.resumo(id).porInst[0] || {}).nome || "Corretora";
     return [["QBTC11", 0.6], ["QETH11", 0.3], ["QSOL11", 0.1]].map(([s, w]) => {
       const q = Math.floor((base * w) / MOEDAS[s].preco);
