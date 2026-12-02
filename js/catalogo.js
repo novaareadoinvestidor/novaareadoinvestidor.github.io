@@ -70,7 +70,7 @@ window.CATALOGO = (function () {
     { id: "m6", esfera: "bora", formato: "Artigo", dur: "6 min", titulo: "JCP ou dividendo? Entenda a diferença no seu bolso", resumo: "Tributação na fonte, como aparece no informe e na declaração.", perfis: ["mod", "arr"], nivel: ["ini", "int"], temas: ["dividendos", "ir"], url: BORA + "/tipos-de-investimentos/renda-variavel/acoes/" },
     { id: "m7", esfera: "bora", formato: "Guia", dur: "10 min", titulo: "Imposto de Renda em ações e FIIs: isenções, DARF e prejuízo", resumo: "Quando há imposto em vendas, como compensar prejuízo e o que é isento.", perfis: ["mod", "arr"], nivel: ["int"], temas: ["ir", "acoes", "fii"], url: BORA + "/tudo-sobre/investimentos/" },
     { id: "m8", esfera: "assembleias", formato: "Serviço", dur: "2 min", titulo: "Vote a distância nas assembleias das empresas que você tem", resumo: "Participe das decisões dos seus ativos pelo celular ou pelo portal.", perfis: ["mod", "arr"], nivel: ["int", "ava"], temas: ["acoes", "fii"], url: esferas.assembleias.url },
-    // ----- Arrojado -----
+    // ----- Agressivo -----
     { id: "a1", esfera: "edu", formato: "Curso", dur: "4h", titulo: "Opções na prática: calls, puts e estratégias de proteção", resumo: "Prêmio, strike, vencimento e como montar travas para limitar perdas.", perfis: ["arr"], nivel: ["int", "ava"], temas: ["derivativos"], url: esferas.edu.url },
     { id: "a2", esfera: "edu", formato: "Curso", dur: "3h", titulo: "Mercado futuro: mini índice e mini dólar sem mistério", resumo: "Ajuste diário, margem de garantia e alavancagem — e seus riscos.", perfis: ["arr"], nivel: ["ava"], temas: ["derivativos"], url: esferas.edu.url },
     { id: "a3", esfera: "edu", formato: "Curso", dur: "3h30", titulo: "Análise fundamentalista: valuation e leitura de balanços", resumo: "DRE, fluxo de caixa, múltiplos (P/L, EV/EBITDA) e fluxo de caixa descontado.", perfis: ["arr", "mod"], nivel: ["int", "ava"], temas: ["acoes"], url: esferas.edu.url },
@@ -119,7 +119,7 @@ window.CATALOGO = (function () {
   const perfis = {
     con: { nome: "Conservador", cor: "#1F7A3E", desc: "Prioriza segurança e liquidez. Aceita retornos menores para evitar oscilações." },
     mod: { nome: "Moderado", cor: "#B85C00", desc: "Busca equilíbrio: parte em renda fixa, parte em renda variável, com horizonte de médio prazo." },
-    arr: { nome: "Arrojado", cor: "#B3261E", desc: "Aceita oscilações fortes em busca de retorno maior no longo prazo e conhece produtos complexos." },
+    arr: { nome: "Agressivo", cor: "#B3261E", desc: "Aceita oscilações fortes em busca de retorno maior no longo prazo e conhece produtos complexos." },
   };
   const niveis = { ini: "Iniciante", int: "Intermediário", ava: "Avançado" };
 

@@ -538,7 +538,7 @@
       if (!E) return vazio("🎓", "Cursos indisponíveis", "Não foi possível carregar o catálogo da B3 Educação.");
       const f = E.feed(id, U.store.get("edu:verComo", null));
       return `<section class="hero ap-cursos-hero"><span class="ap-ola-dt">Cursos gratuitos da B3 Educação</span><h1>Perfil ${f.perfilNome}</h1><p>Seu perfil: <b>${E.PERFIL_NOME[f.perfilProprio]}</b>${f.origem === "inferido" ? " (estimado pela carteira)" : ""}</p>
-          <span class="ap-cursos-lbl">Ver cursos para o perfil</span>${seg("vercomo", f.perfil, [["con", "Conservador"], ["mod", "Moderado"], ["arr", "Arrojado"]])}</section>
+          <span class="ap-cursos-lbl">Ver cursos para o perfil</span>${seg("vercomo", f.perfil, [["con", "Conservador"], ["mod", "Moderado"], ["arr", "Agressivo"]])}</section>
         ${f.porTipo.length ? `<div class="ap-sec-h ap-sec-solta"><h2>Pelo que você tem na carteira</h2></div>${f.porTipo.map((g) => `<div class="ap-edu-tipo"><div class="ap-edu-h"><span class="lg" style="background:${E.cor(g.tipo)}">${E.svg(g.tipo, 22)}</span><div class="grow"><b>${U.esc(g.nome)}</b><span>${U.num(g.pct, 1)}% da sua carteira</span><div class="ap-edu-bar"><i style="width:${Math.max(3, g.pct)}%;background:${E.cor(g.tipo)}"></i></div></div></div>${fileira(g.cursos)}</div>`).join("")}` : ""}
         ${sec("Para o seu perfil", "", fileira(f.destaques))}
         ${f.proximos.length ? sec("Próximo passo", "", fileira(f.proximos)) : ""}

@@ -7,7 +7,7 @@
  * Nada é escrito por nós: só a classificação interna (perfis e tipos), que não aparece na tela.
  *
  * Como o feed escolhe (EDU.feed):
- *  1. Perfil do investidor (conservador, moderado, arrojado): do questionário ou estimado pela carteira.
+ *  1. Perfil do investidor (conservador, moderado, agressivo): do questionário ou estimado pela carteira.
  *  2. Tipos de investimento que a pessoa TEM na carteira (com o peso de cada um).
  *  3. Nível de conhecimento (básico, intermediário, avançado), quando informado no questionário.
  * Não é recomendação de investimento: só indica conteúdo para entender o que já se tem e o próximo passo.
@@ -122,10 +122,10 @@ window.EDU = (function () {
   const CORES = { tesouro: "#0e7c86", rendafixa: "#c27c0e", debenture: "#a16207", fundos: "#7a3db8", acoes: "#06377b", fii: "#2e8b57", etf: "#2a6f97", bdr: "#4f6d9a", internacional: "#4f6d9a", cripto: "#c2410c", derivativos: "#9b2c5e", daytrade: "#9b2c5e", ir: "#334155", planejamento: "#0b56b8", previdencia: "#0e7c86", comportamento: "#5f7d1f" };
   const svg = (tipo, w = 22) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES[tipo] || ICONES.planejamento}</svg>`;
   const cor = (tipo) => CORES[tipo] || "#0b56b8";
-  // risco típico de cada tipo (1 = conservador, 2 = moderado, 3 = arrojado): avisa quando a carteira tem algo acima do perfil
+  // risco típico de cada tipo (1 = conservador, 2 = moderado, 3 = agressivo): avisa quando a carteira tem algo acima do perfil
   const RISCO = { tesouro: 1, rendafixa: 1, debenture: 1, fundos: 1, acoes: 2, fii: 2, etf: 2, bdr: 2, internacional: 2, cripto: 3, derivativos: 3, daytrade: 3 };
   const NIVEL_NOME = { ini: "Básico", int: "Intermediário", ava: "Avançado" };
-  const PERFIL_NOME = { con: "Conservador", mod: "Moderado", arr: "Arrojado" };
+  const PERFIL_NOME = { con: "Conservador", mod: "Moderado", arr: "Agressivo" };
 
   // ---------- Integra com o feed geral ("Para você"): troca os exemplos genéricos pelos cursos reais ----------
   const TEMA_FEED = { rendafixa: "renda fixa", debenture: "renda fixa", tesouro: "tesouro", fii: "fii", acoes: "acoes", etf: "etf", bdr: "internacional", internacional: "internacional", derivativos: "derivativos", daytrade: "derivativos", cripto: "derivativos", ir: "ir", planejamento: "planejamento", previdencia: "planejamento", comportamento: "planejamento", fundos: "renda fixa" };
