@@ -10,17 +10,6 @@
     return t.innerHTML.replace(/#\/para-voce\//g, "#/aprender/para-voce/").replace(/'#\/tutoriais'/g, "'#/aprender/site'").replace(/#\/tutoriais\//g, "#/aprender/site/");
   };
 
-  // glossário: [termo, ícone (js/trilha.js), definição]
-  const GLOSSARIO = [
-    ["CDI", "📊", "Taxa que os bancos usam entre si. É a régua da renda fixa: “rende 100% do CDI”."],
-    ["Dividend yield", "🌳", "Quanto uma ação pagou de proventos em 12 meses, comparado ao preço dela."],
-    ["Data-com", "📌", "Último dia para ter o ativo e garantir o direito ao provento."],
-    ["Ibovespa", "🏛", "O termômetro da bolsa: a média das ações mais negociadas."],
-    ["Liquidez", "💵", "Facilidade de transformar o investimento em dinheiro sem perder valor."],
-    ["Volatilidade", "🎢", "O quanto o preço sobe e desce."],
-    ["FII", "🏦", "Fundo imobiliário: você vira cotista de prédios, galpões ou shoppings e recebe aluguéis."],
-    ["ETF", "🧺", "Um único ativo que já carrega uma cesta de ações. Diversificação com um clique."],
-  ];
   const ico = (k) => (window.TRILHA ? window.TRILHA.icone(k) : "");
 
 
@@ -101,7 +90,7 @@
       <h2 class="section" style="margin-bottom:6px">Etapa 2 · Cursos completos do B3 Educação</h2><p class="muted" style="margin:0 0 14px">O curso gratuito ligado a cada aula. Ao concluir no B3 Educação, marque aqui e ganhe ${T.XP_CURSO} XP.</p>
       <div class="edu-grid">${cursos.join("")}</div>
       <h2 class="section" style="margin-bottom:6px">Glossário</h2><p class="muted" style="margin:0 0 14px">Toque num cartão para ver o significado.</p>
-      <div class="grid g4">${GLOSSARIO.map(([t, e, d]) => `<button class="card gl" style="text-align:left;cursor:pointer;min-height:150px" aria-expanded="false"><div class="gl-ic" aria-hidden="true">${ico(e)}</div><b style="font-size:18px">${t}</b><p class="gl-d" style="margin:8px 0 0;color:var(--ink-2)" hidden>${d}</p><span class="gl-h small muted">Toque para ver ↓</span></button>`).join("")}</div>
+      <div class="grid g4">${(window.TRILHA ? window.TRILHA.GLOSSARIO : []).map(([t, e, d]) => `<button class="card gl" style="text-align:left;cursor:pointer;min-height:150px" aria-expanded="false"><div class="gl-ic" aria-hidden="true">${ico(e)}</div><b style="font-size:18px">${t}</b><p class="gl-d" style="margin:8px 0 0;color:var(--ink-2)" hidden>${d}</p><span class="gl-h small muted">Toque para ver ↓</span></button>`).join("")}</div>
       <section class="card section" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><span class="trilha-ic" aria-hidden="true">${icoG(D_FMT.Curso, 26)}</span><div style="flex:1;min-width:220px"><h2>Quer ir mais fundo?</h2><p class="muted" style="margin:4px 0 0">Todos os cursos gratuitos do B3 Educação e as notícias do Bora Investir.</p></div><a class="btn" href="https://edu.b3.com.br/" target="_blank" rel="noopener">B3 Educação ↗</a><a class="btn" href="https://borainvestir.b3.com.br/" target="_blank" rel="noopener">Bora Investir ↗</a></section>`;
   }
 

@@ -54,6 +54,20 @@ window.TRILHA = (function () {
   // selo do nível (SVG)
   const selo = (n, tam = 64) => `<svg width="${tam}" height="${tam}" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="sl${n}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1a6fd6"/><stop offset="1" stop-color="#002c63"/></linearGradient></defs><path d="M32 3 56 12v18c0 15-10 26-24 31C18 56 8 45 8 30V12z" fill="url(#sl${n})"/><path d="M32 9 50 16v14c0 12-8 21-18 25-10-4-18-13-18-25V16z" fill="none" stroke="#ffd862" stroke-width="2"/><text x="32" y="40" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="22" fill="#fff">${n}</text></svg>`;
 
+  // Glossário da trilha (site e app). Termo, ícone e explicação curta, com exemplo do dia a dia.
+  const GLOSSARIO = [
+    ["CDI", "🏦", "É a taxa de juros que os bancos cobram quando emprestam dinheiro uns aos outros por um dia. Ela fica quase igual à Selic. Um CDB que paga 100% do CDI rende o mesmo que essa taxa. Se paga 110%, rende um pouco mais."],
+    ["Selic", "🏛", "Taxa básica de juros do país, decidida pelo Banco Central a cada 45 dias. Quando ela sobe, a renda fixa passa a pagar mais e os empréstimos ficam mais caros. Quando cai, acontece o contrário."],
+    ["Ibovespa", "📊", "Principal índice da bolsa brasileira. Reúne as ações mais negociadas, como Petrobras, Vale e Itaú, e mostra se elas subiram ou caíram no conjunto. Quando o jornal diz que a bolsa caiu 1%, quase sempre está falando dele."],
+    ["Dividend yield", "🌳", "Mostra quanto uma ação pagou de dividendos nos últimos 12 meses em relação ao preço dela. Uma ação de R$ 20 que pagou R$ 1 no ano tem yield de 5%. Ajuda a comparar empresas, mas o que foi pago no passado não garante os próximos pagamentos."],
+    ["Data-com", "📌", "Último dia em que você precisa ter a ação para receber o próximo provento. Quem compra no dia seguinte, a data ex, não recebe esse pagamento. O dinheiro costuma cair na conta algumas semanas depois."],
+    ["Preço médio", "💰", "Quanto você pagou, em média, por cada ação ou cota, somando todas as compras. Se comprou 10 ações a R$ 20 e depois mais 10 a R$ 30, seu preço médio é R$ 25. É com ele que você sabe se está no lucro e calcula o imposto quando vende."],
+    ["Liquidez", "💵", "É a facilidade de transformar o investimento em dinheiro sem perder valor. No Tesouro Selic, você pede o resgate e recebe no dia útil seguinte. Um CDB com carência só pode ser resgatado depois do prazo combinado."],
+    ["Volatilidade", "🎢", "Indica quanto o preço costuma subir e descer. Uma ação pode variar 3% ou 4% em um único dia, enquanto o Tesouro Selic quase não mexe. Quanto maior a volatilidade, maior o risco no curto prazo."],
+    ["FII", "🏪", "Fundo imobiliário. Junta o dinheiro de vários investidores para comprar galpões, shoppings, prédios de escritórios ou títulos do setor. Os aluguéis viram rendimentos, em geral pagos todo mês e, na maioria dos casos, sem imposto de renda para pessoa física."],
+    ["ETF", "🧺", "Fundo negociado na bolsa como uma ação, que acompanha um índice. Ao comprar uma cota do BOVA11, por exemplo, você passa a ter um pedaço de todas as empresas do Ibovespa de uma vez só."],
+  ];
+
   // ---------- emojis das cenas → ícones de linha ----------
   const P = {
     "🍕": '<path d="M12 3 3.5 20.5h17z"/><circle cx="10" cy="15" r="1.2"/><circle cx="14" cy="16.5" r="1.2"/><circle cx="12" cy="11" r="1"/>',
@@ -89,5 +103,5 @@ window.TRILHA = (function () {
   const RE = /\p{Extended_Pictographic}️?(?:‍\p{Extended_Pictographic}️?)*/gu;
   const iconesCena = (html) => html.replace(RE, (m) => { const d = P[m] || P[m.replace(/️/g, "")]; return d ? ic(d) : ""; });
 
-  return { AULA_CURSO, XP_AULA, XP_CURSO, NIVEIS, curso, mesmo, capa, resumo, concluidos, alternarCurso, cursosDaTrilha, xp, nivel, resumoTrilha, selo, iconesCena, icone: (k) => (P[k] ? ic(P[k], "") : "") };
+  return { GLOSSARIO, AULA_CURSO, XP_AULA, XP_CURSO, NIVEIS, curso, mesmo, capa, resumo, concluidos, alternarCurso, cursosDaTrilha, xp, nivel, resumoTrilha, selo, iconesCena, icone: (k) => (P[k] ? ic(P[k], "") : "") };
 })();
