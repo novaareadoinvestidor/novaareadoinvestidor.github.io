@@ -212,11 +212,13 @@
   };
   // ---------- Cursos da B3 Educação (js/edu-b3.js): perfil + tipos de investimento da carteira ----------
   const E = window.EDU;
-  const linhaCurso = (c, tipo) => { const t = tipo || c.tipos[0]; return `<a class="ap-row ap-curso" href="${c.url}" target="_blank" rel="noopener" data-edu="${c.id}"><span class="lg" style="background:${E.cor(t)}">${E.svg(t, 22)}</span><div class="grow"><b class="wrap2">${U.esc(c.titulo)}</b><span>${U.esc(c.formato)} · ${c.nivelNome}${c.dur ? " · " + U.esc(c.dur) : ""}${c.visto ? " · aberto" : ""}</span>${c.motivos[0] ? `<em>${U.esc(c.motivos[0])}</em>` : ""}</div><div class="ap-right">${ic('<path d="M7 17 17 7M8 7h9v9"/>', 18)}</div></a>`; };
+  // card no formato do B3 Educação: thumb, nível | duração, título, descrição e Acessar (conteúdo original)
+  const linhaCurso = (c) => `<article class="ap-b3card"><img src="${c.img}" alt="" loading="lazy"><div class="ap-b3card-b"><div class="ap-b3card-f"><span>${U.esc(c.nivelNome)}</span>${c.dur ? `<i></i><span>${U.esc(c.dur)}</span>` : ""}</div><h3>${U.esc(c.titulo)}</h3><p>${U.esc(c.resumo)}</p><a class="ap-b3card-btn" href="${c.url}" target="_blank" rel="noopener" data-edu="${c.id}">Acessar</a></div></article>`;
+  const fileira = (lst) => `<div class="ap-b3fila">${lst.map(linhaCurso).join("")}</div>`;
   W.cursos = (id) => {
     if (!E) return "";
     const f = E.feed(id), lst = f.porTipo.slice(0, 2).map((g) => g.cursos[0] && [g.cursos[0], g.tipo]).filter(Boolean).concat(f.destaques.slice(0, 1).map((c) => [c]));
-    return sec("Cursos para você", '<a href="#/cursos">Ver todos</a>', `<div class="card ap-card">${lst.map(([c, t]) => linhaCurso(c, t)).join("")}</div><p class="small muted ap-nota">B3 Educação, gratuitos · perfil ${f.perfilNome} e sua carteira</p>`);
+    return sec("Cursos para você", '<a href="#/cursos">Ver todos</a>', fileira(lst.map(([c]) => c)));
   };
   W.aulas = () => {
     const f = VD.feitos(), prox = VD.AULAS.find((a) => !f.has(a.id)) || VD.AULAS[0];
@@ -479,7 +481,7 @@
       return `<div class="card ap-card ap-xp"><div class="lvl">${n >= tot ? svIc("🏆", 26) : n}</div><div class="grow"><span class="small muted">Seu progresso</span><b>${VD.xp()} XP · ${n} de ${tot} aulas</b><div class="bar" style="height:8px;margin-top:6px"><i style="width:${(n / tot) * 100}%;background:linear-gradient(90deg,#f59e0b,#ffcf4d)"></i></div></div></div>
         ${sec("Comece por aqui", '<span class="small muted">1 min cada</span>', `<div class="ap-videos">${VD.AULAS.map((a, i) => `<button type="button" class="vcard" data-video="${a.id}"><div class="vthumb" style="background:${a.cor}"><span class="ap-vic" aria-hidden="true">${svIc(a.emoji, 34) || ""}</span>${f.has(a.id) ? '<span class="chip ok done">✓ Feita</span>' : ""}<span class="dur">${a.dur}</span><span class="play">▶</span></div><div class="vbody"><span>Aula ${i + 1}</span><b>${U.esc(a.titulo)}</b></div></button>`).join("")}</div>`)}
         ${sec("Aprenda a analisar sua carteira", "", `<div class="card ap-card">${guias.map(([e, t, s, h]) => row(h, `<span class="lg ap-ic">${e}</span>`, t, s, I.chev)).join("")}</div>`)}
-        ${E ? (() => { const f = E.feed(window.APP.id()); return sec("Cursos da B3 Educação para você", '<a href="#/cursos">Ver todos</a>', `<div class="card ap-card">${f.porTipo.slice(0, 2).map((g) => linhaCurso(g.cursos[0], g.tipo)).concat(f.destaques.slice(0, 2).map((c) => linhaCurso(c))).join("")}</div><a class="btn primary ap-full" href="#/cursos">Ver cursos pelo meu perfil e carteira</a>`); })() : ""}
+        ${E ? (() => { const f = E.feed(window.APP.id()); return sec("Cursos da B3 Educação para você", '<a href="#/cursos">Ver todos</a>', `${fileira(f.porTipo.slice(0, 2).map((g) => g.cursos[0]).concat(f.destaques.slice(0, 2)))}<a class="btn primary ap-full" href="#/cursos">Ver cursos pelo meu perfil e carteira</a>`); })() : ""}
         ${sec("Glossário rápido", "", `<div class="card ap-card faq">${[["CDI", "Taxa que os bancos usam entre si. É a régua da renda fixa."], ["Dividend yield", "Quanto um ativo pagou de proventos em 12 meses, comparado ao preço."], ["Data-com", "Último dia para ter o ativo e receber o provento."], ["Preço médio", "Quanto você pagou, em média, por cada ação ou cota."], ["Liquidez", "Facilidade de vender sem perder valor."], ["ETF", "Um único ativo que carrega uma cesta de ações."]].map(([t, d]) => `<details><summary>${t}</summary><p>${d}</p></details>`).join("")}</div>`)}`;
     },
   };
@@ -490,13 +492,13 @@
     html({ id }) {
       if (!E) return vazio("🎓", "Cursos indisponíveis", "Não foi possível carregar o catálogo da B3 Educação.");
       const f = E.feed(id, U.store.get("edu:verComo", null));
-      return `<section class="hero ap-cursos-hero"><span class="ap-ola-dt">Cursos gratuitos da B3 Educação</span><h1>Perfil ${f.perfilNome}</h1><p>Escolhemos pelo perfil e pelos tipos de investimento que você tem. Seu perfil: <b>${E.PERFIL_NOME[f.perfilProprio]}</b>${f.origem === "inferido" ? " (estimado pela carteira)" : ""}.</p>
+      return `<section class="hero ap-cursos-hero"><span class="ap-ola-dt">Cursos gratuitos da B3 Educação</span><h1>Perfil ${f.perfilNome}</h1><p>Seu perfil: <b>${E.PERFIL_NOME[f.perfilProprio]}</b>${f.origem === "inferido" ? " (estimado pela carteira)" : ""}</p>
           <span class="ap-cursos-lbl">Ver cursos para o perfil</span>${seg("vercomo", f.perfil, [["con", "Conservador"], ["mod", "Moderado"], ["arr", "Arrojado"]])}</section>
-        ${f.porTipo.length ? `<div class="ap-sec-h ap-sec-solta"><h2>Pelo que você tem na carteira</h2></div>${f.porTipo.map((g) => `<div class="card ap-card ap-edu-tipo"><div class="ap-edu-h"><span class="lg" style="background:${E.cor(g.tipo)}">${E.svg(g.tipo, 22)}</span><div class="grow"><b>${U.esc(g.nome)}</b><span>${U.num(g.pct, 1)}% da sua carteira</span><div class="ap-edu-bar"><i style="width:${Math.max(3, g.pct)}%;background:${E.cor(g.tipo)}"></i></div></div></div>${g.foraDoPerfil ? `<p class="ap-edu-aviso">Costuma combinar com perfis mais arrojados. Estes cursos ajudam a entender os riscos.</p>` : ""}${g.cursos.map((c) => linhaCurso(Object.assign({}, c, { motivos: c.motivos.slice(1) }), g.tipo)).join("")}<a class="ap-edu-mais" href="${g.url}" target="_blank" rel="noopener">Tudo sobre ${U.esc(g.nome.split(" (")[0])} na B3 Educação ↗</a></div>`).join("")}` : ""}
-        ${sec("Para o seu perfil", "", `<div class="card ap-card">${f.destaques.map((c) => linhaCurso(c)).join("")}</div>`)}
-        ${f.proximos.length ? sec("Próximo passo", "", `<p class="small muted" style="margin:-4px 2px 10px">Tipos que combinam com o perfil ${f.perfilNome} e ainda não estão na sua carteira. Para conhecer; não é recomendação.</p><div class="card ap-card">${f.proximos.map((c) => linhaCurso(c)).join("")}</div>`) : ""}
+        ${f.porTipo.length ? `<div class="ap-sec-h ap-sec-solta"><h2>Pelo que você tem na carteira</h2></div>${f.porTipo.map((g) => `<div class="ap-edu-tipo"><div class="ap-edu-h"><span class="lg" style="background:${E.cor(g.tipo)}">${E.svg(g.tipo, 22)}</span><div class="grow"><b>${U.esc(g.nome)}</b><span>${U.num(g.pct, 1)}% da sua carteira</span><div class="ap-edu-bar"><i style="width:${Math.max(3, g.pct)}%;background:${E.cor(g.tipo)}"></i></div></div></div>${fileira(g.cursos)}</div>`).join("")}` : ""}
+        ${sec("Para o seu perfil", "", fileira(f.destaques))}
+        ${f.proximos.length ? sec("Próximo passo", "", fileira(f.proximos)) : ""}
         <a class="btn ap-full" href="https://edu.b3.com.br/educacao-financeira/cursos" target="_blank" rel="noopener">Ver todos os cursos na B3 Educação ↗</a>
-        <p class="small muted ap-nota">Os cursos abrem no site oficial da B3 Educação. Não é recomendação de investimento.</p>`;
+        <p class="small muted ap-nota">Conteúdo do B3 Educação. Não é recomendação de investimento.</p>`;
     },
     after({ id, rerender }) {
       $$("[data-vercomo]").forEach((b) => (b.onclick = () => { U.store.set("edu:verComo", b.dataset.vercomo === window.FEED.perfilDe(id).perfil ? null : b.dataset.vercomo); rerender(); }));

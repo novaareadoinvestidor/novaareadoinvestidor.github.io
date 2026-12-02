@@ -30,7 +30,7 @@
 
   function cardFeed(f) {
     const es = C.esferas[f.esfera] || C.esferas.area, alvo = f.externo ? ' target="_blank" rel="noopener"' : "";
-    return `<article class="vcard fcard"><a class="vhit" href="${f.url}"${alvo}><div class="vthumb" style="background:${COR_ESFERA[f.esfera] || COR_ESFERA.area}"><span aria-hidden="true">${EMOJI_FMT[f.formato] || "✨"}</span><span class="dur">${U.esc(f.formato)}${f.dur && f.dur !== "—" ? " · " + U.esc(f.dur) : ""}</span>${f.salvo ? '<span class="chip blue done">★ Salvo</span>' : ""}<span class="play" aria-hidden="true">${f.externo ? "↗" : "→"}</span></div>
+    return `<article class="vcard fcard"><a class="vhit" href="${f.url}"${alvo}><div class="vthumb${f.img ? " vthumb-img" : ""}" style="background:${COR_ESFERA[f.esfera] || COR_ESFERA.area}">${f.img ? `<img src="${f.img}" alt="" loading="lazy">` : `<span aria-hidden="true">${EMOJI_FMT[f.formato] || "✨"}</span>`}<span class="dur">${U.esc(f.formato)}${f.dur && f.dur !== "—" ? " · " + U.esc(f.dur) : ""}</span>${f.salvo ? '<span class="chip blue done">★ Salvo</span>' : ""}<span class="play" aria-hidden="true">${f.externo ? "↗" : "→"}</span></div>
       <div class="vbody"><span>${U.esc(es.nome)}</span><b>${U.esc(f.titulo)}</b>${f.motivos && f.motivos[0] ? `<em class="why1">Por quê: ${U.esc(f.motivos[0])}</em>` : ""}</div></a>
       <div class="vacts"><button type="button" class="btn sm ghost" data-save="${f.id}" aria-pressed="${!!f.salvo}">${f.salvo ? "★ Salvo" : "☆ Salvar"}</button><button type="button" class="btn sm ghost" data-hide="${f.id}" title="Não tenho interesse">✕ Ocultar</button></div></article>`;
   }
@@ -51,24 +51,28 @@
 
 
   // ---------- Cursos B3 Educação: feed pelo perfil + pelo que a pessoa tem na carteira (js/edu-b3.js) ----------
-  function cardEdu(c, tipo) {
-    const t = tipo || c.tipos[0], k = window.EDU;
-    return `<a class="vcard fcard edu-card" href="${c.url}" target="_blank" rel="noopener" data-edu="${c.id}"><div class="vthumb" style="background:linear-gradient(135deg,${k.cor(t)},${k.cor(t)}cc)"><span class="edu-ic">${k.svg(t, 40)}</span><span class="dur">${U.esc(c.formato)} · ${c.nivelNome}${c.dur ? " · " + U.esc(c.dur) : ""}</span>${c.visto ? '<span class="chip ok done">Aberto</span>' : ""}<span class="play" aria-hidden="true">↗</span></div>
-      <div class="vbody"><span>B3 Educação · gratuito</span><b>${U.esc(c.titulo)}</b><p class="edu-res">${U.esc(c.resumo)}</p>${c.motivos[0] ? `<em class="why1">Por quê: ${U.esc(c.motivos[0])}</em>` : ""}</div></a>`;
+  // card no mesmo formato do B3 Educação: thumb, nível | duração, título, descrição e botão Acessar (conteúdo original)
+  const ICO_NIVEL = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="0" y="8" width="2.4" height="4" rx=".6" fill="currentColor"/><rect x="4.8" y="5" width="2.4" height="7" rx=".6" fill="currentColor" opacity=".35"/><rect x="9.6" y="1" width="2.4" height="11" rx=".6" fill="currentColor" opacity=".35"/></svg>';
+  const ICO_TEMPO = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+  function cardEdu(c) {
+    return `<article class="edu-b3card"><img class="edu-b3card-img" src="${c.img}" alt="" loading="lazy">
+      <div class="edu-b3card-body"><div class="edu-b3card-flags"><span>${ICO_NIVEL}${U.esc(c.nivelNome)}</span>${c.dur ? `<i></i><span>${ICO_TEMPO}${U.esc(c.dur)}</span>` : ""}</div>
+      <h3>${U.esc(c.titulo)}</h3><p>${U.esc(c.resumo)}</p>
+      <a class="edu-b3card-btn" href="${c.url}" target="_blank" rel="noopener" data-edu="${c.id}">Acessar</a></div></article>`;
   }
   function cursosB3(id) {
     const E = window.EDU; if (!E) return '<div class="card empty">Catálogo da B3 Educação indisponível.</div>';
     const ver = U.store.get("edu:verComo", null), f = E.feed(id, ver), P = C.perfis[f.perfil];
     const seg = `<div class="seg" role="group" aria-label="Ver cursos para o perfil">${["con", "mod", "arr"].map((k) => `<button type="button" data-vercomo="${k}" aria-pressed="${k === f.perfil}">${E.PERFIL_NOME[k]}${k === f.perfilProprio ? " (seu)" : ""}</button>`).join("")}</div>`;
-    return `<section class="card xp"><div class="lvl" aria-hidden="true" style="background:${P.cor};color:#fff">${E.svg("planejamento", 30)}</div><div style="flex:1;min-width:240px"><div class="small muted">Cursos gratuitos da B3 Educação</div><h2>Escolhidos para o perfil ${f.perfilNome}</h2><div class="small muted" style="margin-top:6px">Usamos o seu perfil${f.origem === "inferido" ? " (estimado pela carteira)" : ""} e os tipos de investimento que você tem. ${E.CURSOS.length} cursos para investidores no catálogo.</div></div>
+    return `<section class="card xp"><div class="lvl" aria-hidden="true" style="background:${P.cor};color:#fff">${E.svg("planejamento", 30)}</div><div style="flex:1;min-width:240px"><div class="small muted">Cursos gratuitos da B3 Educação</div><h2>Escolhidos para o perfil ${f.perfilNome}</h2><div class="small muted" style="margin-top:6px">Seu perfil: ${E.PERFIL_NOME[f.perfilProprio]}${f.origem === "inferido" ? " (estimado pela carteira)" : ""}</div></div>
         <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start"><span class="small muted">Ver como outro perfil:</span>${seg}</div></section>
       <h2 class="section" style="margin-bottom:14px">Para o seu perfil</h2>
-      <div class="vgrid">${f.destaques.map((c) => cardEdu(c)).join("")}</div>
-      ${f.porTipo.length ? `<h2 class="section" style="margin-bottom:6px">Pelo que você tem na carteira</h2><p class="muted" style="margin:0 0 14px">Cursos sobre cada tipo de investimento seu, do maior para o menor.</p>
+      <div class="edu-grid">${f.destaques.map((c) => cardEdu(c)).join("")}</div>
+      ${f.porTipo.length ? `<h2 class="section" style="margin-bottom:6px">Pelo que você tem na carteira</h2>
         ${f.porTipo.map((g) => `<div class="edu-tipo"><div class="edu-tipo-h"><span class="edu-tipo-ic" style="background:${E.cor(g.tipo)}">${E.svg(g.tipo, 22)}</span><div style="flex:1;min-width:0"><b>${U.esc(g.nome)}</b><span class="small muted">${U.num(g.pct, 1)}% da sua carteira</span><div class="edu-bar"><i style="width:${Math.max(3, g.pct)}%;background:${E.cor(g.tipo)}"></i></div></div><a class="btn sm" href="${g.url}" target="_blank" rel="noopener">Tudo sobre ${U.esc(g.nome.split(" (")[0])} ↗</a></div>
-          ${g.foraDoPerfil ? `<p class="small edu-aviso">Este investimento costuma combinar com perfis mais arrojados. Os cursos abaixo ajudam a entender os riscos.</p>` : ""}<div class="vgrid">${g.cursos.map((c) => cardEdu(c, g.tipo)).join("")}</div></div>`).join("")}` : ""}
-      ${f.proximos.length ? `<h2 class="section" style="margin-bottom:6px">Próximo passo para o perfil ${f.perfilNome}</h2><p class="muted" style="margin:0 0 14px">Tipos de investimento que combinam com o perfil e ainda não estão na sua carteira. Para conhecer, não é recomendação.</p><div class="vgrid">${f.proximos.map((c) => cardEdu(c)).join("")}</div>` : ""}
-      <section class="card section" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:220px"><h2>Por que estes cursos?</h2><p class="muted" style="margin:4px 0 0">Cruzamos o seu perfil de investidor com o que você tem na carteira. Os cursos abrem no site oficial da B3 Educação e são gratuitos. Isto não é recomendação de investimento.</p></div><a class="btn" href="#/perfil">Refazer meu perfil</a><a class="btn primary" href="https://edu.b3.com.br/educacao-financeira/cursos" target="_blank" rel="noopener">Todos os cursos ↗</a></section>`;
+<div class="edu-grid">${g.cursos.map((c) => cardEdu(c)).join("")}</div></div>`).join("")}` : ""}
+      ${f.proximos.length ? `<h2 class="section" style="margin-bottom:6px">Próximo passo para o perfil ${f.perfilNome}</h2><div class="edu-grid">${f.proximos.map((c) => cardEdu(c)).join("")}</div>` : ""}
+      <section class="card section" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:220px"><p class="muted" style="margin:0">Conteúdo do B3 Educação. Não é recomendação de investimento.</p></div><a class="btn" href="#/perfil">Refazer meu perfil</a><a class="btn primary" href="https://edu.b3.com.br/educacao-financeira/cursos" target="_blank" rel="noopener">Todos os cursos ↗</a></section>`;
   }
 
   function comoUsar() {
