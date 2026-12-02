@@ -80,7 +80,7 @@ window.CONSOL = (function () {
     return INSTITUICOES[hashS(id + "|" + x.cod) % INSTITUICOES.length].nome;
   }
   function filtroInst() {
-    if (!/^#\/carteira/.test(location.hash || "")) return null;
+    if (!/^#\/(carteira|invest)/.test(location.hash || "")) return null; // site: #/carteira · app: #/invest
     const f = window.U.store.get("carteira:inst", "");
     return INSTITUICOES.some((i) => i.nome === f) ? f : null;
   }

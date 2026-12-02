@@ -450,3 +450,47 @@ body.app .ai-form input { min-width: 0; width: 100%; }
 .ap-b3card-btn { display: flex; align-items: center; justify-content: center; height: 42px; border-radius: 100px; background: #ffd862; color: #002c63; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; text-decoration: none; }
 .ap-edu-tipo { margin-top: 14px; }
 .ap-edu-tipo .ap-edu-h { border-bottom: 0; padding: 0 2px 10px; }
+
+/* ---- Telas do site reaproveitadas no app (proventos, setores, assembleias, rentabilidade) ---- */
+/* no computador o app aparece numa moldura de celular: força o layout de uma coluna dentro dela */
+body.app .ap-site { min-width: 0; }
+body.app .ap-site .card { padding: 14px; border-radius: 16px; overflow-x: auto; }
+body.app .ap-site .section, body.app .ap-site .card + .card { margin-top: 12px; }
+body.app .ap-site .grid, body.app .ap-site .grid.g2, body.app .ap-site .grid.g3 { grid-template-columns: 1fr !important; gap: 10px; }
+body.app .ap-site .grid.g4 { grid-template-columns: 1fr 1fr !important; gap: 10px; }
+body.app .ap-site .card-h { flex-direction: column; align-items: flex-start; gap: 8px; }
+body.app .ap-site .card-h h2 { font-size: 17px; }
+body.app .ap-site .seg { flex-wrap: wrap; }
+body.app .ap-site table { font-size: 13px; }
+body.app .ap-site .fld select { max-width: 100%; }
+body.app .ap-site .chart { min-height: 0; }
+body.app .ap-site .cal .d { min-height: 54px; padding: 3px; }
+body.app .ap-site .cal .ev { font-size: 10px; padding: 1px 3px; }
+body.app .ap-site .split-vis { flex-direction: column; }
+body.app .ap-site .split-seta { transform: rotate(90deg); }
+body.app .ap-site .age-crono li b { width: 76px; }
+/* seleção de instituição: rodinhas numa fileira que rola para o lado */
+body.app .ap-inst-sel { display: flex !important; flex-wrap: nowrap; overflow-x: auto; gap: 8px; margin: 0 -16px 12px; padding: 2px 16px 6px; scrollbar-width: none; }
+body.app .ap-inst-sel::-webkit-scrollbar { display: none; }
+body.app .ap-inst-sel .inst-op { flex: 0 0 auto; padding: 8px 12px 8px 9px; }
+body.app .ap-inst-sel .inst-op b { font-size: 14px; }
+body.app .ap-inst-lbl { margin: 0 0 6px; font-size: 14px; font-weight: 600; color: var(--ink-2); }
+body.app .ap-seg4 { display: grid; grid-template-columns: auto auto auto 1fr; }
+body.app .ap-seg4 button { padding: 7px 8px; font-size: 13.5px; white-space: nowrap; }
+body.app .ap-site .cal { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+body.app .ap-site .cal .dow { font-size: 11px; }
+body.app .ap-site .cal .d { min-height: 48px; padding: 2px; overflow: hidden; }
+body.app .ap-site .cal .d .n { font-size: 12px; }
+body.app .ap-site .cal .ev { font-size: 9px; padding: 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+body.app .ap-site .cal-leg { font-size: 12px; }
+/* regras de celular do site, valendo também dentro da moldura (no computador a tela é larga) */
+body.app .ap-site .pk-dest { flex-direction: column; gap: 8px; width: 100%; }
+body.app .ap-site .fld { flex: 1 1 140px; }
+body.app .ap-site .fld select, body.app .ap-site .fld input { min-width: 0; width: 100%; }
+body.app .ap-site .cat-sum { flex-wrap: wrap; }
+body.app .ap-site .acc-k { margin-left: 0; }
+body.app .ap-site .at-grid, body.app .ap-site .mn-grid, body.app .ap-site .hero-grid, body.app .ap-site .alloc { grid-template-columns: 1fr !important; }
+body.app .ap-site .cal .ev span { display: none; }
+body.app .ap-site .subtabs { width: 100%; }
+body.app .ap-site .list-item { flex-wrap: wrap; gap: 8px 12px; }
+body.app .ap-site .list-item .grow { flex: 1 1 200px; min-width: 0; }
