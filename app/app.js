@@ -527,7 +527,7 @@
         ${sec("Etapa 2 · Cursos do B3 Educação", `<span class="small muted">+${TR.XP_CURSO} XP cada</span>`, `<p class="small muted" style="margin:-4px 2px 10px">O curso completo e gratuito ligado a cada aula. Ao concluir, marque aqui.</p><div class="ap-b3fila">${TR.cursosDaTrilha().map((x) => cardCursoTrilha(x, conc)).join("")}</div>`)}
         ${sec("Aprenda a analisar sua carteira", "", `<div class="card ap-card">${guias.map(([e, t, s, h]) => row(h, `<span class="lg ap-ic">${e}</span>`, t, s, I.chev)).join("")}</div>`)}
         ${E ? (() => { const f = E.feed(window.APP.id()); return sec("Cursos da B3 Educação para você", '<a href="#/cursos">Ver todos</a>', `${fileira(f.porTipo.slice(0, 2).map((g) => g.cursos[0]).concat(f.destaques.slice(0, 2)))}<a class="btn primary ap-full" href="#/cursos">Ver cursos pelo meu perfil e carteira</a>`); })() : ""}
-        ${sec("Glossário", "", `<div class="card ap-card faq ap-gloss">${TR.GLOSSARIO.map(([t, e, d, url, mat]) => `<details><summary>${t}</summary><p>${d}</p><a class="ap-gloss-link" href="${url}" target="_blank" rel="noopener">Leia no Bora Investir: ${mat} ↗</a></details>`).join("")}</div>`)}`;
+        ${sec("Glossário", "", TR.glossarioHTML())}`;
     },
   };
 

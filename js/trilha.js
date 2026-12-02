@@ -104,5 +104,38 @@ window.TRILHA = (function () {
   const RE = /\p{Extended_Pictographic}️?(?:‍\p{Extended_Pictographic}️?)*/gu;
   const iconesCena = (html) => html.replace(RE, (m) => { const d = P[m] || P[m.replace(/️/g, "")]; return d ? ic(d) : ""; });
 
-  return { GLOSSARIO, AULA_CURSO, XP_AULA, XP_CURSO, NIVEIS, curso, mesmo, capa, resumo, concluidos, alternarCurso, cursosDaTrilha, xp, nivel, resumoTrilha, selo, iconesCena, icone: (k) => (P[k] ? ic(P[k], "") : "") };
+
+  // ---------- Glossário: lista de termos + painel com a explicação (sem abrir/fechar) ----------
+  // Mesmo componente no site e no app; o CSS (css/styles.css, .gls) se adapta à largura do espaço.
+  const escG = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  function painelGlossario(i) {
+    const n = GLOSSARIO.length, [t, e, d, url, mat] = GLOSSARIO[i];
+    return `<div class="gls-conteudo"><div class="gls-cab"><span class="gls-ic gls-ic-g">${P[e] ? ic(P[e], "") : ""}</span><div><span class="gls-n">Termo ${i + 1} de ${n}</span><h3>${escG(t)}</h3></div></div>
+      <p>${escG(d)}</p>
+      <a class="gls-link" href="${url}" target="_blank" rel="noopener"><span class="gls-link-k">Leia no Bora Investir</span><span class="gls-link-t">${escG(mat)}</span><span class="gls-seta" aria-hidden="true">↗</span></a>
+      <div class="gls-nav"><button type="button" data-gls-ir="-1"${i === 0 ? " disabled" : ""}>‹ Anterior</button><button type="button" data-gls-ir="1"${i === n - 1 ? " disabled" : ""}>Próximo ›</button></div></div>`;
+  }
+  function glossarioHTML() {
+    return `<div class="gls" data-gls="0"><div class="gls-in"><div class="gls-lista" role="tablist" aria-label="Termos do glossário">${GLOSSARIO.map(([t, e], i) => `<button type="button" role="tab" class="gls-item" aria-selected="${i === 0}" data-gls-i="${i}"><span class="gls-ic">${P[e] ? ic(P[e], "") : ""}</span><span class="gls-nome">${escG(t)}</span></button>`).join("")}</div>
+      <div class="gls-painel" role="tabpanel" aria-live="polite">${painelGlossario(0)}</div></div></div>`;
+  }
+  function irGlossario(raiz, i) {
+    i = Math.max(0, Math.min(GLOSSARIO.length - 1, i)); raiz.dataset.gls = i;
+    raiz.querySelectorAll(".gls-item").forEach((b, k) => b.setAttribute("aria-selected", String(k === i)));
+    raiz.querySelector(".gls-painel").innerHTML = painelGlossario(i);
+    const b = raiz.querySelectorAll(".gls-item")[i]; if (b && b.scrollIntoView) b.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+  }
+  document.addEventListener("click", (ev) => {
+    const raiz = ev.target.closest && ev.target.closest(".gls"); if (!raiz) return;
+    const item = ev.target.closest("[data-gls-i]"), nav = ev.target.closest("[data-gls-ir]");
+    if (item) irGlossario(raiz, +item.dataset.glsI);
+    else if (nav && !nav.disabled) irGlossario(raiz, +raiz.dataset.gls + +nav.dataset.glsIr);
+  });
+  document.addEventListener("keydown", (ev) => {
+    const item = ev.target.closest && ev.target.closest(".gls-item"); if (!item) return;
+    const passo = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[ev.key]; if (!passo) return;
+    ev.preventDefault(); const raiz = item.closest(".gls"); irGlossario(raiz, +raiz.dataset.gls + passo); raiz.querySelectorAll(".gls-item")[+raiz.dataset.gls].focus();
+  });
+
+  return { GLOSSARIO, glossarioHTML, AULA_CURSO, XP_AULA, XP_CURSO, NIVEIS, curso, mesmo, capa, resumo, concluidos, alternarCurso, cursosDaTrilha, xp, nivel, resumoTrilha, selo, iconesCena, icone: (k) => (P[k] ? ic(P[k], "") : "") };
 })();

@@ -1014,3 +1014,42 @@ button.edu-b3card-btn { border: 0; width: 100%; cursor: pointer; font-family: in
 @media (max-width: 1000px) { .ir-topo { grid-template-columns: 1fr; } .ir-cal { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 18px; } .ir-cal::before { display: none; } }
 @media (max-width: 560px) { .ir-cal { grid-template-columns: 1fr 1fr; } .ir-pend-item { grid-template-columns: 10px 1fr; } .ir-pend-item .btn { grid-column: 2; justify-self: start; } }
 @media (prefers-reduced-motion: reduce) { .ir-cel { animation: none; } .ir-anel circle + circle { transition: none; } }
+
+/* ===== Glossário: lista de termos + painel fixo (site e app). Adapta-se à largura do espaço (container query) ===== */
+.gls { container-type: inline-size; }
+.gls-lista { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 10px; scroll-snap-type: x proximity; scrollbar-width: none; }
+.gls-lista::-webkit-scrollbar { display: none; }
+.gls-item { flex: none; scroll-snap-align: start; display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 14px 0 8px; border-radius: 999px; border: 1px solid #dfe7f3; background: #fff; color: #0b4aa2; font: inherit; font-size: 15px; font-weight: 650; cursor: pointer; transition: background .18s, color .18s, border-color .18s, box-shadow .18s; }
+.gls-item:hover { border-color: #b7cdf0; }
+.gls-item .gls-ic { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #e8f0fc; color: #0b56b8; font-size: 16px; transition: background .18s, color .18s; }
+.gls-item[aria-selected="true"] { background: #0b56b8; border-color: #0b56b8; color: #fff; box-shadow: 0 6px 16px rgba(11, 86, 184, .25); }
+.gls-item[aria-selected="true"] .gls-ic { background: rgba(255, 255, 255, .18); color: #fff; }
+.gls-item:focus-visible { outline: 3px solid #5b9cff; outline-offset: 2px; }
+.gls-painel { background: #fff; border: 1px solid #e6ebf3; border-radius: 16px; box-shadow: 0 1px 2px rgba(16, 32, 64, .04), 0 8px 24px rgba(16, 32, 64, .05); padding: 20px; min-height: 280px; }
+.gls-conteudo { animation: gls-entra .25s ease-out; }
+@keyframes gls-entra { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .gls-conteudo { animation: none; } }
+.gls-cab { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+.gls-ic-g { width: 52px; height: 52px; border-radius: 15px; display: grid; place-items: center; background: linear-gradient(135deg, #0b56b8, #06377b); color: #fff; font-size: 26px; flex: none; }
+.gls-n { font-size: 12px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--muted); }
+.gls-cab h3 { font-size: 22px; margin: 2px 0 0; }
+.gls-conteudo > p { font-size: 15.5px; line-height: 1.65; color: var(--ink-2); margin: 0 0 16px; }
+.gls-link { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; padding: 12px 14px; border-radius: 12px; background: #f3f7fd; border: 1px solid #dbe6f6; text-decoration: none; transition: background .15s, border-color .15s; }
+.gls-link:hover { background: #e8f0fc; border-color: #b7cdf0; }
+.gls-link-k { font-size: 11.5px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: #7a3db8; }
+.gls-link-t { grid-column: 1; font-size: 15px; font-weight: 650; color: #0b4aa2; line-height: 1.35; }
+.gls-seta { grid-column: 2; grid-row: 1 / 3; font-size: 18px; color: #0b56b8; }
+.gls-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 16px; }
+.gls-nav button { border: 1px solid var(--line); background: #fff; border-radius: 999px; height: 38px; padding: 0 16px; font: inherit; font-size: 14px; font-weight: 600; color: var(--ink-2); cursor: pointer; }
+.gls-nav button:hover:not(:disabled) { border-color: #b7cdf0; color: #0b56b8; }
+.gls-nav button:disabled { opacity: .4; cursor: default; }
+/* espaço largo (site no computador): lista na lateral e painel ao lado */
+@container (min-width: 760px) {
+  .gls-in { display: grid; grid-template-columns: 240px 1fr; gap: 16px; align-items: stretch; }
+  .gls-lista { flex-direction: column; overflow: visible; padding: 0; gap: 6px; }
+  .gls-item { height: 46px; border-radius: 12px; width: 100%; }
+  .gls-painel { padding: 26px 28px; }
+}
+.gls-painel { display: flex; flex-direction: column; }
+.gls-conteudo { flex: 1; display: flex; flex-direction: column; }
+.gls-nav { margin-top: auto; padding-top: 16px; }
