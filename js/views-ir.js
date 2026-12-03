@@ -165,7 +165,7 @@
   }
   V._anoBolsa = {
     html(ctx) {
-      const { id, r } = ctx, tom = U.store.get("ano:tom", "direto"), ap = apuracao(id, r);
+      const { id, r } = ctx, ap = apuracao(id, r);
       const pagos = r.prov.filter((p) => p.recebido && p.data.startsWith(String(ANO)));
       const tot = pagos.reduce((a, p) => a + p.valor, 0), isento = pagos.filter((p) => p.tp !== "JCP").reduce((a, p) => a + p.valor, 0);
       const porTk = {}, porMes = {};
@@ -173,25 +173,23 @@
       const top = Object.entries(porTk).sort((a, b) => b[1] - a[1])[0] || ["—", 0], mesTop = Object.entries(porMes).sort((a, b) => b[1] - a[1])[0] || ["", 0];
       const vendasAno = ap.lista.filter((m) => m.mes.startsWith(String(ANO))), nVendas = vendasAno.reduce((a, m) => a + m.vendas.length, 0), mesesIsentos = vendasAno.filter((m) => !m.imp).length;
       const ev = r.evol.filter((e) => e[0].startsWith(String(ANO))), cresc = ev.length > 1 ? (ev.at(-1)[1] / ev[0][1] - 1) * 100 : 0;
-      const fala = (direto, leve) => (tom === "leve" ? leve : direto);
       const cards = [
-        ["#06377b", `Seu ${ANO} na bolsa`, fala("Um resumo do ano, até " + U.data(M.BASE) + ".", "Senta que lá vem história: o seu ano, em poucos cartões."), ""],
-        ["#0e7c86", U.brl(tot), fala(`em proventos recebidos em ${ANO}`, "caíram na sua conta sem você mexer um dedo"), `${pagos.length} pagamentos`],
-        ["#137a43", `${tot ? U.num((isento / tot) * 100, 0) : 0}%`, fala("dos proventos foram isentos de IR", "disso tudo foi livre de imposto. O Leão nem viu."), `${U.brl(isento)} isentos`],
-        ["#7a3db8", U.brl(top[1]), fala("em proventos do ativo que mais pagou no ano", "veio de um só ativo, o seu campeão de proventos"), "", top[1] ? top[0] : ""],
-        ["#c27c0e", mesTop[0] ? MES[+mesTop[0].slice(5) - 1] : "—", fala(`foi o mês com mais proventos: ${U.brl(mesTop[1])}`, `foi o mês mais generoso do ano: ${U.brl(mesTop[1])}`), ""],
-        ["#9b2c5e", String(nVendas), fala(`vendas no ano; em ${mesesIsentos} de ${vendasAno.length} meses com venda não houve imposto`, `vendas no ano, e em ${mesesIsentos} desses meses o imposto foi zero`), ""],
-        ["#2a6f97", `${cresc >= 0 ? "+" : ""}${U.num(cresc, 1)}%`, fala("foi a variação do seu patrimônio na B3 no ano, contando aportes", "foi quanto o seu patrimônio na B3 andou no ano, aportes incluídos"), ""],
+        ["#06377b", `Seu ${ANO} na bolsa`, "Um resumo do ano, até " + U.data(M.BASE) + ".", ""],
+        ["#0e7c86", U.brl(tot), `em proventos recebidos em ${ANO}`, `${pagos.length} pagamentos`],
+        ["#137a43", `${tot ? U.num((isento / tot) * 100, 0) : 0}%`, "dos proventos foram isentos de IR", `${U.brl(isento)} isentos`],
+        ["#7a3db8", U.brl(top[1]), "em proventos do ativo que mais pagou no ano", "", top[1] ? top[0] : ""],
+        ["#c27c0e", mesTop[0] ? MES[+mesTop[0].slice(5) - 1] : "—", `foi o mês com mais proventos: ${U.brl(mesTop[1])}`, ""],
+        ["#9b2c5e", String(nVendas), `vendas no ano; em ${mesesIsentos} de ${vendasAno.length} meses com venda não houve imposto`, ""],
+        ["#2a6f97", `${cresc >= 0 ? "+" : ""}${U.num(cresc, 1)}%`, "foi a variação do seu patrimônio na B3 no ano, contando aportes", ""],
       ];
       const resumo = `Meu ${ANO} na bolsa: ${tot ? U.num((isento / tot) * 100, 0) : 0}% dos proventos isentos de IR, ${top[0]} foi o maior pagador e ${mesTop[0] ? MES[+mesTop[0].slice(5) - 1] : "—"} o mês campeão. (Área do Investidor B3, protótipo)`;
       return `<section class="ano-h"><div><h2>Seu ano na bolsa ${ANO}</h2><p>Deslize para o lado. Os valores ficam só com você: o botão de compartilhar copia um resumo sem valores em reais.</p></div>
-          <div class="ano-ctl"><div class="seg" role="group" aria-label="Tom"><button type="button" data-tom="direto" aria-pressed="${tom === "direto"}">Direto</button><button type="button" data-tom="leve" aria-pressed="${tom === "leve"}">Descontraído</button></div><button type="button" class="btn sm" data-copy-ano="${U.esc(resumo)}">Copiar resumo para compartilhar</button></div></section>
+          <div class="ano-ctl"><button type="button" class="btn sm" data-copy-ano="${U.esc(resumo)}">Copiar resumo para compartilhar</button></div></section>
         <div class="ano-row" tabindex="0" aria-label="Cartões da retrospectiva">${cards.map(([cor, big, txt, sub, ativo], i) => ativo ? cardAtivo(cor, big, txt, ativo, i, cards.length) : `<article class="ano-card${String(big).length > 9 && /^R\$/.test(big) ? " longo" : ""}" style="--c:${cor}"><span class="ano-n">${i + 1}/${cards.length}</span><b>${U.esc(big)}</b><p>${U.esc(txt)}</p>${sub ? `<span class="ano-sub">${U.esc(sub)}</span>` : ""}</article>`).join("")}</div>
         <div class="ano-nav"><button type="button" class="btn sm" data-ano="-1" aria-label="Cartão anterior">←</button><button type="button" class="btn sm" data-ano="1" aria-label="Próximo cartão">→</button></div>
         <p class="small muted">Prévia com dados de teste, de 1º de janeiro até ${U.data(M.BASE)}.</p>`;
     },
     after() {
-      document.querySelectorAll("[data-tom]").forEach((b) => b.addEventListener("click", () => { U.store.set("ano:tom", b.dataset.tom); window.APP.render(); }));
       const row = document.querySelector(".ano-row");
       document.querySelectorAll("[data-ano]").forEach((b) => b.addEventListener("click", () => row && row.scrollBy({ left: +b.dataset.ano * (row.clientWidth * 0.8), behavior: "smooth" })));
       if (row) row.addEventListener("keydown", (e) => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); row.scrollBy({ left: (e.key === "ArrowRight" ? 1 : -1) * row.clientWidth * 0.8, behavior: "smooth" }); } });
