@@ -1,0 +1,36 @@
+# Hospedagem do Assistente B3 no WhatsApp no Render (render.com): New > Blueprint > este repositório.
+# O site continua no GitHub Pages; só o servidor do WhatsApp roda aqui.
+services:
+  - type: web
+    name: assistente-b3-whatsapp
+    runtime: node
+    rootDir: whatsapp
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /saude
+    plan: free
+    envVars:
+      - key: WA_TOKEN
+        sync: false
+      - key: WA_PHONE_ID
+        sync: false
+      - key: WA_VERIFY_TOKEN
+        generateValue: true
+      - key: WA_APP_SECRET
+        sync: false
+      - key: WA_HASH_SECRET
+        generateValue: true
+      - key: PUBLIC_URL
+        sync: false
+      - key: SITE_URL
+        value: https://nicolasmendes639.github.io/B3-Prototipo-/
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: WA_MODEL
+        value: claude-haiku-5-5
+      - key: WA_DEMO_NUMERO
+        sync: false
+      - key: WA_DEMO_INV
+        value: INV-035
+      - key: WA_DEMO_PIN
+        sync: false

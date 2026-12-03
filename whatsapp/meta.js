@@ -1,0 +1,65 @@
+// Envio de mensagens pela WhatsApp Business Platform (Cloud API) da Meta.
+// Documentação: https://developers.facebook.com/docs/whatsapp/cloud-api
+import { Resvg } from "@resvg/resvg-js";
+import { createRequire } from "node:module";
+import path from "node:path";
+
+const require = createRequire(import.meta.url);
+const GRAPH = () => `${process.env.GRAPH_URL || "https://graph.facebook.com"}/${process.env.GRAPH_VERSION || "v21.0"}`;
+const PHONE_ID = () => process.env.WA_PHONE_ID;
+const cabecalho = () => ({ Authorization: `Bearer ${process.env.WA_TOKEN}` });
+
+// Fonte embutida: servidores Linux nem sempre têm fontes, e sem elas o texto do gráfico some.
+const PASTA_FONTE = path.join(path.dirname(require.resolve("dejavu-fonts-ttf/package.json")), "ttf");
+const FONTES = [path.join(PASTA_FONTE, "DejaVuSans.ttf"), path.join(PASTA_FONTE, "DejaVuSans-Bold.ttf")];
+
+async function chamar(caminho, corpo) {
+  const r = await fetch(`${GRAPH()}/${PHONE_ID()}/${caminho}`, {
+    method: "POST", headers: { ...cabecalho(), "Content-Type": "application/json" }, body: JSON.stringify({ messaging_product: "whatsapp", ...corpo }),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(`Meta ${r.status}: ${j.error ? j.error.message : "erro"}`);
+  return j;
+}
+
+const corta = (t, n) => (t.length > n ? t.slice(0, n - 1) + "…" : t);
+
+export function svgParaPng(svg) {
+  const r = new Resvg(svg, { fitTo: { mode: "width", value: 1020 }, font: { fontFiles: FONTES, loadSystemFonts: false, defaultFontFamily: "DejaVu Sans" }, background: "#ffffff" });
+  return r.render().asPng();
+}
+
+export async function subirImagem(png) {
+  const f = new FormData();
+  f.append("messaging_product", "whatsapp");
+  f.append("type", "image/png");
+  f.append("file", new Blob([png], { type: "image/png" }), "grafico.png");
+  const r = await fetch(`${GRAPH()}/${PHONE_ID()}/media`, { method: "POST", headers: cabecalho(), body: f });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.id) throw new Error(`Meta mídia ${r.status}`);
+  return j.id;
+}
+
+export const texto = (para, body) => chamar("messages", { to: para, type: "text", text: { body: corta(body, 4096), preview_url: true } });
+
+// Até 3 botões de resposta rápida. O título tem no máximo 20 caracteres; o id leva o texto completo.
+export const botoes = (para, body, lista) => chamar("messages", {
+  to: para, type: "interactive",
+  interactive: { type: "button", body: { text: corta(body, 1024) }, action: { buttons: lista.slice(0, 3).map((b) => ({ type: "reply", reply: { id: corta(b, 256), title: corta(b, 20) } })) } },
+});
+
+// Botão que abre um link (usado para o PIN, que nunca é digitado na conversa).
+export const botaoLink = (para, body, rotulo, url) => chamar("messages", {
+  to: para, type: "interactive",
+  interactive: { type: "cta_url", body: { text: corta(body, 1024) }, action: { name: "cta_url", parameters: { display_text: corta(rotulo, 20), url } } },
+});
+
+export const imagem = (para, mediaId, legenda) => chamar("messages", { to: para, type: "image", image: { id: mediaId, caption: corta(legenda || "", 1024) } });
+
+export const lida = (idMensagem) => chamar("messages", { status: "read", message_id: idMensagem }).catch(() => null);
+
+// Mensagem iniciada pela B3 (fora da janela de 24 h): só com modelo aprovado pela Meta.
+export const modelo = (para, nome, parametros, idioma = "pt_BR") => chamar("messages", {
+  to: para, type: "template",
+  template: { name: nome, language: { code: idioma }, components: parametros.length ? [{ type: "body", parameters: parametros.map((t) => ({ type: "text", text: String(t) })) }] : [] },
+});

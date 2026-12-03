@@ -100,11 +100,7 @@
 
   // ================================================================ WhatsApp
   const CFG_K = "wa:cfg", HIST_K = "wa:hist";
-  const ALERTAS = [
-    ["prov", "Proventos anunciados e pagos", true], ["datacom", "Data-com amanhã de um ativo seu", true],
-    ["venc", "Vencimento de renda fixa e Tesouro", true], ["semana", "Resumo da carteira toda sexta às 18h", true],
-    ["var", "Variação forte de um ativo (mais de 5% no dia)", false], ["ir", "Prazos do Imposto de Renda", true],
-  ];
+  const W = window.WABOT, ALERTAS = W.ALERTAS, MENU = W.MENU, BOTOES_MENU = W.BOTOES_MENU;
   const cfgPadrao = () => ({ etapa: 0, numero: "", codigo: "", pin: "", alertas: Object.fromEntries(ALERTAS.map(([k, , v]) => [k, v])), ativo: false });
   let cfg = Object.assign(cfgPadrao(), U.store.get(CFG_K, {}));
   let hist = U.store.get(HIST_K, []);
@@ -113,103 +109,17 @@
   const hora = () => new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
   const site = () => location.origin + location.pathname;
   const mascara = (n) => n.replace(/\D/g, "").replace(/^(\d{2})(\d{1})(\d{4})(\d{0,4}).*/, "($1) $2 $3-$4");
-  const sp = (v) => (v >= 0 ? "+" : "−") + U.num(Math.abs(v), 2) + "%"; // sinal em texto puro (WhatsApp e SVG)
-  const PER = { "7D": "7 dias", "30D": "30 dias", "6M": "6 meses", "12M": "12 meses", "24M": "24 meses", TUDO: "desde o começo" };
   const fmt = (t) => U.esc(t).replace(/\*([^*\n]+)\*/g, "<b>$1</b>").replace(/_([^_\n]+)_/g, "<i>$1</i>").replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\n/g, "<br>");
 
-  // ---------- gráficos que viram "imagem" na conversa ----------
-  function graficoPizza(id) {
-    const cl = K.porClasse(id); let a = -Math.PI / 2; const R = 62, cx = 80, cy = 80;
-    const fatias = cl.map((c) => { const a2 = a + (c.pct / 100) * Math.PI * 2, g = a2 - a > Math.PI ? 1 : 0; const p = `M${cx},${cy} L${cx + R * Math.cos(a)},${cy + R * Math.sin(a)} A${R},${R} 0 ${g} 1 ${cx + R * Math.cos(a2)},${cy + R * Math.sin(a2)} Z`; a = a2; return `<path d="${p}" fill="${c.cor}" stroke="#fff" stroke-width="2"/>`; }).join("");
-    const leg = cl.map((c, i) => `<g transform="translate(158 ${24 + i * 26})"><rect width="11" height="11" rx="3" fill="${c.cor}"/><text x="17" y="10" font-size="11" fill="#14213d">${U.esc(c.nome.replace("B3 Ações, FIIs e ETFs", "Ações, FIIs e ETFs"))}</text><text x="178" y="10" font-size="11" font-weight="700" fill="#14213d" text-anchor="end">${U.num(c.pct, 1)}%</text></g>`).join("");
-    return `<svg viewBox="0 0 340 176" role="img" aria-label="Gráfico da carteira por classe" xmlns="http://www.w3.org/2000/svg"><rect width="340" height="176" fill="#fff"/>${fatias}<circle cx="80" cy="80" r="30" fill="#fff"/><text x="80" y="84" text-anchor="middle" font-size="11" font-weight="700" fill="#06377b">B3</text>${leg}<text x="10" y="168" font-size="9.5" fill="#6b7890">Área do Investidor B3 · posição de referência D+2</text></svg>`;
-  }
-  function graficoLinha(id, per) {
-    const res = K.resultado(id, per), s = res.serie, W = 330, H = 176, pl = 10, pr = 10, pt = 34, pb = 26;
-    const vs = s.map((p) => p[1]), mn = Math.min(...vs), mx = Math.max(...vs), dy = mx - mn || 1;
-    const X = (i) => pl + (i / (s.length - 1)) * (W - pl - pr), Y = (v) => pt + (1 - (v - mn) / dy) * (H - pt - pb);
-    const d = s.map((p, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(" ");
-    const cor = res.ganho >= 0 ? "#137a43" : "#b3261e";
-    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolução do patrimônio" xmlns="http://www.w3.org/2000/svg"><rect width="${W}" height="${H}" fill="#fff"/>
-      <text x="10" y="16" font-size="11" fill="#6b7890">Evolução do patrimônio · ${PER[per]}</text><text x="10" y="29" font-size="12.5" font-weight="700" fill="${cor}">${sp(res.pct)} · ${res.ganho >= 0 ? "+" : "−"}${U.brl(Math.abs(res.ganho), true)}</text>
-      <path d="${d} L${X(s.length - 1)},${H - pb} L${X(0)},${H - pb} Z" fill="${cor}" opacity=".08"/><path d="${d}" fill="none" stroke="${cor}" stroke-width="2"/>
-      <text x="10" y="${H - 9}" font-size="9.5" fill="#6b7890">${U.data(s[0][0])}</text><text x="${W - 10}" y="${H - 9}" font-size="9.5" fill="#6b7890" text-anchor="end">${U.data(s[s.length - 1][0])}</text></svg>`;
-  }
-
-  // ---------- respostas do bot ----------
-  const MENU = "Escolha uma opção ou escreva sua pergunta:\n\n*1* Saldo e resultado\n*2* Gráfico da carteira\n*3* Evolução do patrimônio\n*4* Próximos proventos\n*5* Rentabilidade x CDI\n*6* Meus alertas\n*7* Abrir a Área do Investidor";
-  const BOTOES_MENU = ["Saldo", "Gráfico da carteira", "Próximos proventos"];
-  const sensivel = (t) => /^(1|2|3|4|5)$/.test(t) || /saldo|quanto (eu )?tenho|patrimonio|total|rend|ganh|perd|lucr|resultado|grafico|pizza|distribui|evolu|provento|dividend|receber|pagamento|rentabil|cdi|carteira|[a-z]{4}\d{1,2}\b/.test(t);
   const desbloqueado = () => Date.now() < sessao.ate;
+  const ctxBot = () => ({ id: window.APP.id(), site: site(), sessao, alertas: cfg.alertas,
+    ia: async (txt) => { const st = await fetch("/api/status").then((r) => r.json()).catch(() => ({})); if (!st.ia) return null;
+      const r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mensagens: [{ role: "user", content: txt }], contexto: Object.assign({}, window.CHAT.contexto(), { canal: "WhatsApp: responda curto, sem markdown pesado, sem rotas" }) }) });
+      const j = await r.json(); return r.ok && j.texto ? j.texto : null; },
+    sair: () => { cfg.ativo = false; cfg.etapa = 0; salvar(); setTimeout(() => window.APP.render(), 900); } });
+  const responder = (txt) => W.responder(txt, ctxBot());
+  const conferirPin = (pin) => W.confirmarPin(pin === cfg.pin, ctxBot());
 
-  function intencao(t) {
-    const id = window.APP.id(), r = window.CART.resumo(id), nome = (x) => (x.tipo === "rf" ? x.nome : x.cod);
-    if (/^(1)$/.test(t) || /saldo|quanto (eu )?tenho|total|resultado|rend|ganh|perd|lucr/.test(t)) {
-      const r30 = K.resultado(id, "30D"), ct = K.contribuicao(id, "30D");
-      return { texto: `*Seu patrimônio hoje:* ${U.brl(r30.fim, true)}\n\nÚltimos 30 dias: *${sp(r30.pct)}* (${r30.ganho >= 0 ? "+" : "−"}${U.brl(Math.abs(r30.ganho), true)})\nQuem mais ajudou: ${nome(ct[0])}\nQuem mais pesou contra: ${nome(ct[ct.length - 1])}\n\n_Variação de mercado, sem contar aportes. Posição de referência D+2._`, botoes: ["Gráfico da carteira", "Evolução 12 meses", "Menu"] };
-    }
-    if (/^(2)$/.test(t) || /pizza|distribui|grafico( da)? carteira|grafico$|^grafico|divisao/.test(t) && !/evolu|patrimonio|12|6 ?m|30/.test(t)) {
-      return { img: graficoPizza(id), texto: `Sua carteira por classe: ${K.porClasse(id).map((c) => `${c.nome} ${U.num(c.pct, 0)}%`).join(", ")}.`, botoes: ["Evolução 12 meses", "Saldo", "Menu"] };
-    }
-    if (/^(3)$/.test(t) || /evolu|patrimonio|historico/.test(t) || /grafico/.test(t)) {
-      const per = /24|2 anos/.test(t) ? "24M" : /6 ?m|6 meses|semestre/.test(t) ? "6M" : /30|mes\b|mes$/.test(t) ? "30D" : /inicio|comeco|tudo/.test(t) ? "TUDO" : "12M";
-      return { img: graficoLinha(id, per), texto: `Evolução do seu patrimônio (${PER[per]}). Peça "evolução 6 meses", "30 dias" ou "desde o início" para mudar o período.`, botoes: ["Evolução 30 dias", "Evolução desde o início", "Menu"] };
-    }
-    if (/^(4)$/.test(t) || /provento|dividend|receber|pagamento|jcp/.test(t)) {
-      const an = r.anunciados.slice().sort((a, b) => (a.data < b.data ? -1 : 1)), rec = r.recebidos12.reduce((a, p) => a + p.valor, 0);
-      return { texto: an.length ? `*Próximos pagamentos:*\n${an.map((p) => `• ${p.tk}: ${U.brl(p.valor, true)} em ${U.data(p.data)}`).join("\n")}\n\nNos últimos 12 meses você recebeu *${U.brl(rec, true)}*.` : `Não há pagamentos anunciados agora. Nos últimos 12 meses você recebeu *${U.brl(rec, true)}*. Eu te aviso aqui quando sair um novo.`, botoes: ["Calendário completo", "Menu"] };
-    }
-    if (/^(5)$/.test(t) || /rentabil|cdi|ibov/.test(t)) {
-      const ul = (s) => (s.length ? s[s.length - 1][1] : 0);
-      return { texto: `*Rentabilidade desde ${U.data(r.dataIni)}*\nSua carteira: *${sp(ul(r.rent))}*\nCom proventos: ${sp(ul(r.rentProv))}\nCDI: ${sp(ul(r.cdi))}\nIbovespa: ${sp(ul(r.ibov))}\n\n_Já desconta o dinheiro que você colocou ou tirou._`, botoes: ["Evolução 12 meses", "Menu"] };
-    }
-    const tk = (t.match(/\b([a-z]{4}\d{1,2})\b/) || [])[1];
-    if (tk) {
-      const x = K.itens(id, true).find((i) => i.cod && i.cod.toLowerCase() === tk);
-      return x ? { texto: `*${x.cod}* ${U.esc(x.nome)}\nQuantidade: ${U.num(x.q, 0)}\nPreço de referência: ${U.brl(x.preco, true)}\nValor: *${U.brl(x.valor, true)}* (${U.num(x.pct, 1)}% da carteira)\n\nDetalhes e indicadores: ${site()}#/ativo/${U.slug(x.cod)}`, botoes: ["Próximos proventos", "Menu"] }
-        : { texto: `Você não tem ${tk.toUpperCase()} na carteira. Para ver cotação e indicadores: ${site()}#/ativo/${tk}` };
-    }
-    return null;
-  }
-
-  function conferirPin(pin) {
-    if (Date.now() < sessao.bloqueio) return { erro: "Acesso bloqueado por alguns minutos." };
-    if (pin === cfg.pin) { sessao.ate = Date.now() + 10 * 60 * 1000; sessao.erros = 0; const p = sessao.pendente; sessao.pendente = null; const r = (p && intencao(p)) || { texto: "Pronto, confirmado. Pode perguntar.", botoes: BOTOES_MENU }; r.texto = "PIN confirmado. Valores liberados por 10 minutos.\n\n" + r.texto; return { ok: r }; }
-    sessao.erros++;
-    if (sessao.erros >= 3) { sessao.bloqueio = Date.now() + 15 * 60 * 1000; sessao.pendente = null; return { bloqueou: { texto: "PIN incorreto 3 vezes. Bloqueei o acesso aos valores por 15 minutos e avisei você por e-mail. Se não foi você, responda *SAIR*." } }; }
-    return { erro: `PIN incorreto. Você tem mais ${3 - sessao.erros} tentativa(s).` };
-  }
-  async function responder(txt) {
-    const t = U.normaliza(txt).replace(/[?!.,;]+/g, " ").trim();
-    // bloqueio por PIN errado
-    if (Date.now() < sessao.bloqueio) return { texto: "Por segurança, o acesso aos valores está bloqueado por alguns minutos. Se não foi você, responda *SAIR* para desligar o assistente." };
-    // PIN nunca é digitado na conversa (ficaria no histórico do celular)
-    if (/^\d{4}$/.test(t) && sessao.pendente !== null) return { texto: "Por segurança, não digite o PIN na conversa, porque ele ficaria salvo no histórico. Toque em *Digitar PIN* para abrir o formulário protegido.", botoes: ["Digitar PIN"] };
-    if (/^(sair|parar|cancelar|desativar|stop)$/.test(t)) { cfg.ativo = false; cfg.etapa = 0; salvar(); setTimeout(() => window.APP.render(), 900); return { texto: "Pronto, o Assistente B3 foi desligado neste número e seus alertas foram cancelados. Para voltar, é só ativar de novo na Área do Investidor." }; }
-    if (!t || /^(oi|ola|menu|ajuda|inicio|bom dia|boa tarde|boa noite|opcoes|0)$/.test(t)) return { texto: `Oi! Sou o *Assistente B3*. Posso mostrar seus números, mandar gráficos e tirar dúvidas sobre investimentos e sobre a Área do Investidor.\n\n${MENU}`, botoes: BOTOES_MENU };
-    if (/^(6)$/.test(t) || /alerta|notifica|aviso/.test(t)) return { texto: `*Seus alertas ativos:*\n${ALERTAS.filter(([k]) => cfg.alertas[k]).map(([, n]) => "• " + n).join("\n") || "Nenhum"}\n\nPara mudar, use o painel ao lado na Área do Investidor.`, botoes: ["Menu"] };
-    if (/^(7)$/.test(t) || /^(site|link|area do investidor|abrir)$/.test(t)) return { texto: `Acesse a Área do Investidor: ${site()}#/inicio` };
-    if (/calendario/.test(t)) return { texto: `Calendário de proventos com data-com, data ex e pagamentos: ${site()}#/proventos/calendario` };
-    if (/comprar|vender|devo |recomenda|vale a pena|qual acao|melhor acao|investir em/.test(t)) return { texto: "Não posso recomendar compra ou venda. Essa regra protege você: a B3 é a bolsa, não uma consultoria.\n\nPosso explicar como um investimento funciona, mostrar seus números ou indicar um curso gratuito da B3 Educação. Para uma recomendação, procure um profissional certificado pela sua corretora." };
-    if (/senha|cpf|token|codigo de acesso/.test(t)) return { texto: "Nunca peço senha, CPF ou código de acesso por aqui. Se alguém pedir em nome da B3, é golpe. Para trocar a senha, entre na Área do Investidor." };
-    if (sensivel(t)) {
-      if (!desbloqueado()) { sessao.pendente = t; return { texto: "Para mostrar valores, confirme que é você com o seu *PIN de 4 dígitos*. Ele é digitado num formulário protegido e não fica salvo na conversa.", botoes: ["Digitar PIN"] }; }
-      const r = intencao(t); if (r) return r;
-    }
-    // dúvidas gerais: mesma IA da Área do Investidor (resposta pronta ou IA real quando o servidor está ligado)
-    let resp = null;
-    try {
-      const st = await fetch("/api/status").then((r) => r.json()).catch(() => ({}));
-      if (st.ia) {
-        const ctx = Object.assign({}, window.CHAT.contexto(), { canal: "WhatsApp: responda curto, sem markdown pesado, sem rotas" });
-        const r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mensagens: [{ role: "user", content: txt }], contexto: ctx }) });
-        const j = await r.json(); if (r.ok && j.texto) resp = j.texto;
-      }
-    } catch (e) { resp = null; }
-    if (!resp) resp = window.CHAT.local(txt);
-    resp = resp.replace(/\[\[ir:([^\]]+)\]\]/g, (_, a) => `Ver no site: ${site()}#/${a.trim()}`).replace(/\[\[(tour|video):[^\]]+\]\]/g, "").replace(/modo demonstração/g, "WhatsApp").trim();
-    return { texto: resp, botoes: ["Menu"] };
-  }
 
   // ---------- conversa ----------
   function bolha(m) {
@@ -232,20 +142,7 @@
   }
 
   // ---------- alertas simulados (templates aprovados, iniciados pela B3) ----------
-  function simular(tipo) {
-    const id = window.APP.id(), r = window.CART.resumo(id), its = K.itens(id, true);
-    const an = r.anunciados.slice().sort((a, b) => (a.data < b.data ? -1 : 1))[0];
-    const acao = its.find((x) => x.tipo === "b3") || its[0];
-    const T = {
-      prov: an ? `*Provento confirmado*\n${an.tk} vai pagar ${U.brl(an.valor, true)} para você em ${U.data(an.data)}.\n\nVer calendário: ${site()}#/proventos/calendario` : "*Provento pago*\nVocê recebeu um novo provento. Veja os detalhes na Área do Investidor.",
-      datacom: `*Data-com amanhã*\nAmanhã é o último dia para ter ${acao.cod} e garantir o próximo provento. Você já tem ${U.num(acao.q || 0, 0)} cotas, então não precisa fazer nada.\n\n_O que é data-com?_ Responda "data-com".`,
-      semana: `*Resumo da semana*\nSua carteira: ${sp(K.resultado(id, "7D").pct)} nos últimos 7 dias.\nResponda *1* para ver os valores ou *2* para o gráfico.`,
-      var: `*Variação forte*\n${acao.cod} variou mais de 5% hoje. Isso é variação de mercado e não exige ação.\nQuer entender o que pode mover o preço de uma ação? Responda "o que move o preço".`,
-      venc: "*Vencimento chegando*\nUm título de renda fixa da sua carteira vence em 30 dias. O valor cai na conta da corretora onde ele está.",
-      ir: `*Imposto de Renda*\nO relatório anual da sua carteira já está disponível para ajudar na declaração: ${site()}#/relatorios/informes`,
-    };
-    botFala({ texto: T[tipo], botoes: tipo === "semana" ? ["Saldo", "Gráfico da carteira"] : ["Menu"] }, { auto: "Mensagem automática" });
-  }
+  function simular(tipo) { botFala(W.alerta(tipo, ctxBot()), { auto: "Mensagem automática" }); }
 
   // ---------- ativação (painel lateral) ----------
   function painelAtivacao() {
@@ -295,6 +192,7 @@
               <li><b>Mesma inteligência do site.</b> A mensagem chega no webhook HTTPS da B3, que identifica o número, monta o resumo da carteira sem CPF e sem nome e usa a mesma assistente híbrida: resposta pronta para o simples, IA para o resto.</li>
               <li><b>Gráficos.</b> O servidor gera a imagem do gráfico e envia como mídia na conversa.</li>
               <li><b>Alertas.</b> Avisos iniciados pela B3 usam modelos de mensagem aprovados pela Meta e só vão para quem deu opt-in. Respostas a perguntas do investidor acontecem na janela de atendimento de 24 horas.</li>
+              <li><b>Servidor pronto.</b> O código do servidor do WhatsApp de verdade já existe, com o mesmo motor desta tela, assinatura da Meta conferida, PIN em página segura, gráficos em PNG e alertas por modelo aprovado. Falta só ligar a um número da Meta. <a href="https://github.com/nicolasmendes639/B3-Prototipo-/tree/main/whatsapp" target="_blank" rel="noopener">Ver o código e o passo a passo</a>.</li>
               <li><b>Regras.</b> Não recomenda investimento, nunca pede senha, registra cada conversa para auditoria e o investidor sai a qualquer momento com SAIR.</li>
             </ol></details>
         </div>
@@ -306,10 +204,13 @@
     const re = () => window.APP.render();
     const form = app.querySelector("#waForm");
     form.addEventListener("submit", (e) => { e.preventDefault(); const i = app.querySelector("#waIn"); const v = i.value.trim(); if (v) { eu(v); i.value = ""; } });
-    app.addEventListener("click", (e) => {
+    // um único ouvinte por vez: #app é o mesmo elemento a cada render
+    if (app._waH) app.removeEventListener("click", app._waH);
+    app._waH = (e) => {
       const q = e.target.closest("[data-wa]"); if (q) { if (!cfg.ativo) U.toast("Ative o assistente primeiro"); else if (q.dataset.wa === "Digitar PIN") abrirFlow(); else eu(q.dataset.wa); return; }
       const s = e.target.closest("[data-sim]"); if (s) simular(s.dataset.sim);
-    });
+    };
+    app.addEventListener("click", app._waH);
     app.querySelectorAll("[data-al]").forEach((c) => c.addEventListener("change", () => { cfg.alertas[c.dataset.al] = c.checked; salvar(); if (cfg.ativo) U.toast("Alertas atualizados"); }));
     const $ = (s) => app.querySelector(s);
     const flow = $("#waFlow");

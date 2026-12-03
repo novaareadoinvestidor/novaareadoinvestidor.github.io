@@ -1,0 +1,135 @@
+// Teste de ponta a ponta sem precisar da Meta: sobe uma "Meta de mentira" que recebe o que o servidor enviaria
+// ao WhatsApp, simula mensagens chegando no webhook (com assinatura válida) e confere cada resposta.
+// Uso: npm test
+import http from "node:http";
+import crypto from "node:crypto";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const AQUI = path.dirname(fileURLToPath(import.meta.url));
+const DADOS = fs.mkdtempSync(path.join(os.tmpdir(), "wa-teste-"));
+const P_META = 18901, P_SRV = 18902, PHONE = "123456789", NUM = "5511987654321";
+const env = {
+  ...process.env, PORT: String(P_SRV), WA_TOKEN: "token-teste", WA_PHONE_ID: PHONE, WA_VERIFY_TOKEN: "verifica-teste",
+  WA_APP_SECRET: "segredo-do-app-teste", WA_HASH_SECRET: "segredo-de-hash-com-mais-de-16", WA_DADOS: DADOS,
+  PUBLIC_URL: `http://localhost:${P_SRV}`, GRAPH_URL: `http://localhost:${P_META}`, GRAPH_VERSION: "v21.0", ANTHROPIC_API_KEY: "",
+};
+Object.assign(process.env, { WA_HASH_SECRET: env.WA_HASH_SECRET, WA_DADOS: DADOS });
+const V = await import("./vinculos.js");
+
+// ---------- Meta de mentira ----------
+const recebidas = [];
+let png = null;
+const meta = http.createServer((req, res) => {
+  const partes = []; req.on("data", (c) => partes.push(c)); req.on("end", () => {
+    const corpo = Buffer.concat(partes);
+    if (req.headers.authorization !== "Bearer token-teste") { res.writeHead(401); return res.end("{}"); }
+    if (req.url.endsWith("/media")) { const i = corpo.indexOf(Buffer.from([0x89, 0x50, 0x4e, 0x47])); png = i >= 0 ? corpo.subarray(i) : null; res.writeHead(200, { "Content-Type": "application/json" }); return res.end(JSON.stringify({ id: "midia-1" })); }
+    const j = JSON.parse(corpo.toString()); if (!j.status) recebidas.push(j);
+    res.writeHead(200, { "Content-Type": "application/json" }); res.end(JSON.stringify({ messages: [{ id: "wamid.ok" }] }));
+  });
+});
+await new Promise((ok) => meta.listen(P_META, ok));
+
+// ---------- servidor real ----------
+const srv = spawn(process.execPath, [path.join(AQUI, "servidor.js")], { env, stdio: ["ignore", "pipe", "pipe"] });
+let saida = ""; srv.stdout.on("data", (d) => (saida += d)); srv.stderr.on("data", (d) => (saida += d));
+const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
+for (let i = 0; i < 50 && !saida.includes("ouvindo"); i++) await espera(100);
+
+let n = 0, falhas = 0;
+const confere = (nome, ok, extra = "") => { n++; if (!ok) falhas++; console.log(`${ok ? "ok  " : "FALHOU"} ${nome}${extra ? " · " + extra : ""}`); };
+const base = `http://localhost:${P_SRV}`;
+let idMsg = 0;
+async function manda(texto, de = NUM, opts = {}) {
+  const m = opts.botao ? { from: de, id: "m" + ++idMsg, type: "interactive", interactive: { type: "button_reply", button_reply: { id: texto, title: texto.slice(0, 20) } } }
+    : { from: de, id: opts.id || "m" + ++idMsg, type: "text", text: { body: texto } };
+  const corpo = JSON.stringify({ object: "whatsapp_business_account", entry: [{ changes: [{ value: { messages: [m] } }] }] });
+  const sig = "sha256=" + crypto.createHmac("sha256", env.WA_APP_SECRET).update(corpo).digest("hex");
+  const antes = recebidas.length;
+  const r = await fetch(base + "/webhook", { method: "POST", headers: { "Content-Type": "application/json", "X-Hub-Signature-256": opts.assinatura || sig }, body: corpo });
+  for (let i = 0; i < 40 && recebidas.length === antes; i++) await espera(100);
+  await espera(150);
+  return { status: r.status, novas: recebidas.slice(antes) };
+}
+const corpoDe = (m) => (m.text && m.text.body) || (m.interactive && m.interactive.body && m.interactive.body.text) || (m.image && m.image.caption) || "";
+
+try {
+  // confirmação do webhook
+  let r = await fetch(`${base}/webhook?hub.mode=subscribe&hub.verify_token=verifica-teste&hub.challenge=123`);
+  confere("Meta confirma o webhook", r.status === 200 && (await r.text()) === "123");
+  r = await fetch(`${base}/webhook?hub.mode=subscribe&hub.verify_token=errado&hub.challenge=123`);
+  confere("token de verificação errado é recusado", r.status === 403);
+
+  // assinatura
+  let x = await manda("oi", NUM, { assinatura: "sha256=" + "0".repeat(64) });
+  confere("mensagem com assinatura falsa é recusada", x.status === 401 && x.novas.length === 0);
+
+  // número não ligado
+  x = await manda("oi", "5511900000000");
+  confere("número não ligado recebe instrução para ativar", /ainda não está ligado/.test(corpoDe(x.novas[0] || {})));
+
+  V.vincular(NUM, "INV-035", "2580");
+
+  x = await manda("oi");
+  const menu = x.novas[0] || {};
+  confere("oi abre o menu com botões", menu.type === "interactive" && menu.interactive.type === "button" && /Assistente B3/.test(corpoDe(menu)), (menu.interactive && menu.interactive.action.buttons.map((b) => b.reply.title).join(" | ")) || "");
+
+  x = await manda("quanto eu tenho?");
+  const cta = x.novas[0] || {};
+  const link = cta.interactive && cta.interactive.action && cta.interactive.action.parameters && cta.interactive.action.parameters.url;
+  confere("valor pede PIN por botão com link (sem PIN na conversa)", cta.interactive && cta.interactive.type === "cta_url" && /\/pin\?t=/.test(link || ""));
+
+  x = await manda("2580");
+  confere("PIN digitado na conversa é recusado", /não digite o PIN na conversa/.test(corpoDe(x.novas[0] || {})));
+
+  const token = new URL(link).searchParams.get("t");
+  r = await fetch(`${base}/pin?t=${token}`);
+  const pag = await r.text();
+  confere("página do PIN abre", r.status === 200 && /Confirme que é você/.test(pag) && r.headers.get("content-security-policy").includes("default-src 'none'"));
+  r = await fetch(`${base}/pin`, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: `t=${token}&pin=1111` });
+  confere("PIN errado mostra tentativas restantes", /Você tem mais 2/.test(await r.text()));
+  let antes = recebidas.length;
+  r = await fetch(`${base}/pin`, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: `t=${token}&pin=2580` });
+  const fimPin = await r.text();
+  for (let i = 0; i < 30 && recebidas.length === antes; i++) await espera(100);
+  const saldo = recebidas.slice(antes).map(corpoDe).join("\n");
+  confere("PIN certo libera e o WhatsApp recebe o saldo", /PIN confirmado/.test(fimPin) && /Seu patrimônio hoje/.test(saldo), saldo.split("\n").slice(2, 4).join(" "));
+  r = await fetch(`${base}/pin`, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: `t=${token}&pin=2580` });
+  confere("link do PIN é de uso único", r.status === 410);
+
+  x = await manda("Gráfico da carteira", NUM, { botao: true });
+  const img = x.novas.find((m) => m.type === "image");
+  confere("botão Gráfico da carteira envia imagem PNG", !!img && img.image.id === "midia-1" && png && png.length > 5000, png ? `${Math.round(png.length / 1024)} KB` : "");
+  if (png) fs.writeFileSync(path.join(DADOS, "grafico.png"), png);
+
+  x = await manda("evolução desde o início");
+  confere("evolução vira gráfico de linha", x.novas.some((m) => m.type === "image") && /desde o começo/.test(x.novas.map(corpoDe).join(" ")));
+
+  x = await manda("PETR4");
+  confere("ativo pelo código", /PETR4/.test(x.novas.map(corpoDe).join(" ")) && /Quantidade/.test(x.novas.map(corpoDe).join(" ")));
+
+  x = await manda("devo vender minhas ações?");
+  confere("recusa recomendação", /Não posso recomendar/.test(x.novas.map(corpoDe).join(" ")));
+
+  x = await manda("o que é data-com?");
+  confere("dúvida geral pela assistente do site", /Data-com/.test(x.novas.map(corpoDe).join(" ")));
+
+  x = await manda("repetida", NUM, { id: "fixa" }); const n1 = x.novas.length;
+  x = await manda("repetida", NUM, { id: "fixa" });
+  confere("mensagem repetida pela Meta é ignorada", n1 >= 1 && x.novas.length === 0);
+
+  x = await manda("SAIR");
+  confere("SAIR desliga e apaga o vínculo", /desligado/.test(x.novas.map(corpoDe).join(" ")) && V.obter(NUM) === null);
+
+  const vazou = /5511987654321|987654321/.test(saida);
+  confere("número completo nunca aparece no log", !vazou);
+} catch (e) { falhas++; console.error("erro no teste:", e); }
+finally {
+  srv.kill(); meta.close();
+  console.log(`\n${n - falhas} de ${n} verificações passaram.${png ? " Gráfico salvo em " + path.join(DADOS, "grafico.png") : ""}`);
+  process.exitCode = falhas ? 1 : 0;
+}
