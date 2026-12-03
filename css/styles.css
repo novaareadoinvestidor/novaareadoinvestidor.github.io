@@ -996,21 +996,6 @@ button.edu-b3card-btn { border: 0; width: 100%; cursor: pointer; font-family: in
 .rel-bloco > summary b { display: block; font-size: 18px; }
 .rel-bloco > summary small { color: var(--ink-2); font-size: 14px; }
 .rel-corpo { padding: 0 14px 14px; }
-.ano-h { display: flex; justify-content: space-between; gap: 16px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 14px; }
-.ano-h h2 { margin: 0; font-size: 26px; }
-.ano-h p { margin: 4px 0 0; color: var(--ink-2); max-width: 620px; }
-.ano-ctl { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-.ano-row { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 2px 14px; }
-.ano-row:focus-visible { outline: 3px solid #5b9cff; outline-offset: 4px; border-radius: 12px; }
-.ano-card { flex: 0 0 min(300px, 80%); min-height: 380px; scroll-snap-align: start; border-radius: 24px; padding: 26px; color: #fff; background: radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, .22), transparent 55%), var(--c); display: flex; flex-direction: column; justify-content: flex-end; position: relative; overflow: hidden; }
-.ano-card::after { content: ""; position: absolute; width: 180px; height: 180px; border-radius: 50%; border: 26px solid rgba(255, 255, 255, .12); top: -50px; left: -60px; }
-.ano-card b { font-size: clamp(34px, 4vw, 48px); line-height: 1.05; position: relative; z-index: 1; overflow-wrap: anywhere; }
-.ano-card p { font-size: 17px; margin: 10px 0 0; position: relative; z-index: 1; }
-.ano-card.longo b { font-size: clamp(28px, 2.6vw, 34px); white-space: nowrap; }
-.ano-card b::first-letter { text-transform: uppercase; }
-.ano-n { position: absolute; top: 18px; right: 20px; font-size: 13px; opacity: .8; }
-.ano-sub { margin-top: 12px; font-size: 14px; background: rgba(255, 255, 255, .18); padding: 4px 10px; border-radius: 99px; align-self: flex-start; position: relative; z-index: 1; }
-.ano-nav { display: flex; gap: 8px; margin: 4px 0 10px; }
 @media (max-width: 1000px) { .ir-topo { grid-template-columns: 1fr; } .ir-cal { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 18px; } .ir-cal::before { display: none; } }
 @media (max-width: 560px) { .ir-cal { grid-template-columns: 1fr 1fr; } .ir-pend-item { grid-template-columns: 10px 1fr; } .ir-pend-item .btn { grid-column: 2; justify-self: start; } }
 @media (prefers-reduced-motion: reduce) { .ir-cel { animation: none; } .ir-anel circle + circle { transition: none; } }
@@ -1200,14 +1185,6 @@ button.edu-b3card-btn { border: 0; width: 100%; cursor: pointer; font-family: in
   .hb-p { font-size: 13px; padding: 2px 7px; }
 }
 
-/* Seu ano na bolsa: cartão do ativo que mais pagou (valor em destaque, ativo com logo embaixo) */
-.ano-card .ano-valor { white-space: nowrap; letter-spacing: -.02em; line-height: 1; }
-.ano-card .ano-valor small { display: block; font-size: 20px; font-weight: 600; margin-bottom: 4px; opacity: .9; letter-spacing: 0; }
-.ano-ativo { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; margin-top: 18px; padding: 10px 14px 10px 10px; background: rgba(255, 255, 255, .14); border-radius: 16px; }
-.ano-ativo strong { display: block; font-size: 18px; }
-.ano-ativo small { display: block; font-size: 14px; opacity: .85; }
-.ano-logo { position: relative; flex: none; width: 48px; height: 48px; border-radius: 12px; background: #fff; color: var(--c); display: grid; place-items: center; font-weight: 800; font-size: 16px; overflow: hidden; }
-.ano-logo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
 /* Distribuição → setor e segmento: botões por tipo de investimento */
 .mn-cls { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }

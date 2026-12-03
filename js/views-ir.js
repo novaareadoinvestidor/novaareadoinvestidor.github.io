@@ -1,5 +1,5 @@
 /* Relatórios → "Seu IR": painel do Imposto de Renda (imposto do mês, declaração em cartões, pendências,
- * calendário fiscal e ponte para o ReVar) e "Seu ano na bolsa" (retrospectiva do ano).
+ * calendário fiscal e ponte para o ReVar) (a retrospectiva do ano fica em js/views-ano.js).
  * Tudo é PRÉVIA SIMULADA com os dados de teste: o cálculo oficial é o da Receita (ReVar / programa do IRPF).
  * Referências de design: mural de inspiração (Grana, TurboTax, Wealthsimple, Taxfix, Koinly, Sharesight, Year in Monzo).
  */
@@ -122,10 +122,10 @@
       const cal = `<section class="card section"><div class="card-h"><div><h2>Calendário do IR</h2><div class="sub">De hoje até o fim do prazo da declaração</div></div></div>
         <ol class="ir-cal"><li class="hoje"><b>${U.data(M.BASE).slice(0, 5)}</b><span>Hoje</span></li>${evs.map(([d, t, s]) => `<li><b>${/^\d{4}-/.test(d) ? U.data(d).slice(0, 5) : d[0].toUpperCase() + d.slice(1) + "/" + String(ANO + 1).slice(2)}</b><span>${t}</span><small>${s}</small></li>`).join("")}</ol></section>`;
 
-      // 5. ponte para o ReVar + "Seu ano na bolsa"
+      // 5. ponte para o ReVar + "Retrospectiva"
       const ponte = `<section class="grid g2 section">
         <a class="card ir-ponte" href="https://www.gov.br/pt-br/servicos/apurar-imposto-sobre-renda-variavel" target="_blank" rel="noopener"><b>Calcular com a Receita (ReVar)</b><span>A calculadora oficial e gratuita da Receita Federal com a B3. Usa as mesmas operações e gera o DARF com Pix. ↗</span></a>
-        <a class="card ir-ponte ano" href="#/relatorios/ano"><b>Seu ano na bolsa ${ANO}</b><span>A retrospectiva do seu ano: proventos, vendas e o que ficou isento. →</span></a></section>
+        <a class="card ir-ponte ano" href="#/relatorios/ano"><b>Retrospectiva ${ANO}</b><span>Seu ano em cartões: a campeã do ano, chuva de proventos, marcos do ano e sua jornada de estudos. →</span></a></section>
         <p class="small muted" style="margin-top:12px">Prévia simulada com dados de teste. O cálculo e a declaração oficiais são feitos no ReVar e no programa da Receita; a responsabilidade pela declaração é do investidor.</p>`;
 
       return `<div class="ir-cel" id="irCel" hidden><b>Declaração pronta!</b><span>Todas as fichas foram conferidas.</span></div>${topo}${pendHtml}${decl}${cal}${ponte}`;
@@ -155,46 +155,4 @@
     },
   };
 
-  // ---------- Seu ano na bolsa (retrospectiva) ----------
-  // logo do ativo (ícones públicos da brapi); se não carregar, ficam as iniciais do código
-  const logoAtivo = (tk) => `<span class="ano-logo" aria-hidden="true"><span>${U.esc(tk.slice(0, 2))}</span><img src="https://icons.brapi.dev/icons/${encodeURIComponent(tk)}.svg" alt="" loading="lazy" onerror="this.remove()"></span>`;
-  // cartão em que o valor é o destaque e o ativo vem embaixo, com o logo
-  function cardAtivo(cor, valor, txt, tk, i, n) {
-    const m = /^R\$\s?(.*)$/.exec(valor), num = m ? m[1] : valor, nome = ((window.CATALOGO.ativos || {})[tk] || {}).nome || "";
-    return `<article class="ano-card ano-card-ativo" style="--c:${cor}"><span class="ano-n">${i + 1}/${n}</span><b class="ano-valor" style="font-size:${num.length <= 8 ? 46 : num.length === 9 ? 41 : 36}px"><small>R$</small>${U.esc(num)}</b><p>${U.esc(txt)}</p><div class="ano-ativo">${logoAtivo(tk)}<span><strong>${U.esc(tk)}</strong>${nome ? `<small>${U.esc(nome)}</small>` : ""}</span></div></article>`;
-  }
-  V._anoBolsa = {
-    html(ctx) {
-      const { id, r } = ctx, ap = apuracao(id, r);
-      const pagos = r.prov.filter((p) => p.recebido && p.data.startsWith(String(ANO)));
-      const tot = pagos.reduce((a, p) => a + p.valor, 0), isento = pagos.filter((p) => p.tp !== "JCP").reduce((a, p) => a + p.valor, 0);
-      const porTk = {}, porMes = {};
-      pagos.forEach((p) => { porTk[p.tk] = (porTk[p.tk] || 0) + p.valor; porMes[p.data.slice(0, 7)] = (porMes[p.data.slice(0, 7)] || 0) + p.valor; });
-      const top = Object.entries(porTk).sort((a, b) => b[1] - a[1])[0] || ["—", 0], mesTop = Object.entries(porMes).sort((a, b) => b[1] - a[1])[0] || ["", 0];
-      const vendasAno = ap.lista.filter((m) => m.mes.startsWith(String(ANO))), nVendas = vendasAno.reduce((a, m) => a + m.vendas.length, 0), mesesIsentos = vendasAno.filter((m) => !m.imp).length;
-      const ev = r.evol.filter((e) => e[0].startsWith(String(ANO))), cresc = ev.length > 1 ? (ev.at(-1)[1] / ev[0][1] - 1) * 100 : 0;
-      const cards = [
-        ["#06377b", `Seu ${ANO} na bolsa`, "Um resumo do ano, até " + U.data(M.BASE) + ".", ""],
-        ["#0e7c86", U.brl(tot), `em proventos recebidos em ${ANO}`, `${pagos.length} pagamentos`],
-        ["#137a43", `${tot ? U.num((isento / tot) * 100, 0) : 0}%`, "dos proventos foram isentos de IR", `${U.brl(isento)} isentos`],
-        ["#7a3db8", U.brl(top[1]), "em proventos do ativo que mais pagou no ano", "", top[1] ? top[0] : ""],
-        ["#c27c0e", mesTop[0] ? MES[+mesTop[0].slice(5) - 1] : "—", `foi o mês com mais proventos: ${U.brl(mesTop[1])}`, ""],
-        ["#9b2c5e", String(nVendas), `vendas no ano; em ${mesesIsentos} de ${vendasAno.length} meses com venda não houve imposto`, ""],
-        ["#2a6f97", `${cresc >= 0 ? "+" : ""}${U.num(cresc, 1)}%`, "foi a variação do seu patrimônio na B3 no ano, contando aportes", ""],
-      ];
-      const resumo = `Meu ${ANO} na bolsa: ${tot ? U.num((isento / tot) * 100, 0) : 0}% dos proventos isentos de IR, ${top[0]} foi o maior pagador e ${mesTop[0] ? MES[+mesTop[0].slice(5) - 1] : "—"} o mês campeão. (Área do Investidor B3, protótipo)`;
-      return `<section class="ano-h"><div><h2>Seu ano na bolsa ${ANO}</h2><p>Deslize para o lado. Os valores ficam só com você: o botão de compartilhar copia um resumo sem valores em reais.</p></div>
-          <div class="ano-ctl"><button type="button" class="btn sm" data-copy-ano="${U.esc(resumo)}">Copiar resumo para compartilhar</button></div></section>
-        <div class="ano-row" tabindex="0" aria-label="Cartões da retrospectiva">${cards.map(([cor, big, txt, sub, ativo], i) => ativo ? cardAtivo(cor, big, txt, ativo, i, cards.length) : `<article class="ano-card${String(big).length > 9 && /^R\$/.test(big) ? " longo" : ""}" style="--c:${cor}"><span class="ano-n">${i + 1}/${cards.length}</span><b>${U.esc(big)}</b><p>${U.esc(txt)}</p>${sub ? `<span class="ano-sub">${U.esc(sub)}</span>` : ""}</article>`).join("")}</div>
-        <div class="ano-nav"><button type="button" class="btn sm" data-ano="-1" aria-label="Cartão anterior">←</button><button type="button" class="btn sm" data-ano="1" aria-label="Próximo cartão">→</button></div>
-        <p class="small muted">Prévia com dados de teste, de 1º de janeiro até ${U.data(M.BASE)}.</p>`;
-    },
-    after() {
-      const row = document.querySelector(".ano-row");
-      document.querySelectorAll("[data-ano]").forEach((b) => b.addEventListener("click", () => row && row.scrollBy({ left: +b.dataset.ano * (row.clientWidth * 0.8), behavior: "smooth" })));
-      if (row) row.addEventListener("keydown", (e) => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); row.scrollBy({ left: (e.key === "ArrowRight" ? 1 : -1) * row.clientWidth * 0.8, behavior: "smooth" }); } });
-      const c = document.querySelector("[data-copy-ano]");
-      if (c) c.addEventListener("click", async () => { try { await navigator.clipboard.writeText(c.dataset.copyAno); U.toast("Resumo copiado"); } catch (e) { U.toast("Não foi possível copiar"); } });
-    },
-  };
 })(window.VIEWS);

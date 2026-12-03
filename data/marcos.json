@@ -1,0 +1,102 @@
+{
+  "_como_editar": "Cada marco tem: id (sem espaço), nome (aparece no botão), data (AAAA-MM-DD), chamada (frase do topo do cartão) e as frases para quando a carteira subiu (ganhou), caiu (perdeu) ou ficou quase igual (empatou). janela = quantos dias úteis depois do marco a comparação vai (se não tiver, usa janelaPadrao). Regra: falar só da data. Nada de nomes de políticos, partidos ou frases que tomem lado.",
+  "aviso": "Correlação não é causa, mas a zoeira é grátis.",
+  "janelaPadrao": 5,
+  "frasesPadrao": {
+    "ganhou": "A carteira pegou o embalo e subiu.",
+    "perdeu": "A carteira tropeçou, mas levanta. Sempre levanta.",
+    "empatou": "A carteira nem piscou. Zen total."
+  },
+  "marcos": [
+    {
+      "id": "primeiro-pregao",
+      "nome": "Primeiro pregão do ano",
+      "data": "2026-01-02",
+      "chamada": "No primeiro pregão de 2026, minha carteira fez isso:",
+      "ganhou": "Ano novo, carteira nova: começou com o pé direito.",
+      "perdeu": "Ano novo, mesma carteira de ressaca do Réveillon.",
+      "empatou": "Ainda estava digerindo a ceia."
+    },
+    {
+      "id": "copom-jan",
+      "nome": "Copom de janeiro",
+      "data": "2026-01-28",
+      "chamada": "Depois da decisão de juros de janeiro, minha carteira fez isso:",
+      "ganhou": "O Copom falou e a minha carteira ouviu: só alegria.",
+      "perdeu": "O Copom falou e a minha carteira levou para o lado pessoal.",
+      "empatou": "O Copom falou e a carteira respondeu: ok, anotado."
+    },
+    {
+      "id": "carnaval",
+      "nome": "Carnaval",
+      "data": "2026-02-17",
+      "chamada": "Depois do Carnaval, minha carteira fez isso:",
+      "ganhou": "Voltou do bloquinho com mais energia do que eu.",
+      "perdeu": "Também ficou de ressaca na Quarta-feira de Cinzas.",
+      "empatou": "Passou o Carnaval em casa vendo série."
+    },
+    {
+      "id": "copom-jun",
+      "nome": "Copom de junho",
+      "data": "2026-06-17",
+      "chamada": "Depois da decisão de juros de junho, minha carteira fez isso:",
+      "ganhou": "Juros na mesa e a carteira dançando quadrilha.",
+      "perdeu": "Juros na mesa e a carteira pulou a fogueira errado.",
+      "empatou": "Ficou só olhando a quadrilha de longe."
+    },
+    {
+      "id": "copa-estreia",
+      "nome": "Estreia do Brasil na Copa",
+      "data": "2026-06-13",
+      "chamada": "Depois da estreia do Brasil na Copa, minha carteira fez isso:",
+      "ganhou": "Golaço! Entrou em campo e saiu aplaudida.",
+      "perdeu": "Tomou um gol logo na estreia. Mas ainda tem jogo.",
+      "empatou": "Zero a zero. Pelo menos não perdeu."
+    },
+    {
+      "id": "semestre",
+      "nome": "Virada do semestre",
+      "data": "2026-07-01",
+      "chamada": "Na virada para o segundo semestre, minha carteira fez isso:",
+      "ganhou": "Voltou do intervalo pilhada para o segundo tempo.",
+      "perdeu": "Voltou do intervalo meio devagar. O segundo tempo é longo.",
+      "empatou": "Ainda está no vestiário amarrando a chuteira."
+    },
+    {
+      "id": "eleicao-1t",
+      "nome": "Eleições: 1º turno",
+      "data": "2026-10-04",
+      "chamada": "Depois do 1º turno das eleições, minha carteira fez isso:",
+      "ganhou": "Apertou o CONFIRMA e subiu.",
+      "perdeu": "Apertou o CORRIGE e desceu.",
+      "empatou": "Votou em branco: ficou onde estava."
+    },
+    {
+      "id": "eleicao-2t",
+      "nome": "Eleições: 2º turno",
+      "data": "2026-10-25",
+      "chamada": "Depois do 2º turno das eleições, minha carteira fez isso:",
+      "ganhou": "Urna fechada, carteira aberta para cima.",
+      "perdeu": "Urna fechada e a carteira pediu recontagem.",
+      "empatou": "Apuração encerrada e a carteira nem se mexeu."
+    },
+    {
+      "id": "copom-nov",
+      "nome": "Copom de novembro",
+      "data": "2026-11-04",
+      "chamada": "Depois da decisão de juros de novembro, minha carteira fez isso:",
+      "ganhou": "Reta final do ano e a carteira acelerando.",
+      "perdeu": "Reta final do ano e a carteira pisou no freio.",
+      "empatou": "Reta final do ano e a carteira no piloto automático."
+    },
+    {
+      "id": "black-friday",
+      "nome": "Black Friday",
+      "data": "2026-11-27",
+      "chamada": "Depois da Black Friday, minha carteira fez isso:",
+      "ganhou": "A única coisa que não entrou em promoção foi a minha carteira.",
+      "perdeu": "A carteira também entrou na promoção. Leve 2, pague 1.",
+      "empatou": "Olhou as ofertas e não comprou nada."
+    }
+  ]
+}

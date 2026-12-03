@@ -86,9 +86,9 @@
   V.relatorios = {
     html(ctx) {
       const { id, r, params } = ctx, aba0 = params[0] || "";
-      // Nova estrutura: "Seu IR" (painel) · "Seu ano na bolsa" · "Tabelas e downloads" (as tabelas antigas, em blocos que abrem e fecham).
+      // Nova estrutura: "Seu IR" (painel) · "Retrospectiva" · "Tabelas e downloads" (as tabelas antigas, em blocos que abrem e fecham).
       // As rotas antigas (#/relatorios/movimentacoes, /planilha, /proventos, /informes) continuam valendo e abrem o bloco certo.
-      const abas = [["", "Seu IR"], ["ano", "Seu ano na bolsa"], ["tabelas", "Tabelas e downloads"]];
+      const abas = [["", "Seu IR"], ["ano", "Retrospectiva"], ["tabelas", "Tabelas e downloads"]];
       const BLOCOS = [["posicao", "Posição consolidada", "Cada investimento, quantidade e valor, em todas as contas"], ["movimentacoes", "Extrato", "Compras, vendas, aplicações, resgates e proventos creditados"], ["proventos", "Proventos", "Pagos e anunciados"], ["informes", "Informes e prévia do IR", "Isentos, JCP e bens e direitos do ano"], ["planilha", "Planilha Excel completa", "Escolha o período e o que entra; cada parte vira uma aba"]];
       const titulo = `<div class="page-head"><div><h1>Relatórios e IR</h1><p>Seu imposto de renda sem susto, e todos os números em tabela para baixar</p></div></div>`;
       if (!aba0) return titulo + V._sub("relatorios", "", abas) + V._ir.html(ctx);
