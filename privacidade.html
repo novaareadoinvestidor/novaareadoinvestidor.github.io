@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Política de privacidade · Emília (protótipo acadêmico)</title>
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #14213d; background: #f4f6fa; line-height: 1.6; }
+    main { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; }
+    .card { background: #fff; border: 1px solid #e3e8f0; border-radius: 14px; padding: 28px 24px; }
+    h1 { font-size: 26px; margin: 0 0 6px; color: #06377b; }
+    h2 { font-size: 18px; margin: 26px 0 6px; color: #06377b; }
+    p, li { color: #44526b; }
+    .aviso { background: #fff6e5; border-left: 4px solid #c27c0e; padding: 10px 14px; border-radius: 8px; }
+    small { color: #6b7890; }
+  </style>
+</head>
+<body>
+<main><div class="card">
+  <h1>Política de privacidade</h1>
+  <p><small>Emília, assistente da Área do Investidor (protótipo) · atualizada em 3 de dezembro de 2026</small></p>
+
+  <p class="aviso">Este é um <b>protótipo acadêmico</b> do squad Satoshis, da Link School of Business, feito para o case com a B3. Ele <b>não é um serviço oficial da B3</b>. Todas as carteiras mostradas são <b>dados fictícios</b> de teste.</p>
+
+  <h2>Quem somos</h2>
+  <p>Estudantes da Link School of Business que desenvolveram a Emília, uma assistente que explica a carteira de investimentos em linguagem simples, no site, no app e no WhatsApp.</p>
+
+  <h2>Quais dados tratamos</h2>
+  <ul>
+    <li><b>Número de WhatsApp:</b> usado só para responder a quem fala com a Emília. Guardamos o número transformado em um código (hash) que não permite recuperar o número original.</li>
+    <li><b>PIN de 4 dígitos:</b> guardado de forma criptografada (scrypt). Nunca é digitado nem salvo na conversa.</li>
+    <li><b>Mensagens:</b> lidas para gerar a resposta e não ficam armazenadas pelo protótipo. Os registros técnicos mostram só os 4 últimos dígitos do número.</li>
+    <li><b>Carteira:</b> o protótipo usa apenas carteiras fictícias. Não acessamos dados reais de investimento, CPF, senhas ou contas bancárias.</li>
+  </ul>
+
+  <h2>Para que usamos</h2>
+  <p>Exclusivamente para demonstrar o funcionamento da assistente na avaliação acadêmica. Não usamos os dados para publicidade e não vendemos nem cedemos dados a terceiros.</p>
+
+  <h2>Com quem os dados passam</h2>
+  <ul>
+    <li><b>Meta (WhatsApp Business Platform):</b> entrega as mensagens entre você e a Emília.</li>
+    <li><b>Render:</b> hospeda o servidor do protótipo.</li>
+    <li><b>Anthropic (opcional):</b> quando a inteligência artificial está ligada, recebe só a pergunta e um resumo da carteira fictícia, sem número de telefone, nome ou CPF.</li>
+  </ul>
+
+  <h2>Por quanto tempo</h2>
+  <p>O vínculo do número com o investidor de teste fica guardado apenas durante o período de demonstração do projeto e é apagado ao final dele, ou antes, se você pedir.</p>
+
+  <h2 id="exclusao">Como apagar seus dados</h2>
+  <p>Envie <b>SAIR</b> para a Emília no WhatsApp. O vínculo do seu número é apagado na hora e você deixa de receber mensagens. Você também pode pedir a exclusão abrindo uma solicitação no repositório público do projeto: <a href="https://github.com/nicolasmendes639/B3-Prototipo-/issues">github.com/nicolasmendes639/B3-Prototipo-/issues</a>.</p>
+
+  <h2>Seus direitos (LGPD)</h2>
+  <p>Você pode pedir acesso, correção ou exclusão dos seus dados e revogar o consentimento a qualquer momento, nos termos da Lei nº 13.709/2018.</p>
+
+  <h2>Segurança</h2>
+  <p>A conexão é criptografada (HTTPS), cada mensagem recebida tem a assinatura da Meta conferida, os valores só aparecem depois do PIN e três tentativas erradas bloqueiam o acesso por 15 minutos. A Emília nunca pede senha, CPF ou código por mensagem.</p>
+</div></main>
+</body>
+</html>
