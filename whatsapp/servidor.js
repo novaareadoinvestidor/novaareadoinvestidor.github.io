@@ -186,7 +186,11 @@ servidor.listen(PORTA, () => log(`Emília (WhatsApp) ouvindo na porta ${PORTA} �
 async function prepararNumero() {
   if (!CONFIGURADO || E.WA_PREPARAR === "nao" || !/^https:/.test(E.GRAPH_URL || "https:")) return;
   try {
-    if (E.WA_WABA_ID) { await Meta.assinarConta(E.WA_WABA_ID); log("conta do WhatsApp assinada no webhook"); }
+    // aceita mais de um ID separado por vírgula (a Meta separa conta do WhatsApp e conta de mensagens)
+    for (const id of String(E.WA_WABA_ID || "").split(",").map((x) => x.trim()).filter(Boolean)) {
+      try { await Meta.assinarConta(id); log("conta assinada no webhook:", id); }
+      catch (e) { log("não deu para assinar a conta", id, "·", e.message); }
+    }
   } catch (e) { log("não deu para assinar a conta:", e.message); }
   try {
     let s = await Meta.situacaoNumero();
