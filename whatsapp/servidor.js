@@ -164,6 +164,10 @@ const servidor = http.createServer(async (req, res) => {
       const dados = JSON.parse(bruto.toString("utf8"));
       for (const ent of dados.entry || []) for (const ch of ent.changes || []) for (const m of (ch.value && ch.value.messages) || [])
         tratarMensagem(m).catch((e) => log("erro na mensagem:", e.message));
+      // status de entrega das mensagens enviadas (ajuda a descobrir por que algo não chegou)
+      for (const ent of dados.entry || []) for (const ch of ent.changes || []) for (const st of (ch.value && ch.value.statuses) || [])
+        log("status", st.status, V.mascarar(st.recipient_id || ""), (st.errors || []).map((e) => `erro ${e.code}: ${e.title}${e.error_data && e.error_data.details ? " · " + e.error_data.details : ""}`).join(" | "));
+      log("webhook recebido:", (dados.entry || []).flatMap((e) => (e.changes || []).map((c) => c.field)).join(","));
       return;
     }
     if (url.pathname === "/pin") {
