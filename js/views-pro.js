@@ -29,7 +29,7 @@
     { id: "evol", t: "Evolução do patrimônio", d: "Progresso da evolução financeira com gráficos comparativos e análise completa do seu histórico.", b: "Acompanhar patrimônio", u: "#/inicio" },
     { id: "radar", t: "Radar de proventos", d: "Detalhes de proventos futuros e comparação de rendimentos dos ativos para decisões mais estratégicas.", b: "Abrir radar", u: "#/proventos" },
     { id: "cal", t: "Calendário de proventos", d: "Consulta simples das datas de pagamentos e valores previstos para seus ativos.", b: "Acessar calendário", u: "#/proventos/calendario" },
-    { id: "wa", t: "Assistente no WhatsApp", d: "Tire dúvidas da carteira, peça gráficos e receba alertas de proventos e eventos, sem precisar entrar no site.", b: "Ativar no WhatsApp", u: "#/pro/whatsapp", novo: true },
+    { id: "wa", t: "Emília no WhatsApp", d: "Tire dúvidas da carteira, peça gráficos e receba alertas de proventos e eventos, sem precisar entrar no site.", b: "Ativar no WhatsApp", u: "#/pro/whatsapp", novo: true },
     { id: "bolsa", t: "Bolsa", d: "Cotações de ativos listados na B3 em tempo real e criação de listas com ativos favoritos.", b: "Em breve", u: "", app: true },
   ];
 
@@ -86,7 +86,7 @@
     ];
     return `${topoPro("Insights da carteira com IA", "Diagnóstico calculado com os seus dados. Explica a carteira, não recomenda compra ou venda.")}
       <div class="grid g3 pro-ins-grid">${lista.join("")}</div>
-      <p class="small muted">Dados de referência com D+2. Para conversar sobre qualquer insight, use “Perguntar à IA” ou o Assistente B3 no WhatsApp.</p>`;
+      <p class="small muted">Dados de referência com D+2. Para conversar sobre qualquer insight, use “Perguntar à IA” ou a Emília no WhatsApp.</p>`;
   }
 
   // ---------------------------------------------------------------- análise de ativos
@@ -148,12 +148,12 @@
   function painelAtivacao() {
     const passos = ["Número", "Código", "PIN", "Alertas"];
     const barra = `<ol class="wa-passos">${passos.map((p, i) => `<li class="${cfg.ativo || i < cfg.etapa ? "feito" : i === cfg.etapa ? "agora" : ""}"><span>${i + 1}</span>${p}</li>`).join("")}</ol>`;
-    if (cfg.ativo) return `<div class="card wa-cfg"><div class="wa-ok">${IC.escudo}<div><b>Assistente ativo no ${mascara(cfg.numero)}</b><small class="muted">Número verificado · valores protegidos por PIN · você cancela respondendo SAIR</small></div></div>
+    if (cfg.ativo) return `<div class="card wa-cfg"><div class="wa-ok">${IC.escudo}<div><b>Emília ativa no ${mascara(cfg.numero)}</b><small class="muted">Número verificado · valores protegidos por PIN · você cancela respondendo SAIR</small></div></div>
       <h3>Alertas que você recebe</h3><div class="wa-alertas">${ALERTAS.map(([k, n]) => `<label class="wa-sw"><input type="checkbox" data-al="${k}" ${cfg.alertas[k] ? "checked" : ""}><span>${n}</span></label>`).join("")}</div>
       <h3>Simular um alerta</h3><p class="small muted">Na versão real, a B3 envia estes avisos sozinha, na hora certa.</p>
       <div class="wa-sim">${[["prov", "Provento confirmado"], ["datacom", "Data-com amanhã"], ["semana", "Resumo da semana"], ["var", "Variação forte"], ["venc", "Vencimento"], ["ir", "Imposto de Renda"]].map(([k, n]) => `<button class="btn sm" data-sim="${k}">${n}</button>`).join("")}</div>
       <h3>Experimente perguntar</h3><div class="wa-sim">${["Quanto rendeu este mês?", "Me manda o gráfico da carteira", "Evolução desde o início", "Quando cai o próximo provento?", "O que é data-com?", "Devo vender minhas ações?"].map((q) => `<button class="btn sm ghost" data-wa="${q}">${q}</button>`).join("")}</div>
-      <div class="wa-rodape"><button class="btn sm" id="waLimpar">Limpar conversa</button><button class="btn sm danger" id="waDesligar">Desligar assistente</button></div></div>`;
+      <div class="wa-rodape"><button class="btn sm" id="waLimpar">Limpar conversa</button><button class="btn sm danger" id="waDesligar">Desligar a Emília</button></div></div>`;
     const corpo = [
       `<h3>Qual é o seu celular com WhatsApp?</h3><p class="small muted">Use um número seu. Ele fica vinculado ao seu CPF na Área do Investidor.</p>
         <label class="wa-campo"><span>Celular</span><input id="waNum" inputmode="numeric" placeholder="(11) 9 9999-9999" value="${mascara(cfg.numero)}" autocomplete="tel"></label>
@@ -168,21 +168,21 @@
         <div class="wa-rodape"><button class="btn primary" id="waPinOk">Salvar PIN</button></div>`,
       `<h3>Quais alertas você quer receber?</h3><p class="small muted">Dá para mudar depois.</p>
         <div class="wa-alertas">${ALERTAS.map(([k, n]) => `<label class="wa-sw"><input type="checkbox" data-al="${k}" ${cfg.alertas[k] ? "checked" : ""}><span>${n}</span></label>`).join("")}</div>
-        <div class="wa-rodape"><button class="btn primary" id="waAtivar">Ativar assistente</button></div>`,
+        <div class="wa-rodape"><button class="btn primary" id="waAtivar">Ativar a Emília</button></div>`,
     ][cfg.etapa];
     return `<div class="card wa-cfg">${barra}${corpo}<p class="small muted wa-seg">${IC.cadeado} A B3 nunca pede senha, CPF ou código por mensagem.</p></div>`;
   }
 
   function whatsapp() {
-    return `${topoPro("Assistente B3 no WhatsApp", "Dúvidas rápidas sobre a sua carteira, gráficos e alertas, sem precisar fazer login. Funciona de verdade nesta demonstração.")}
+    return `${topoPro("Emília no WhatsApp", "Dúvidas rápidas sobre a sua carteira, gráficos e alertas, sem precisar fazer login. Funciona de verdade nesta demonstração.")}
       <div class="wa-grid">
         <div class="wa-cel" aria-label="Simulação do WhatsApp no celular">
-          <div class="wa-topo"><span class="wa-av"><img src="assets/b3-logo.png" alt=""></span><div><b>B3 Investidor <span class="wa-verif" title="Conta comercial oficial">✓</span></b><small>${cfg.ativo ? "online" : "conta comercial oficial"}</small></div></div>
+          <div class="wa-topo"><span class="wa-av"><img src="assets/b3-logo.png" alt=""></span><div><b>Emília · B3 <span class="wa-verif" title="Conta comercial oficial">✓</span></b><small>${cfg.ativo ? "online" : "conta comercial oficial"}</small></div></div>
           <div class="wa-msgs" id="waMsgs" aria-live="polite"></div>
           <div class="wa-flow" id="waFlow" hidden><form class="wa-flow-c" id="waFlowF"><b>Confirme que é você</b><small>B3 Investidor · formulário protegido</small>
             <input id="waFlowPin" type="password" inputmode="numeric" maxlength="4" placeholder="PIN de 4 dígitos" autocomplete="off" aria-label="PIN de 4 dígitos"><span class="wa-flow-e" id="waFlowE" role="alert"></span>
             <div class="wa-flow-b"><button type="button" id="waFlowX">Cancelar</button><button class="ok">Confirmar</button></div><small>O PIN não fica salvo na conversa.</small></form></div>
-          <form class="wa-form" id="waForm"><input id="waIn" autocomplete="off" placeholder="${cfg.ativo ? "Mensagem" : "Ative o assistente ao lado para conversar"}" ${cfg.ativo ? "" : "disabled"} aria-label="Mensagem para o Assistente B3"><button aria-label="Enviar" ${cfg.ativo ? "" : "disabled"}>${svg('<path d="M4 12 20 4l-4 16-4-7z"/>', 18)}</button></form>
+          <form class="wa-form" id="waForm"><input id="waIn" autocomplete="off" placeholder="${cfg.ativo ? "Mensagem" : "Ative a Emília ao lado para conversar"}" ${cfg.ativo ? "" : "disabled"} aria-label="Mensagem para a Emília"><button aria-label="Enviar" ${cfg.ativo ? "" : "disabled"}>${svg('<path d="M4 12 20 4l-4 16-4-7z"/>', 18)}</button></form>
         </div>
         <div class="wa-lado">${painelAtivacao()}
           <details class="card wa-como"><summary><b>Como funciona por trás</b> (para o time da B3)</summary>
@@ -239,7 +239,7 @@
     };
     if ($("#waAtivar")) $("#waAtivar").onclick = () => {
       cfg.ativo = true; salvar(); re();
-      setTimeout(() => botFala({ texto: `Pronto! O *Assistente B3* está ativo neste número.\n\nPergunte sobre sua carteira quando quiser, sem login. Para ver valores eu peço o seu PIN.\n\n${MENU}`, botoes: BOTOES_MENU }), 400);
+      setTimeout(() => botFala({ texto: `Pronto! A *Emília* está ativa neste número.\n\nPergunte sobre sua carteira quando quiser, sem login. Para ver valores eu peço o seu PIN.\n\n${MENU}`, botoes: BOTOES_MENU }), 400);
     };
     if ($("#waLimpar")) $("#waLimpar").onclick = () => { hist = []; salvar(); desenharConversa(); };
     if ($("#waDesligar")) $("#waDesligar").onclick = () => eu("SAIR");

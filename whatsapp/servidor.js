@@ -1,4 +1,4 @@
-// Assistente B3 no WhatsApp: servidor do webhook da WhatsApp Cloud API (Meta).
+// Emília (assistente da B3) no WhatsApp: servidor do webhook da WhatsApp Cloud API (Meta).
 //
 //   GET  /webhook  confirmação do webhook pela Meta (hub.verify_token)
 //   POST /webhook  mensagens recebidas (assinatura X-Hub-Signature-256 conferida com WA_APP_SECRET)
@@ -38,7 +38,7 @@ if (E.ANTHROPIC_API_KEY) {
   const { default: Anthropic } = await import("@anthropic-ai/sdk");
   const cliente = new Anthropic();
   const MODELO = E.WA_MODEL || "claude-haiku-5-5";
-  const SISTEMA = `Você é o Assistente B3 no WhatsApp, da Área do Investidor da B3 (protótipo com dados fictícios).
+  const SISTEMA = `Você é a Emília, assistente da Área do Investidor da B3 no WhatsApp (protótipo com dados fictícios).
 Responda em português do Brasil, curto (até 80 palavras), simples, sem tabelas e sem markdown além de *negrito*.
 Use só os números do <contexto>. Nunca invente valores. Se não souber, diga que não sabe.
 Nunca recomende comprar, vender ou manter um investimento. Nunca peça senha, CPF ou código.`;
@@ -102,7 +102,7 @@ async function tratarMensagem(m) {
   if (!txt) return Meta.texto(numero, "Por enquanto eu entendo só mensagens de texto. Escreva *menu* para ver as opções.");
   if (passouLimite(numero)) return log("limite de mensagens", V.mascarar(numero));
   const v = V.obter(numero);
-  if (!v) return Meta.texto(numero, `Este número ainda não está ligado a uma conta da Área do Investidor.\n\nPara ativar, entre na Área do Investidor, abra *B3 Pro › Assistente no WhatsApp* e siga os passos: ${SITE}#/pro/whatsapp\n\nA B3 nunca pede senha, CPF ou código por mensagem.`);
+  if (!v) return Meta.texto(numero, `Este número ainda não está ligado a uma conta da Área do Investidor.\n\nPara ativar, entre na Área do Investidor, abra *B3 Pro › Emília no WhatsApp* e siga os passos: ${SITE}#/pro/whatsapp\n\nA B3 nunca pede senha, CPF ou código por mensagem.`);
   const r = await naFila(async () => { nucleo.usar(v.inv); return W.responder(String(txt).slice(0, 500), contexto(numero, v)); });
   log("respondido", V.mascarar(numero), r.pedirPin ? "(pediu PIN)" : r.img ? "(gráfico)" : "");
   await enviar(numero, r);
@@ -111,9 +111,9 @@ async function tratarMensagem(m) {
 // ---------------------------------------------------------------- página do PIN
 const pagina = (titulo, corpo) => `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${titulo}</title>
 <style>body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#f4f6fa;color:#14213d;display:grid;place-items:center;min-height:100vh}main{background:#fff;border-radius:18px;padding:28px 24px;max-width:360px;width:calc(100% - 32px);box-shadow:0 8px 30px rgba(16,32,64,.1);text-align:center}h1{font-size:20px;margin:6px 0 8px}p{color:#44526b;font-size:15px}input{width:100%;box-sizing:border-box;height:56px;font-size:28px;letter-spacing:.5em;text-align:center;border:1px solid #cbd3df;border-radius:12px;margin:12px 0}button{width:100%;height:50px;border:0;border-radius:25px;background:#06377b;color:#fff;font-size:17px;font-weight:600}.erro{color:#b3261e}.marca{font-weight:800;color:#06377b;letter-spacing:.04em}small{display:block;margin-top:14px;color:#6b7890}</style></head><body><main><div class="marca">[B]³ Área do Investidor</div>${corpo}</main></body></html>`;
-const formPin = (t, erro) => pagina("Confirme seu PIN", `<h1>Confirme que é você</h1><p>Digite o PIN de 4 dígitos que você criou ao ativar o Assistente B3 no WhatsApp.</p>${erro ? `<p class="erro" role="alert">${erro}</p>` : ""}
+const formPin = (t, erro) => pagina("Confirme seu PIN", `<h1>Confirme que é você</h1><p>Digite o PIN de 4 dígitos que você criou ao ativar a Emília no WhatsApp.</p>${erro ? `<p class="erro" role="alert">${erro}</p>` : ""}
 <form method="post" action="/pin" autocomplete="off"><input type="hidden" name="t" value="${t}"><input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autofocus aria-label="PIN de 4 dígitos"><button>Confirmar</button></form><small>O PIN não fica salvo na conversa. A B3 nunca pede seu PIN por mensagem.</small>`);
-const fim = (msg) => pagina("Assistente B3", `<h1>${msg}</h1><p>Pode voltar para o WhatsApp.</p>`);
+const fim = (msg) => pagina("Emília · B3", `<h1>${msg}</h1><p>Pode voltar para o WhatsApp.</p>`);
 
 async function tratarPin(req, res, corpo) {
   const p = new URLSearchParams(corpo), t = p.get("t") || "", pin = p.get("pin") || "", tok = tokensPin.get(t);
@@ -175,5 +175,5 @@ const servidor = http.createServer(async (req, res) => {
   } catch (e) { log("erro:", e.message); if (!res.headersSent) responder(res, 500, "erro", "text/plain"); }
 });
 
-servidor.listen(PORTA, () => log(`Assistente B3 no WhatsApp ouvindo na porta ${PORTA} · ${CONFIGURADO ? "Meta configurada" : "aguardando as chaves da Meta"} · IA ${ia ? "ligada" : "desligada (respostas prontas)"}`));
+servidor.listen(PORTA, () => log(`Emília (WhatsApp) ouvindo na porta ${PORTA} · ${CONFIGURADO ? "Meta configurada" : "aguardando as chaves da Meta"} · IA ${ia ? "ligada" : "desligada (respostas prontas)"}`));
 export default servidor;

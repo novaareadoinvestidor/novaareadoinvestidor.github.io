@@ -88,7 +88,7 @@ window.CHAT = (function () {
     if (has(t, "ocultar", "esconder")) return "Toque no ícone de olho no topo para ocultar todos os valores. Útil em lugares públicos.";
     if (has(t, "comprar", "vender", "devo", "recomenda", "vale a pena", "investir em")) return "Não posso recomendar compra ou venda de ativos específicos. Posso explicar como um investimento funciona, mostrar seus números ou indicar um conteúdo para você decidir com mais segurança.\n[[ir:aprender]]";
     if (has(t, "como usar", "ajuda", "tour", "tutorial", "nao sei", "passo a passo")) return "Posso te guiar pela tela, passo a passo. Quer começar pelo tour de primeiros passos?\n[[tour:primeiros-passos]]";
-    if (has(t, "oi", "ola", "bom dia", "boa tarde", "boa noite")) return `Olá! Sou a assistente da sua Área do Investidor. Posso explicar seus números, tirar dúvidas e te guiar pelo site. Seu saldo hoje é ${brl(x.saldo_total)}.`;
+    if (has(t, "oi", "ola", "bom dia", "boa tarde", "boa noite")) return `Olá! Eu sou a Emília, a assistente da sua Área do Investidor. Posso explicar seus números, tirar dúvidas e te guiar pelo site. Seu saldo hoje é ${brl(x.saldo_total)}.`;
     return "Ainda não sei responder isso no modo demonstração 😅. Experimente perguntar sobre seu saldo, quanto ganhou, proventos, data-com, gráficos ou como usar o site.\n[[tour:primeiros-passos]]";
   }
 
@@ -142,9 +142,9 @@ window.CHAT = (function () {
   }
 
   function montar() {
-    painel.innerHTML = `<div class="ai-head"><div class="av" aria-hidden="true">✦</div><div><b>Assistente B3</b><small id="aiModo"><i></i>verificando…</small></div><button class="icon-btn x" id="aiLimpar" title="Nova conversa" aria-label="Nova conversa" style="width:36px;height:36px;font-size:15px">↺</button><button class="icon-btn" id="aiX" aria-label="Fechar assistente" style="width:36px;height:36px;font-size:15px">✕</button></div>
+    painel.innerHTML = `<div class="ai-head"><div class="av" aria-hidden="true">✦</div><div><b>Emília</b><small id="aiModo"><i></i>verificando…</small></div><button class="icon-btn x" id="aiLimpar" title="Nova conversa" aria-label="Nova conversa" style="width:36px;height:36px;font-size:15px">↺</button><button class="icon-btn" id="aiX" aria-label="Fechar assistente" style="width:36px;height:36px;font-size:15px">✕</button></div>
       <div class="ai-msgs" id="aiMsgs" aria-live="polite"></div><div class="ai-sugs" id="aiSugs"></div>
-      <form class="ai-form" id="aiForm"><input id="aiIn" placeholder="Pergunte sobre sua carteira ou o site…" aria-label="Mensagem para a assistente" autocomplete="off"><button aria-label="Enviar">➤</button></form>
+      <form class="ai-form" id="aiForm"><input id="aiIn" placeholder="Pergunte sobre sua carteira ou o site…" aria-label="Mensagem para a Emília" autocomplete="off"><button aria-label="Enviar">➤</button></form>
       <div class="ai-foot">A assistente explica e guia — não recomenda investimentos.</div>`;
     document.getElementById("aiX").onclick = fechar;
     document.getElementById("aiLimpar").onclick = () => { hist = []; U.store.set("chat:hist", hist); boasVindas(); };
@@ -155,7 +155,7 @@ window.CHAT = (function () {
   function rotuloModo(modelo) { const el = document.getElementById("aiModo"); if (el) el.innerHTML = modo === "ia" ? `<i></i>IA ativa · modo híbrido` : `<i style="background:#f59e0b"></i>Modo demonstração (respostas locais)`; }
   function boasVindas() {
     const x = contexto();
-    hist = [{ role: "assistant", content: `Oi! Eu sou a assistente da sua Área do Investidor ✦\n\nPosso explicar seus números enquanto você navega — a tela continua aberta ao lado. Hoje seu saldo é ${U.brl(x.saldo_total, true)} e nos últimos 30 dias você ${x.ganho_30d >= 0 ? "ganhou" : "perdeu"} ${U.brl(Math.abs(x.ganho_30d), true)}.\n\nPergunte o que quiser ou escolha uma sugestão abaixo.` }];
+    hist = [{ role: "assistant", content: `Oi! Eu sou a Emília, a assistente da sua Área do Investidor ✦\n\nPosso explicar seus números enquanto você navega — a tela continua aberta ao lado. Hoje seu saldo é ${U.brl(x.saldo_total, true)} e nos últimos 30 dias você ${x.ganho_30d >= 0 ? "ganhou" : "perdeu"} ${U.brl(Math.abs(x.ganho_30d), true)}.\n\nPergunte o que quiser ou escolha uma sugestão abaixo.` }];
     U.store.set("chat:hist", hist); desenhar();
   }
   function abrir(pergunta) {

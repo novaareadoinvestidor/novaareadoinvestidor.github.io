@@ -76,7 +76,7 @@ try {
 
   x = await manda("oi");
   const menu = x.novas[0] || {};
-  confere("oi abre o menu com botões", menu.type === "interactive" && menu.interactive.type === "button" && /Assistente B3/.test(corpoDe(menu)), (menu.interactive && menu.interactive.action.buttons.map((b) => b.reply.title).join(" | ")) || "");
+  confere("oi abre o menu com botões", menu.type === "interactive" && menu.interactive.type === "button" && /Emília/.test(corpoDe(menu)), (menu.interactive && menu.interactive.action.buttons.map((b) => b.reply.title).join(" | ")) || "");
 
   x = await manda("quanto eu tenho?");
   const cta = x.novas[0] || {};
@@ -123,7 +123,7 @@ try {
   confere("mensagem repetida pela Meta é ignorada", n1 >= 1 && x.novas.length === 0);
 
   x = await manda("SAIR");
-  confere("SAIR desliga e apaga o vínculo", /desligado/.test(x.novas.map(corpoDe).join(" ")) && V.obter(NUM) === null);
+  confere("SAIR desliga e apaga o vínculo", /desligad[oa]/.test(x.novas.map(corpoDe).join(" ")) && V.obter(NUM) === null);
 
   const vazou = /5511987654321|987654321/.test(saida);
   confere("número completo nunca aparece no log", !vazou);

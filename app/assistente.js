@@ -194,7 +194,7 @@ window.CHAT = (function () {
   function montar() {
     const grande = U.store.get("app:chatGrande", false);
     painel.classList.toggle("grande", grande);
-    painel.innerHTML = `<div class="ai-head"><div class="av" aria-hidden="true">${IC.brilho}</div><div class="ai-head-t"><b>Assistente B3</b><small id="aiModo"><i></i>verificando…</small></div>
+    painel.innerHTML = `<div class="ai-head"><div class="av" aria-hidden="true">${IC.brilho}</div><div class="ai-head-t"><b>Emília</b><small id="aiModo"><i></i>verificando…</small></div>
         <button type="button" class="ai-hb" id="aiFonte" aria-pressed="${grande}" aria-label="Aumentar a letra">Aa</button>
         <button type="button" class="ai-hb" id="aiLimpar" aria-label="Começar nova conversa">${IC.novo}</button>
         <button type="button" class="ai-hb ai-x" id="aiX" aria-label="Fechar a assistente">${IC.fechar}</button></div>
@@ -212,7 +212,7 @@ window.CHAT = (function () {
   function rotuloModo() { const el = document.getElementById("aiModo"); if (el) el.innerHTML = modo === "ia" ? "<i></i>Online · modo híbrido" : '<i style="background:#f59e0b"></i>Demonstração'; }
   function boasVindas() {
     const x = contexto(), n = (U.store.get("app:nome", "") || "").trim();
-    hist = [{ role: "assistant", content: `Olá${n ? ", " + n : ""}! Eu sou a assistente da B3 e estou aqui para ajudar.\n\nHoje você tem ${U.brl(x.saldo_total, true)} investidos. Nos últimos 30 dias, a carteira ${x.ganho_30d >= 0 ? "ganhou" : "perdeu"} ${U.brl(Math.abs(x.ganho_30d), true)}.\n\nVocê pode escrever a pergunta, tocar no microfone para falar, ou escolher uma das sugestões abaixo.` }];
+    hist = [{ role: "assistant", content: `Olá${n ? ", " + n : ""}! Eu sou a Emília, a assistente da B3, e estou aqui para ajudar.\n\nHoje você tem ${U.brl(x.saldo_total, true)} investidos. Nos últimos 30 dias, a carteira ${x.ganho_30d >= 0 ? "ganhou" : "perdeu"} ${U.brl(Math.abs(x.ganho_30d), true)}.\n\nVocê pode escrever a pergunta, tocar no microfone para falar, ou escolher uma das sugestões abaixo.` }];
     U.store.set("app:chatHist", hist); desenhar();
   }
   function abrir(pergunta) {

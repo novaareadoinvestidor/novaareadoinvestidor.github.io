@@ -1,6 +1,6 @@
-# Assistente B3 no WhatsApp (servidor real)
+# Emília no WhatsApp (servidor real)
 
-Este é o servidor que conecta o **Assistente B3** da área B3 Pro a um **WhatsApp de verdade**, pela API oficial da Meta (WhatsApp Business Platform, Cloud API).
+Este é o servidor que conecta a **Emília**, a assistente da área B3 Pro, a um **WhatsApp de verdade**, pela API oficial da Meta (WhatsApp Business Platform, Cloud API).
 
 Ele responde exatamente como o celular simulado do site (`#/pro/whatsapp`), porque usa o mesmo motor: `js/wa-bot.js`. O que muda no protótipo muda aqui também.
 
@@ -80,7 +80,7 @@ O plano gratuito do Render "dorme" depois de um tempo parado. A primeira mensage
 1. Em **WhatsApp › Configuração**, no bloco **Webhook**, clique em **Editar**.
 2. Preencha **URL de retorno** com `PUBLIC_URL/webhook` e **Token de verificação** com o mesmo valor de `WA_VERIFY_TOKEN` (no Render, ele aparece nas variáveis do serviço).
 3. Clique em **Verificar e salvar** e assine o campo **messages**.
-4. Mande "oi" do celular cadastrado para o número de teste. O Assistente B3 responde.
+4. Mande "oi" do celular cadastrado para o número de teste. A Emília responde.
 
 ### 4. Alertas (opcional)
 

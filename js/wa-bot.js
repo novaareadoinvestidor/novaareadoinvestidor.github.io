@@ -1,4 +1,4 @@
-/* Motor do Assistente B3 no WhatsApp: o mesmo código roda no site (B3 Pro, celular simulado)
+/* Motor da Emília (assistente da B3) no WhatsApp: o mesmo código roda no site (B3 Pro, celular simulado)
  * e no servidor real do WhatsApp (whatsapp/servidor.js). Sem DOM: recebe um contexto e devolve a resposta.
  * ctx = { id, site, sessao: { ate, erros, bloqueio, pendente }, alertas, ia?(txt), sair?() }
  * Resposta = { texto, img? (SVG), botoes?, pedirPin? }
@@ -85,8 +85,8 @@ window.WABOT = (function () {
     if (Date.now() < sessao.bloqueio) return { texto: "Por segurança, o acesso aos valores está bloqueado por alguns minutos. Se não foi você, responda *SAIR* para desligar o assistente." };
     // PIN nunca é digitado na conversa (ficaria no histórico do celular)
     if (/^\d{4}$/.test(t) && sessao.pendente !== null) return { texto: "Por segurança, não digite o PIN na conversa, porque ele ficaria salvo no histórico. Toque em *Digitar PIN* para abrir o formulário protegido.", botoes: ["Digitar PIN"], pedirPin: true };
-    if (/^(sair|parar|cancelar|desativar|stop)$/.test(t)) { if (ctx.sair) await ctx.sair(); return { texto: "Pronto, o Assistente B3 foi desligado neste número e seus alertas foram cancelados. Para voltar, é só ativar de novo na Área do Investidor." }; }
-    if (!t || /^(oi|ola|menu|ajuda|inicio|bom dia|boa tarde|boa noite|opcoes|0)$/.test(t)) return { texto: `Oi! Sou o *Assistente B3*. Posso mostrar seus números, mandar gráficos e tirar dúvidas sobre investimentos e sobre a Área do Investidor.\n\n${MENU}`, botoes: BOTOES_MENU };
+    if (/^(sair|parar|cancelar|desativar|stop)$/.test(t)) { if (ctx.sair) await ctx.sair(); return { texto: "Pronto, a Emília foi desligada neste número e seus alertas foram cancelados. Para voltar, é só ativar de novo na Área do Investidor." }; }
+    if (!t || /^(oi|ola|menu|ajuda|inicio|bom dia|boa tarde|boa noite|opcoes|0)$/.test(t)) return { texto: `Oi! Eu sou a *Emília*, a assistente da Área do Investidor da B3. Posso mostrar seus números, mandar gráficos e tirar dúvidas sobre investimentos e sobre a Área do Investidor.\n\n${MENU}`, botoes: BOTOES_MENU };
     if (/^(6)$/.test(t) || /alerta|notifica|aviso/.test(t)) return { texto: `*Seus alertas ativos:*\n${ALERTAS.filter(([k]) => (ctx.alertas || {})[k]).map(([, n]) => "• " + n).join("\n") || "Nenhum"}\n\nPara mudar, use o painel ao lado na Área do Investidor.`, botoes: ["Menu"] };
     if (/^(7)$/.test(t) || /^(site|link|area do investidor|abrir)$/.test(t)) return { texto: `Acesse a Área do Investidor: ${site()}#/inicio` };
     if (/calendario/.test(t)) return { texto: `Calendário de proventos com data-com, data ex e pagamentos: ${site()}#/proventos/calendario` };
