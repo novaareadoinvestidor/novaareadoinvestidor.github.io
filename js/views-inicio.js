@@ -143,9 +143,10 @@ window.VIEWS = window.VIEWS || {};
   function barrasH(el, rows) {
     if (!rows.length) { el.innerHTML = '<div class="muted">Sem variação relevante no período.</div>'; return; }
     const max = Math.max(...rows.map((r) => Math.abs(r.v)), 1);
-    el.innerHTML = rows.map((r) => `<div style="display:grid;grid-template-columns:110px 1fr 110px;gap:10px;align-items:center;margin:10px 0"><b style="font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${U.esc(r.rot)}</b>
-      <div style="position:relative;height:14px;background:#f1f4f9;border-radius:99px"><i style="position:absolute;top:0;bottom:0;${r.v >= 0 ? "left:50%" : "right:50%"};width:${(Math.abs(r.v) / max) * 50}%;background:${r.v >= 0 ? "#16a34a" : "#dc2626"};border-radius:99px"></i><i style="position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:#cbd5e1"></i></div>
-      <span class="num ${r.v >= 0 ? "pos" : "neg"}">${r.v >= 0 ? "▲" : "▼"} ${U.state.hide ? "••••" : U.brl(Math.abs(r.v))}</span></div>`).join("");
+    const comPct = rows.some((r) => r.pct !== undefined);
+    el.innerHTML = rows.map((r) => `<div class="hb${comPct ? " hb-pct" : ""}"><b class="hb-rot" title="${U.esc(r.rot)}">${U.esc(r.rot)}</b>
+      <div class="hb-trilho"><i style="position:absolute;top:0;bottom:0;${r.v >= 0 ? "left:50%" : "right:50%"};width:${(Math.abs(r.v) / max) * 50}%;background:${r.v >= 0 ? "#16a34a" : "#dc2626"};border-radius:99px"></i><i style="position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:#cbd5e1"></i></div>
+      <span class="num hb-val ${r.v >= 0 ? "pos" : "neg"}">${r.v >= 0 ? "▲" : "▼"} ${U.state.hide ? "••••" : U.brl(Math.abs(r.v))}</span>${comPct ? `<span class="hb-p ${r.pct >= 0 ? "up" : "down"}" title="Quanto este investimento rendeu sobre o valor que ele tinha no início do período">${r.pct >= 0 ? "+" : "−"}${Math.abs(r.pct).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%</span>` : ""}</div>`).join("");
   }
   V._barrasH = barrasH;
 
@@ -205,14 +206,14 @@ window.VIEWS = window.VIEWS || {};
         <section class="card section"><div class="card-h"><div><h2>Por tipo de produto</h2></div></div><div class="chart" id="chTipos"></div></section>`;
         ctx._tipos = tipos;
       } else if (aba === "rentabilidade") {
-        const comProv = U.store.get("contrib:prov", true);
+        const comProv = U.store.get("contrib:prov", true), ordCt = U.store.get("contrib:ord", "rs");
         corpo = `<section class="card"><div class="card-h"><div><h2>Rentabilidade × índices</h2><div class="sub">Últimos 12 meses, já descontando aportes e resgates (método Dietz) ${U.info("Retorno mensal = (valor final − valor inicial − aportes) ÷ (valor inicial + metade dos aportes), meses encadeados. A linha “com proventos” soma os dividendos, JCP e rendimentos recebidos no mês. Índices simulados neste protótipo; S&P 500 em reais, pela cota do IVVB11.")}</div></div></div>
             <div class="idx-sel" role="group" aria-label="Comparar com"><span class="lbl">Comparar com:</span>${Object.entries(window.RENT.INDICES).map(([k, ix]) => `<button type="button" class="chip-tg" data-idx="${k}" aria-pressed="false" title="${ix.desc}"><i style="background:${ix.cor}"></i>${ix.nome}</button>`).join("")}</div>
             <div class="chart" id="chRent"></div></section>
           <div class="grid g4 section" id="kpiRent"></div>
           ${(() => { const a = aportesVsRend(r), cresc = a.fim - a.ini; return `<section class="card section"><div class="card-h"><div><h2>Aportes × rendimento</h2><div class="sub">Mês a mês: a distância entre as linhas é o que seus investimentos renderam ${U.info("Dinheiro aportado = patrimônio do início + compras e aplicações − vendas e resgates de cada mês. Rendimento = patrimônio − dinheiro aportado. Na amostra, só as movimentações de renda variável e Tesouro estão disponíveis.")}</div></div></div><div class="chart" id="chAportes"></div>
             <div class="grid g3" style="margin-top:14px">${kpi("Crescimento do patrimônio (12m)", U.brl(cresc), `de ${U.brl(a.ini)} para ${U.brl(a.fim)}`)}${kpi("Veio de aportes", `<span class="${a.aportes >= 0 ? "" : "neg"}">${U.brl(a.aportes)}</span>`, "dinheiro que você colocou (− o que tirou)")}${kpi("Veio de rendimento", `<span class="${a.rend >= 0 ? "pos" : "neg"}">${U.brl(a.rend)}</span>`, a.rend >= 0 ? "seus investimentos agregaram valor" : "os investimentos perderam valor no período")}</div></section>`; })()}
-          <section class="card section"><div class="card-h"><div><h2>Quem ganhou e quem perdeu</h2><div class="sub">Contribuição de cada investimento ${perTxt(p, id)}${comProv ? ", somando os proventos" : ""}</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" role="group" aria-label="Proventos"><button data-cprov="0" aria-pressed="${!comProv}">Só preço</button><button data-cprov="1" aria-pressed="${comProv}">Com proventos</button></div>${segPer(p)}</div></div><div id="chContrib2"></div></section>`;
+          <section class="card section"><div class="card-h"><div><h2>Quem ganhou e quem perdeu</h2><div class="sub">Quanto cada investimento ganhou em reais e quanto rendeu em %, ${perTxt(p, id)}${comProv ? ", somando os proventos" : ""}</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" role="group" aria-label="Proventos"><button data-cprov="0" aria-pressed="${!comProv}">Só preço</button><button data-cprov="1" aria-pressed="${comProv}">Com proventos</button></div>${segPer(p)}<div class="seg" role="group" aria-label="Ordenar"><button data-cord="rs" aria-pressed="${ordCt !== "pct"}">Ordenar por R$</button><button data-cord="pct" aria-pressed="${ordCt === "pct"}">Ordenar por %</button></div></div></div><div class="hb-cab" aria-hidden="true"><span>Ganho em R$</span><span>Rendeu</span></div><div id="chContrib2"></div><p class="small muted" style="margin:14px 0 0">A % compara o ganho com quanto o investimento valia no início do período. Um investimento pequeno que dobrou aparece com +100%, mesmo que o ganho em reais seja menor que o de um investimento grande.</p></section>`;
       } else if (aba === "ativos") {
         const total = its.reduce((a, x) => a + x.valor, 0);
         // Renda fixa: "tudo junto" (uma visão consolidada) ou "por produto" (Tesouro, CDB, LCI, LCA, debênture separados)
@@ -259,9 +260,10 @@ window.VIEWS = window.VIEWS || {};
           U.store.set("rent:idx2", sel.includes(k) ? sel.filter((x) => x !== k) : sel.concat(k)); desenha();
         }));
         desenha();
-        const comProv = U.store.get("contrib:prov", true);
-        const ct = K.contribuicao(id, per()).map((c) => Object.assign(c, { v: comProv ? c.ganhoProv : c.ganho })).sort((a, b) => b.v - a.v);
-        barrasH(document.getElementById("chContrib2"), ct.map((c) => ({ rot: c.tipo === "rf" ? c.nome : c.cod, v: c.v })));
+        const comProv = U.store.get("contrib:prov", true), ordCt = U.store.get("contrib:ord", "rs");
+        const ct = K.contribuicao(id, per()).map((c) => Object.assign(c, { v: comProv ? c.ganhoProv : c.ganho, pv: comProv ? c.pctProv : c.pctVar })).sort((a, b) => (ordCt === "pct" ? b.pv - a.pv : b.v - a.v));
+        barrasH(document.getElementById("chContrib2"), ct.map((c) => ({ rot: c.tipo === "rf" ? c.nome : c.cod, v: c.v, pct: c.pv })));
+        document.querySelectorAll("[data-cord]").forEach((b) => b.addEventListener("click", () => { U.store.set("contrib:ord", b.dataset.cord); const y = window.scrollY; window.APP.render(); window.scrollTo(0, y); }));
         document.querySelectorAll("[data-cprov]").forEach((b) => b.addEventListener("click", () => { U.store.set("contrib:prov", b.dataset.cprov === "1"); window.APP.render(); }));
         document.querySelectorAll("[data-per]").forEach((b) => b.addEventListener("click", () => { U.store.set("periodo", b.dataset.per); window.APP.render(); }));
       }

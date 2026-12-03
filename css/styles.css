@@ -1181,3 +1181,21 @@ button.edu-b3card-btn { border: 0; width: 100%; cursor: pointer; font-family: in
 .wa-flow-b { display: flex; gap: 8px; }
 .wa-flow-b button { flex: 1; height: 42px; border-radius: 22px; border: 1px solid #d1d7db; background: #fff; font-weight: 600; cursor: pointer; }
 .wa-flow-b .ok { background: #008069; border-color: #008069; color: #fff; }
+
+/* Quem ganhou e quem perdeu: ganho em R$ + rendimento em % */
+.hb { display: grid; grid-template-columns: 110px 1fr 120px; gap: 10px; align-items: center; margin: 10px 0; }
+.hb.hb-pct { grid-template-columns: 130px 1fr 130px 84px; }
+.hb-rot { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hb-trilho { position: relative; height: 14px; background: #f1f4f9; border-radius: 99px; }
+.hb-p { justify-self: end; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; padding: 3px 9px; border-radius: 999px; }
+.hb-p.up { color: var(--pos); background: var(--ok-bg); }
+.hb-p.down { color: var(--neg); background: var(--neg-bg); }
+.hb-cab { display: grid; grid-template-columns: 130px 1fr 130px 84px; gap: 10px; font-size: 13px; color: var(--muted); margin-top: 14px; }
+.hb-cab span { justify-self: end; } .hb-cab span:first-child { grid-column: 3; } .hb-cab span:last-child { grid-column: 4; justify-self: end; }
+@media (max-width: 640px) {
+  .hb.hb-pct { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "rot val p" "bar bar bar"; gap: 6px 8px; margin: 14px 0; }
+  .hb.hb-pct .hb-rot { grid-area: rot; } .hb.hb-pct .hb-trilho { grid-area: bar; height: 10px; } .hb.hb-pct .hb-val { grid-area: val; } .hb.hb-pct .hb-p { grid-area: p; }
+  .hb-cab { grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; } .hb-cab span:first-child { grid-column: 2; } .hb-cab span:last-child { grid-column: 3; }
+  .hb-val { font-size: 13px; }
+  .hb-p { font-size: 13px; padding: 2px 7px; }
+}
