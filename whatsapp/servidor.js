@@ -180,4 +180,26 @@ const servidor = http.createServer(async (req, res) => {
 });
 
 servidor.listen(PORTA, () => log(`Emília (WhatsApp) ouvindo na porta ${PORTA} · ${CONFIGURADO ? "Meta configurada" : "aguardando as chaves da Meta"} · IA ${ia ? "ligada" : "desligada (respostas prontas)"}`));
+
+// Ao ligar: confere o número na Meta, registra se ainda não estiver pronto e assina a conta no webhook.
+// Assim um número novo fica pronto só trocando WA_PHONE_ID (e WA_WABA_ID) no Render, sem mexer no token.
+async function prepararNumero() {
+  if (!CONFIGURADO || E.WA_PREPARAR === "nao" || !/^https:/.test(E.GRAPH_URL || "https:")) return;
+  try {
+    if (E.WA_WABA_ID) { await Meta.assinarConta(E.WA_WABA_ID); log("conta do WhatsApp assinada no webhook"); }
+  } catch (e) { log("não deu para assinar a conta:", e.message); }
+  try {
+    let s = await Meta.situacaoNumero();
+    log("número na Meta:", (s.display_phone_number || "").replace(/\d(?=\d{4})/g, "•"), "· status", s.status, "· nome", s.verified_name, `(${s.name_status})`);
+    if (s.status !== "CONNECTED") {
+      // PIN de duas etapas do número: vem de WA_REGISTRO_PIN ou é derivado do segredo do servidor (nunca aparece no log).
+      const pin6 = /^\d{6}$/.test(E.WA_REGISTRO_PIN || "") ? E.WA_REGISTRO_PIN
+        : String(parseInt(crypto.createHmac("sha256", E.WA_HASH_SECRET).update("registro-numero").digest("hex").slice(0, 8), 16) % 1e6).padStart(6, "0");
+      await Meta.registrarNumero(pin6);
+      s = await Meta.situacaoNumero();
+      log("número registrado na Cloud API · status agora", s.status);
+    }
+  } catch (e) { log("não deu para preparar o número:", e.message); }
+}
+prepararNumero();
 export default servidor;

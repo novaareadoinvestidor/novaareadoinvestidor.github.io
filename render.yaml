@@ -14,6 +14,8 @@ services:
         sync: false
       - key: WA_PHONE_ID
         sync: false
+      - key: WA_WABA_ID
+        sync: false
       - key: WA_VERIFY_TOKEN
         generateValue: true
       - key: WA_APP_SECRET
