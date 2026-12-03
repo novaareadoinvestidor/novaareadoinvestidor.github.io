@@ -88,9 +88,18 @@
     return raiz;
   }
 
-  function legenda(raiz, total) {
+  // botões por tipo de investimento: mostram na roda e na tabela só as classes escolhidas
+  const CURTO = { "ETFs de Criptomoedas": "ETFs cripto" };
+  const filtra = (cheia, sel) => {
+    if (!sel.length) return cheia;
+    const filhos = cheia.filhos.filter((c) => sel.includes(c.nome));
+    return Object.assign({}, cheia, { filhos, valor: filhos.reduce((a, c) => a + c.valor, 0) });
+  };
+  const botoes = (cheia, sel) => `<div class="mn-cls" role="group" aria-label="Mostrar só estes tipos de investimento"><button type="button" data-cls="" aria-pressed="${!sel.length}">Todos</button>${cheia.filhos.map((c) => `<button type="button" data-cls="${U.esc(c.nome)}" aria-pressed="${sel.includes(c.nome)}" style="--cc:${c.cor}"><i></i>${U.esc(CURTO[c.nome] || c.nome)}</button>`).join("")}</div>`;
+
+  function legenda(raiz, total, rotPct) {
     const p = (v) => U.num((v / total) * 100, 1) + "%";
-    return `<table class="mn-leg"><thead><tr><th>${raiz.nome === "Carteira" ? "Classe e setor" : "Detalhe"}</th><th class="num">%</th><th class="num">Valor</th></tr></thead><tbody>${raiz.filhos.map((c) => `<tr class="mn-h"><td>${c.filhos && c.filhos.length ? `<button type="button" class="mn-go" data-zoom="${U.esc(c.nome)}"><i style="background:${c.cor}"></i>${U.esc(c.nome)}</button>` : `<span class="mn-go"><i style="background:${c.cor}"></i>${U.esc(c.nome)}</span>`}</td><td class="num">${p(c.valor)}</td><td class="num">${U.brl(c.valor)}</td></tr>${(c.filhos || []).map((g) => `<tr><td><span class="mn-sub"><i style="background:${g.cor}"></i>${U.esc(g.nome)}</span></td><td class="num">${p(g.valor)}</td><td class="num">${U.brl(g.valor)}</td></tr>`).join("")}`).join("")}</tbody></table>`;
+    return `<table class="mn-leg"><thead><tr><th>${raiz.nome === "Carteira" ? "Classe e setor" : "Detalhe"}</th><th class="num">${rotPct || "%"}</th><th class="num">Valor</th></tr></thead><tbody>${raiz.filhos.map((c) => `<tr class="mn-h"><td>${c.filhos && c.filhos.length ? `<button type="button" class="mn-go" data-zoom="${U.esc(c.nome)}"><i style="background:${c.cor}"></i>${U.esc(c.nome)}</button>` : `<span class="mn-go"><i style="background:${c.cor}"></i>${U.esc(c.nome)}</span>`}</td><td class="num">${p(c.valor)}</td><td class="num">${U.brl(c.valor)}</td></tr>${(c.filhos || []).map((g) => `<tr><td><span class="mn-sub"><i style="background:${g.cor}"></i>${U.esc(g.nome)}</span></td><td class="num">${p(g.valor)}</td><td class="num">${U.brl(g.valor)}</td></tr>`).join("")}`).join("")}</tbody></table>`;
   }
 
   V._setores = {
@@ -103,16 +112,19 @@
     },
     after({ id }) {
       zoom = [];
+      let sel = U.store.get("setor:sel", []);
       const desenha = () => {
-        const modo = U.store.get("setor:modo", "setor"), cheia = arvore(id, modo);
+        const modo = U.store.get("setor:modo", "setor"), toda = arvore(id, modo);
+        sel = sel.filter((n) => toda.filhos.some((c) => c.nome === n));
+        const cheia = filtra(toda, sel);
         let raiz = cheia;
         zoom = zoom.filter((nome) => { const f = (raiz.filhos || []).find((c) => c.nome === nome); if (f && f.filhos) raiz = f; return !!(f && f.filhos); });
-        const total = cheia.valor, voltar = () => { zoom.pop(); desenha(); };
+        const total = toda.valor, voltar = () => { zoom.pop(); desenha(); };
         document.querySelectorAll("[data-smodo]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.smodo === modo)));
         const o = {
-          fmt: U.brl, de: raiz === cheia ? "da carteira" : "de " + raiz.nome, label: `Distribuição de ${raiz === cheia ? "toda a carteira" : raiz.nome} por classe, ${modo} e ativo`,
+          fmt: U.brl, de: raiz === toda ? "da carteira" : raiz === cheia ? "da seleção" : "de " + raiz.nome, label: `Distribuição de ${raiz === toda ? "toda a carteira" : raiz === cheia ? sel.join(", ") : raiz.nome} por classe, ${modo} e ativo`,
           centro: U.state.hide ? "•••" : raiz.valor >= 1e6 ? "R$ " + U.num(raiz.valor / 1e6, 2) + " mi" : "R$ " + U.num(raiz.valor / 1000, 1) + " mil",
-          sub: raiz === cheia ? "na carteira" : `${U.num((raiz.valor / total) * 100, 1)}% da carteira`,
+          sub: raiz === toda ? "na carteira" : `${U.num((raiz.valor / total) * 100, 1)}% da carteira`,
           onZoom: (no) => { zoom.push(no.nome); desenha(); },
           onVoltar: raiz === cheia ? null : voltar,
         };
@@ -120,9 +132,16 @@
         carregaEC().then((echarts) => { if (document.body.contains(el)) sunburst(echarts, el, raiz, o); })
           .catch(() => { el.style.height = ""; CH.multinivel(el, raiz, o); });
         const leg = document.getElementById("legSetores");
-        leg.innerHTML = (raiz !== cheia ? `<div class="mn-path"><button type="button" class="btn ghost mn-back">‹ Voltar</button><span>Carteira › ${zoom.map(U.esc).join(" › ")}</span></div>` : "") + legenda(raiz, raiz.valor);
+        leg.innerHTML = botoes(toda, sel) + (raiz !== cheia ? `<div class="mn-path"><button type="button" class="btn ghost mn-back">‹ Voltar</button><span>Carteira › ${zoom.map(U.esc).join(" › ")}</span></div>` : "") + legenda(raiz, raiz.valor, raiz === cheia && sel.length ? "% da seleção" : "");
         leg.querySelectorAll("[data-zoom]").forEach((b) => b.addEventListener("click", () => { zoom.push(b.dataset.zoom); desenha(); }));
         const back = leg.querySelector(".mn-back"); if (back) back.addEventListener("click", voltar);
+        leg.querySelectorAll("[data-cls]").forEach((b) => b.addEventListener("click", () => {
+          const n = b.dataset.cls;
+          sel = !n ? [] : sel.includes(n) ? sel.filter((x) => x !== n) : sel.concat(n);
+          if (sel.length === toda.filhos.length) sel = [];
+          zoom = []; U.store.set("setor:sel", sel); desenha();
+          const nb = document.querySelector(`#legSetores [data-cls="${CSS.escape(n)}"]`); if (nb) nb.focus();
+        }));
       };
       document.querySelectorAll("[data-smodo]").forEach((b) => b.addEventListener("click", () => { U.store.set("setor:modo", b.dataset.smodo); desenha(); }));
       desenha();
