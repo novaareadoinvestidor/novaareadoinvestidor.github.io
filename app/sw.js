@@ -1,5 +1,5 @@
 /* Modo offline do app: guarda as telas, os dados e o visual na primeira visita. */
-const CACHE = "b3-app-v15";
+const CACHE = "b3-app-v16";
 const ARQUIVOS = ["./", "./index.html", "./app.css", "./app.js", "./listados.js", "./assistente.js", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png",
   "../css/styles.css", "../assets/b3-logo.png", "../js/data.js", "../js/catalogo.js", "../js/edu-b3.js", "../js/util.js", "../js/mercado.js", "../js/charts.js", "../js/carteira.js",
   "../js/cripto.js", "../js/rentabilidade.js", "../js/proventos.js", "../js/feed.js", "../js/views-inicio.js", "../js/views-proventos.js", "../js/views-setores.js", "../js/views-mercado.js", "../js/videos.js", "../js/trilha.js", "../js/views-perfil.js"];

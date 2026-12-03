@@ -156,6 +156,13 @@
   };
 
   // ---------- Seu ano na bolsa (retrospectiva) ----------
+  // logo do ativo (ícones públicos da brapi); se não carregar, ficam as iniciais do código
+  const logoAtivo = (tk) => `<span class="ano-logo" aria-hidden="true"><span>${U.esc(tk.slice(0, 2))}</span><img src="https://icons.brapi.dev/icons/${encodeURIComponent(tk)}.svg" alt="" loading="lazy" onerror="this.remove()"></span>`;
+  // cartão em que o valor é o destaque e o ativo vem embaixo, com o logo
+  function cardAtivo(cor, valor, txt, tk, i, n) {
+    const m = /^R\$\s?(.*)$/.exec(valor), num = m ? m[1] : valor, nome = ((window.CATALOGO.ativos || {})[tk] || {}).nome || "";
+    return `<article class="ano-card ano-card-ativo" style="--c:${cor}"><span class="ano-n">${i + 1}/${n}</span><b class="ano-valor" style="font-size:${num.length <= 8 ? 46 : num.length === 9 ? 41 : 36}px"><small>R$</small>${U.esc(num)}</b><p>${U.esc(txt)}</p><div class="ano-ativo">${logoAtivo(tk)}<span><strong>${U.esc(tk)}</strong>${nome ? `<small>${U.esc(nome)}</small>` : ""}</span></div></article>`;
+  }
   V._anoBolsa = {
     html(ctx) {
       const { id, r } = ctx, tom = U.store.get("ano:tom", "direto"), ap = apuracao(id, r);
@@ -171,7 +178,7 @@
         ["#06377b", `Seu ${ANO} na bolsa`, fala("Um resumo do ano, até " + U.data(M.BASE) + ".", "Senta que lá vem história: o seu ano, em poucos cartões."), ""],
         ["#0e7c86", U.brl(tot), fala(`em proventos recebidos em ${ANO}`, "caíram na sua conta sem você mexer um dedo"), `${pagos.length} pagamentos`],
         ["#137a43", `${tot ? U.num((isento / tot) * 100, 0) : 0}%`, fala("dos proventos foram isentos de IR", "disso tudo foi livre de imposto. O Leão nem viu."), `${U.brl(isento)} isentos`],
-        ["#7a3db8", top[0], fala(`foi o ativo que mais pagou: ${U.brl(top[1])}`, `foi o seu campeão de proventos, com ${U.brl(top[1])}`), ""],
+        ["#7a3db8", U.brl(top[1]), fala("em proventos do ativo que mais pagou no ano", "veio de um só ativo, o seu campeão de proventos"), "", top[1] ? top[0] : ""],
         ["#c27c0e", mesTop[0] ? MES[+mesTop[0].slice(5) - 1] : "—", fala(`foi o mês com mais proventos: ${U.brl(mesTop[1])}`, `foi o mês mais generoso do ano: ${U.brl(mesTop[1])}`), ""],
         ["#9b2c5e", String(nVendas), fala(`vendas no ano; em ${mesesIsentos} de ${vendasAno.length} meses com venda não houve imposto`, `vendas no ano, e em ${mesesIsentos} desses meses o imposto foi zero`), ""],
         ["#2a6f97", `${cresc >= 0 ? "+" : ""}${U.num(cresc, 1)}%`, fala("foi a variação do seu patrimônio na B3 no ano, contando aportes", "foi quanto o seu patrimônio na B3 andou no ano, aportes incluídos"), ""],
@@ -179,7 +186,7 @@
       const resumo = `Meu ${ANO} na bolsa: ${tot ? U.num((isento / tot) * 100, 0) : 0}% dos proventos isentos de IR, ${top[0]} foi o maior pagador e ${mesTop[0] ? MES[+mesTop[0].slice(5) - 1] : "—"} o mês campeão. (Área do Investidor B3, protótipo)`;
       return `<section class="ano-h"><div><h2>Seu ano na bolsa ${ANO}</h2><p>Deslize para o lado. Os valores ficam só com você: o botão de compartilhar copia um resumo sem valores em reais.</p></div>
           <div class="ano-ctl"><div class="seg" role="group" aria-label="Tom"><button type="button" data-tom="direto" aria-pressed="${tom === "direto"}">Direto</button><button type="button" data-tom="leve" aria-pressed="${tom === "leve"}">Descontraído</button></div><button type="button" class="btn sm" data-copy-ano="${U.esc(resumo)}">Copiar resumo para compartilhar</button></div></section>
-        <div class="ano-row" tabindex="0" aria-label="Cartões da retrospectiva">${cards.map(([cor, big, txt, sub], i) => `<article class="ano-card${String(big).length > 9 ? " longo" : ""}" style="--c:${cor}"><span class="ano-n">${i + 1}/${cards.length}</span><b>${U.esc(big)}</b><p>${U.esc(txt)}</p>${sub ? `<span class="ano-sub">${U.esc(sub)}</span>` : ""}</article>`).join("")}</div>
+        <div class="ano-row" tabindex="0" aria-label="Cartões da retrospectiva">${cards.map(([cor, big, txt, sub, ativo], i) => ativo ? cardAtivo(cor, big, txt, ativo, i, cards.length) : `<article class="ano-card${String(big).length > 9 && /^R\$/.test(big) ? " longo" : ""}" style="--c:${cor}"><span class="ano-n">${i + 1}/${cards.length}</span><b>${U.esc(big)}</b><p>${U.esc(txt)}</p>${sub ? `<span class="ano-sub">${U.esc(sub)}</span>` : ""}</article>`).join("")}</div>
         <div class="ano-nav"><button type="button" class="btn sm" data-ano="-1" aria-label="Cartão anterior">←</button><button type="button" class="btn sm" data-ano="1" aria-label="Próximo cartão">→</button></div>
         <p class="small muted">Prévia com dados de teste, de 1º de janeiro até ${U.data(M.BASE)}.</p>`;
     },
