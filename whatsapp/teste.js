@@ -15,7 +15,7 @@ const P_META = 18901, P_SRV = 18902, PHONE = "123456789", NUM = "5511987654321";
 const env = {
   ...process.env, PORT: String(P_SRV), WA_TOKEN: "token-teste", WA_PHONE_ID: PHONE, WA_VERIFY_TOKEN: "verifica-teste",
   WA_APP_SECRET: "segredo-do-app-teste", WA_HASH_SECRET: "segredo-de-hash-com-mais-de-16", WA_DADOS: DADOS,
-  PUBLIC_URL: `http://localhost:${P_SRV}`, GRAPH_URL: `http://localhost:${P_META}`, GRAPH_VERSION: "v21.0", ANTHROPIC_API_KEY: "",
+  PUBLIC_URL: `http://localhost:${P_SRV}`, GRAPH_URL: `http://localhost:${P_META}`, GRAPH_VERSION: "v25.0", ANTHROPIC_API_KEY: "",
 };
 Object.assign(process.env, { WA_HASH_SECRET: env.WA_HASH_SECRET, WA_DADOS: DADOS });
 const V = await import("./vinculos.js");

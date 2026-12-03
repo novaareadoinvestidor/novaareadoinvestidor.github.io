@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 
 const require = createRequire(import.meta.url);
-const GRAPH = () => `${process.env.GRAPH_URL || "https://graph.facebook.com"}/${process.env.GRAPH_VERSION || "v21.0"}`;
+const GRAPH = () => `${process.env.GRAPH_URL || "https://graph.facebook.com"}/${process.env.GRAPH_VERSION || "v25.0"}`;
 const PHONE_ID = () => process.env.WA_PHONE_ID;
 const cabecalho = () => ({ Authorization: `Bearer ${process.env.WA_TOKEN}` });
 
