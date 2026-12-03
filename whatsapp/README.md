@@ -68,10 +68,10 @@ O GitHub Pages só serve páginas. Para o servidor usamos o Render, que já est�
 1. No render.com, clique em **New › Blueprint** e escolha o repositório `B3-Prototipo-`. Ele lê o arquivo `render.yaml` da raiz.
 2. Preencha as variáveis pedidas:
    - `WA_TOKEN`, `WA_PHONE_ID` e `WA_APP_SECRET`, que vêm da Meta;
-   - `PUBLIC_URL`, que é o endereço que o Render der, por exemplo `https://assistente-b3-whatsapp.onrender.com`;
+   - `PUBLIC_URL` não precisa: no Render o servidor usa o próprio endereço sozinho;
    - `ANTHROPIC_API_KEY`, se quiserem ligar a IA.
 3. Para a demonstração, preencha `WA_DEMO_NUMERO` (celular de vocês, com 55 e DDD) e `WA_DEMO_PIN`. Assim o número já sobe ligado ao investidor de teste `INV-035`.
-4. Abra `PUBLIC_URL/saude`. Tem que aparecer `{"ok":true}`.
+4. Abra `https://SEU-SERVICO.onrender.com/saude`. Tem que aparecer `"ok":true`. Sem as chaves da Meta ele mostra `"configurado":false` e a lista do que falta: dá para subir antes e colar as chaves depois.
 
 O plano gratuito do Render "dorme" depois de um tempo parado. A primeira mensagem pode levar uns 50 segundos e as seguintes são rápidas. Mandem um "oi" um minuto antes de apresentar.
 

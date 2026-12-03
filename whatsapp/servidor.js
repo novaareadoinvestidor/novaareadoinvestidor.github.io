@@ -17,15 +17,19 @@ import * as Meta from "./meta.js";
 const E = process.env;
 const PORTA = +(E.PORT || 8787);
 const SITE = E.SITE_URL || "https://nicolasmendes639.github.io/B3-Prototipo-/";
-const PUBLICO = (E.PUBLIC_URL || `http://localhost:${PORTA}`).replace(/\/$/, "");
+const PUBLICO = (E.PUBLIC_URL || E.RENDER_EXTERNAL_URL || `http://localhost:${PORTA}`).replace(/\/$/, ""); // o Render informa o próprio endereço
 const nucleo = carregarNucleo();
 const W = nucleo.WABOT;
 const log = (...a) => console.log(new Date().toISOString(), ...a);
 
-for (const v of ["WA_TOKEN", "WA_PHONE_ID", "WA_VERIFY_TOKEN", "WA_APP_SECRET", "WA_HASH_SECRET"]) if (!E[v]) { console.error(`Falta a variável ${v}. Veja whatsapp/README.md.`); process.exit(1); }
+// Sem as chaves da Meta o servidor sobe mesmo assim, em modo "aguardando configuração":
+// dá para hospedar antes e colar as chaves depois, sem novo deploy de código.
+const FALTANDO = ["WA_TOKEN", "WA_PHONE_ID", "WA_VERIFY_TOKEN", "WA_APP_SECRET", "WA_HASH_SECRET"].filter((v) => !E[v]);
+const CONFIGURADO = FALTANDO.length === 0;
+if (!CONFIGURADO) console.warn(`Aguardando configuração. Faltam: ${FALTANDO.join(", ")}. Veja whatsapp/README.md.`);
 
 // Demonstração na banca: liga um número já na partida (útil em hospedagem gratuita, que apaga arquivos ao reiniciar).
-if (E.WA_DEMO_NUMERO && E.WA_DEMO_INV && E.WA_DEMO_PIN && !V.obter(E.WA_DEMO_NUMERO)) { V.vincular(E.WA_DEMO_NUMERO, E.WA_DEMO_INV, E.WA_DEMO_PIN); log("número de demonstração ligado:", V.mascarar(E.WA_DEMO_NUMERO), "→", E.WA_DEMO_INV); }
+if (E.WA_HASH_SECRET && E.WA_DEMO_NUMERO && E.WA_DEMO_INV && E.WA_DEMO_PIN && !V.obter(E.WA_DEMO_NUMERO)) { V.vincular(E.WA_DEMO_NUMERO, E.WA_DEMO_INV, E.WA_DEMO_PIN); log("número de demonstração ligado:", V.mascarar(E.WA_DEMO_NUMERO), "→", E.WA_DEMO_INV); }
 
 // ---------------------------------------------------------------- IA (opcional)
 // Sem ANTHROPIC_API_KEY o assistente usa só as respostas prontas, como no site publicado.
@@ -147,7 +151,8 @@ function assinaturaValida(bruto, cab) {
 const servidor = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
   try {
-    if (req.method === "GET" && url.pathname === "/saude") return responder(res, 200, JSON.stringify({ ok: true, ia: !!ia }), "application/json");
+    if (req.method === "GET" && url.pathname === "/saude") return responder(res, 200, JSON.stringify({ ok: true, configurado: CONFIGURADO, faltando: FALTANDO, ia: !!ia }), "application/json");
+    if (!CONFIGURADO) return responder(res, 503, "aguardando configuração (veja /saude)", "text/plain");
     if (req.method === "GET" && url.pathname === "/webhook") {
       const ok = url.searchParams.get("hub.mode") === "subscribe" && url.searchParams.get("hub.verify_token") === E.WA_VERIFY_TOKEN;
       return responder(res, ok ? 200 : 403, ok ? url.searchParams.get("hub.challenge") || "" : "proibido", "text/plain");
@@ -170,5 +175,5 @@ const servidor = http.createServer(async (req, res) => {
   } catch (e) { log("erro:", e.message); if (!res.headersSent) responder(res, 500, "erro", "text/plain"); }
 });
 
-servidor.listen(PORTA, () => log(`Assistente B3 no WhatsApp ouvindo na porta ${PORTA} · IA ${ia ? "ligada" : "desligada (respostas prontas)"}`));
+servidor.listen(PORTA, () => log(`Assistente B3 no WhatsApp ouvindo na porta ${PORTA} · ${CONFIGURADO ? "Meta configurada" : "aguardando as chaves da Meta"} · IA ${ia ? "ligada" : "desligada (respostas prontas)"}`));
 export default servidor;
