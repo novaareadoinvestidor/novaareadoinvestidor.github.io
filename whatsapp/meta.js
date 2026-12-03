@@ -63,3 +63,22 @@ export const modelo = (para, nome, parametros, idioma = "pt_BR") => chamar("mess
   to: para, type: "template",
   template: { name: nome, language: { code: idioma }, components: parametros.length ? [{ type: "body", parameters: parametros.map((t) => ({ type: "text", text: String(t) })) }] : [] },
 });
+
+// ---------- Preparação do número (roda quando o servidor liga) ----------
+async function graph(metodo, caminho, corpo) {
+  const r = await fetch(`${GRAPH()}/${caminho}`, {
+    method: metodo, headers: { ...cabecalho(), ...(corpo ? { "Content-Type": "application/json" } : {}) }, body: corpo ? JSON.stringify(corpo) : undefined,
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(`Meta ${r.status}: ${j.error ? `${j.error.message} (${j.error.code})` : "erro"}`);
+  return j;
+}
+
+// Situação do número na Meta (CONNECTED quando já está pronto para mandar e receber).
+export const situacaoNumero = () => graph("GET", `${PHONE_ID()}?fields=display_phone_number,verified_name,status,name_status,code_verification_status,quality_rating`);
+
+// Registra o número na Cloud API. O PIN aqui é a verificação em duas etapas do número (6 dígitos), não o PIN do investidor.
+export const registrarNumero = (pin6) => graph("POST", `${PHONE_ID()}/register`, { messaging_product: "whatsapp", pin: pin6 });
+
+// Faz a conta do WhatsApp entregar as mensagens recebidas no webhook deste app.
+export const assinarConta = (wabaId) => graph("POST", `${wabaId}/subscribed_apps`);
