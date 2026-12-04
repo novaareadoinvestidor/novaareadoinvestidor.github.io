@@ -11,6 +11,7 @@ window.WABOT = (function () {
     ["var", "Variação forte de um ativo (mais de 5% no dia)", false], ["ir", "Prazos do Imposto de Renda", true],
   ];
   const sp = (v) => (v >= 0 ? "+" : "−") + U.num(Math.abs(v), 2) + "%"; // sinal em texto puro (WhatsApp e SVG)
+  const cor = (v) => (v >= 0 ? "🟢" : "🔴"); // o WhatsApp não colore texto, então a cor vai na bolinha
   const PER = { "7D": "7 dias", "30D": "30 dias", "6M": "6 meses", "12M": "12 meses", "24M": "24 meses", TUDO: "desde o começo" };
   const novaSessao = () => ({ ate: 0, erros: 0, bloqueio: 0, pendente: null });
 
@@ -95,12 +96,13 @@ window.WABOT = (function () {
   const doDia = (id) => window.CART.resumo(id).ativos.filter((a) => typeof a.var === "number").sort((a, b) => b.var - a.var);
   function comoEstou(id) {
     const r = window.CART.resumo(id), r7 = K.resultado(id, "7D"), r30 = K.resultado(id, "30D"), at = doDia(id);
-    const seta = (v) => (v >= 0 ? "▲" : "▼"), linha = (a) => `${seta(a.var)} ${a.tk} ${sp(a.var)}`;
+    const linha = (a) => `${cor(a.var)} ${a.tk} *${sp(a.var)}*`;
     const altas = at.filter((a) => a.var > 0), baixas = at.filter((a) => a.var < 0).reverse();
     const prox = r.anunciados.slice().sort((a, b) => (a.data < b.data ? -1 : 1))[0];
     return { img: graficoLinha(id, "30D"), texto: [
-      `*Seu patrimônio hoje:* ${U.brl(r30.fim, true)}\n${seta(r7.pct)} 7 dias ${sp(r7.pct)} · ${seta(r30.pct)} 30 dias ${sp(r30.pct)}`,
-      [altas[0] ? `Melhor do dia: ${linha(altas[0])}` : "", baixas[0] ? `Pior do dia: ${linha(baixas[0])}` : ""].filter(Boolean).join("\n"),
+      `*Seu patrimônio hoje:* ${U.brl(r30.fim, true)}`,
+      `${cor(r7.pct)} 7 dias: *${sp(r7.pct)}*\n${cor(r30.pct)} 30 dias: *${sp(r30.pct)}*`,
+      altas[0] || baixas[0] ? `*No dia*\n${[altas[0], altas[1], baixas[0], baixas[1]].filter(Boolean).map(linha).join("\n")}` : "",
       prox ? `💰 Vem aí: ${prox.tk}, ${U.brl(prox.valor, true)} em ${U.data(prox.data).slice(0, 5)}` : "",
     ].filter(Boolean).join("\n\n"), botoes: ["PDF completo", "Evolução 12 meses", "Menu"] };
   }
@@ -116,7 +118,7 @@ window.WABOT = (function () {
     }
     if (/^(3)$/.test(t) || /evolu|patrimonio|historico/.test(t) || /grafico/.test(t)) {
       const per = /24|2 anos/.test(t) ? "24M" : /6 ?m|6 meses|semestre/.test(t) ? "6M" : /30|mes\b|mes$/.test(t) ? "30D" : /inicio|comeco|tudo/.test(t) ? "TUDO" : "12M";
-      return { img: graficoLinha(id, per), texto: `Seu patrimônio ${per === "TUDO" ? PER[per] : "nos últimos " + PER[per]}: *${sp(K.resultado(id, per).pct)}* ${K.resultado(id, per).pct >= 0 ? "📈" : "📉"}`, botoes: ["Evolução 30 dias", "Evolução desde o início", "Menu"] };
+      return { img: graficoLinha(id, per), texto: `Seu patrimônio ${per === "TUDO" ? PER[per] : "nos últimos " + PER[per]}: ${cor(K.resultado(id, per).pct)} *${sp(K.resultado(id, per).pct)}*`, botoes: ["Evolução 30 dias", "Evolução desde o início", "Menu"] };
     }
     if (/^(4)$/.test(t) || /provento|dividend|receber|pagamento|jcp/.test(t)) {
       const an = r.anunciados.slice().sort((a, b) => (a.data < b.data ? -1 : 1)), rec = r.recebidos12.reduce((a, p) => a + p.valor, 0);
@@ -124,12 +126,12 @@ window.WABOT = (function () {
     }
     if (/^(5)$/.test(t) || /rentabil|cdi|ibov/.test(t)) {
       const ul = (s) => (s.length ? s[s.length - 1][1] : 0);
-      return { texto: `*Você: ${sp(ul(r.rent))}* (com proventos ${sp(ul(r.rentProv))})\nCDI: ${sp(ul(r.cdi))} · Ibovespa: ${sp(ul(r.ibov))}\n_Desde ${U.data(r.dataIni)}._`, botoes: ["Evolução 12 meses", "Menu"] };
+      return { texto: `${cor(ul(r.rent))} Você: *${sp(ul(r.rent))}*\n${cor(ul(r.rentProv))} Com proventos: *${sp(ul(r.rentProv))}*\n${cor(ul(r.cdi))} CDI: ${sp(ul(r.cdi))}\n${cor(ul(r.ibov))} Ibovespa: ${sp(ul(r.ibov))}\n_Desde ${U.data(r.dataIni)}._`, botoes: ["Evolução 12 meses", "Menu"] };
     }
     const tk = (t.match(/\b([a-z]{4}\d{1,2})\b/) || [])[1];
     if (tk) {
       const x = K.itens(id, true).find((i) => i.cod && i.cod.toLowerCase() === tk);
-      return x ? { texto: `*${x.cod}*: ${U.brl(x.valor, true)} (${U.num(x.pct, 1)}% da carteira)\nQuantidade: ${U.num(x.q, 0)} x ${U.brl(x.preco, true)}\n\n${site()}#/ativo/${U.slug(x.cod)}`, botoes: ["Próximos proventos", "Menu"] }
+      return x ? { texto: `*${x.cod}*: ${U.brl(x.valor, true)} (${U.num(x.pct, 1)}% da carteira)\nQuantidade: ${U.num(x.q, 0)} x ${U.brl(x.preco, true)}${((c) => (c ? `\n${cor(c.var)} Hoje: *${sp(c.var)}*` : ""))(window.MERCADO.cotacoes[x.cod])}\n\n${site()}#/ativo/${U.slug(x.cod)}`, botoes: ["Próximos proventos", "Menu"] }
         : { texto: `Você não tem ${tk.toUpperCase()} na carteira. Para ver cotação e indicadores: ${site()}#/ativo/${tk}` };
     }
     return null;
@@ -189,7 +191,7 @@ window.WABOT = (function () {
     const T = {
       prov: an ? `*Provento confirmado*\n${an.tk} vai pagar ${U.brl(an.valor, true)} para você em ${U.data(an.data)}.\n\nVer calendário: ${site()}#/proventos/calendario` : "*Provento pago*\nVocê recebeu um novo provento. Veja os detalhes na Área do Investidor.",
       datacom: `*Data-com amanhã*\nAmanhã é o último dia para ter ${acao.cod} e garantir o próximo provento. Você já tem ${U.num(acao.q || 0, 0)} cotas, então não precisa fazer nada.\n\n_O que é data-com?_ Responda "data-com".`,
-      semana: `*Resumo da semana*\nSua carteira: ${sp(K.resultado(id, "7D").pct)} nos últimos 7 dias.\nResponda *1* para ver os valores ou *2* para o gráfico.`,
+      semana: `*Resumo da semana*\nSua carteira: ${cor(K.resultado(id, "7D").pct)} *${sp(K.resultado(id, "7D").pct)}* nos últimos 7 dias.\nResponda *1* para ver os valores ou *2* para o gráfico.`,
       var: `*Variação forte*\n${acao.cod} variou mais de 5% hoje. Isso é variação de mercado e não exige ação.\nQuer entender o que pode mover o preço de uma ação? Responda "o que move o preço".`,
       venc: "*Vencimento chegando*\nUm título de renda fixa da sua carteira vence em 30 dias. O valor cai na conta da corretora onde ele está.",
       ir: `*Imposto de Renda*\nO relatório anual da sua carteira já está disponível para ajudar na declaração: ${site()}#/relatorios/informes`,
