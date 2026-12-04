@@ -9,6 +9,7 @@
 // As respostas vêm do mesmo motor do site (js/wa-bot.js), então o WhatsApp responde igual ao celular simulado da B3 Pro.
 // Variáveis de ambiente: veja whatsapp/README.md e whatsapp/.env.exemplo.
 import http from "node:http";
+import fs from "node:fs";
 import crypto from "node:crypto";
 import { carregarNucleo } from "./nucleo.js";
 import * as V from "./vinculos.js";
@@ -204,6 +205,14 @@ async function prepararNumero() {
       log("número registrado na Cloud API · status agora", s.status);
     }
   } catch (e) { log("não deu para preparar o número:", e.message); }
+  try {
+    const mudou = await Meta.aplicarPerfil(fs.readFileSync(new URL("./perfil.jpg", import.meta.url)), {
+      about: "Emília · assistente de investimentos (protótipo acadêmico)",
+      description: "Oi! Sou a Emília, assistente de investimentos. Protótipo acadêmico do squad Satoshis (Link School of Business). Não é um serviço oficial. Dados fictícios.",
+      vertical: "EDU", websites: [SITE],
+    });
+    log(mudou ? "perfil do WhatsApp atualizado (foto e descrição)" : "perfil do WhatsApp já estava em dia");
+  } catch (e) { log("não deu para atualizar o perfil:", e.message); }
 }
 prepararNumero();
 export default servidor;
