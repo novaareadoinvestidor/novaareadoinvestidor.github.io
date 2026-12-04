@@ -32,6 +32,17 @@ if (!CONFIGURADO) console.warn(`Aguardando configuração. Faltam: ${FALTANDO.jo
 // Demonstração na banca: liga um número já na partida (útil em hospedagem gratuita, que apaga arquivos ao reiniciar).
 if (E.WA_HASH_SECRET && E.WA_DEMO_NUMERO && E.WA_DEMO_INV && E.WA_DEMO_PIN && !V.obter(E.WA_DEMO_NUMERO)) { V.vincular(E.WA_DEMO_NUMERO, E.WA_DEMO_INV, E.WA_DEMO_PIN); log("número de demonstração ligado:", V.mascarar(E.WA_DEMO_NUMERO), "→", E.WA_DEMO_INV); }
 
+// ---------------------------------------------------------------- verificação
+// Por enquanto a demonstração roda SEM PIN: as carteiras são fictícias e qualquer número que escrever
+// conversa com o investidor de teste. WA_EXIGIR_PIN=sim volta a exigir ativação e PIN.
+const EXIGIR_PIN = E.WA_EXIGIR_PIN === "sim";
+const abertos = new Map();                       // número → vínculo de demonstração (só em memória)
+const vinculoDe = (n) => {
+  if (EXIGIR_PIN) return V.obter(n);
+  if (!abertos.has(n)) abertos.set(n, { inv: E.WA_DEMO_INV || "INV-035", alertas: { ...V.ALERTAS_PADRAO } });
+  return abertos.get(n);
+};
+
 // ---------------------------------------------------------------- IA (opcional)
 // Sem ANTHROPIC_API_KEY o assistente usa só as respostas prontas, como no site publicado.
 let ia = null;
@@ -56,7 +67,7 @@ Nunca recomende comprar, vender ou manter um investimento. Nunca peça senha, CP
 
 // ---------------------------------------------------------------- estado em memória
 const sessoes = new Map();                       // número → sessão do motor (PIN liberado, erros, pedido pendente)
-const sessaoDe = (n) => { if (!sessoes.has(n)) sessoes.set(n, W.novaSessao()); return sessoes.get(n); };
+const sessaoDe = (n) => { if (!sessoes.has(n)) sessoes.set(n, W.novaSessao()); const s = sessoes.get(n); if (!EXIGIR_PIN) s.ate = Number.MAX_SAFE_INTEGER; return s; };
 const tokensPin = new Map();                     // token → { numero, expira }
 const vistos = new Map();                        // id da mensagem → hora (a Meta pode reenviar)
 const ritmo = new Map();                         // número → horários das últimas mensagens
@@ -89,7 +100,7 @@ async function enviar(para, r) {
 function contexto(numero, v) {
   return {
     id: v.inv, site: SITE, sessao: sessaoDe(numero), alertas: v.alertas, ia,
-    sair: async () => { V.remover(numero); sessoes.delete(numero); log("desligado", V.mascarar(numero)); },
+    sair: async () => { V.remover(numero); abertos.delete(numero); sessoes.delete(numero); log("desligado", V.mascarar(numero)); },
   };
 }
 
@@ -102,7 +113,7 @@ async function tratarMensagem(m) {
     : m.type === "button" ? (m.button.payload || m.button.text) : null;
   if (!txt) return Meta.texto(numero, "Por enquanto eu entendo só mensagens de texto. Escreva *menu* para ver as opções.");
   if (passouLimite(numero)) return log("limite de mensagens", V.mascarar(numero));
-  const v = V.obter(numero);
+  const v = vinculoDe(numero);
   if (!v) return Meta.texto(numero, `Este número ainda não está ligado a uma conta da Área do Investidor.\n\nPara ativar, entre na Área do Investidor, abra *B3 Pro › Emília no WhatsApp* e siga os passos: ${SITE}#/pro/whatsapp\n\nA B3 nunca pede senha, CPF ou código por mensagem.`);
   const r = await naFila(async () => { nucleo.usar(v.inv); return W.responder(String(txt).slice(0, 500), contexto(numero, v)); });
   log("respondido", V.mascarar(numero), r.pedirPin ? "(pediu PIN)" : r.img ? "(gráfico)" : "");

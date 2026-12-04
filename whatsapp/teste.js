@@ -14,7 +14,7 @@ const DADOS = fs.mkdtempSync(path.join(os.tmpdir(), "wa-teste-"));
 const P_META = 18901, P_SRV = 18902, PHONE = "123456789", NUM = "5511987654321";
 const env = {
   ...process.env, PORT: String(P_SRV), WA_TOKEN: "token-teste", WA_PHONE_ID: PHONE, WA_VERIFY_TOKEN: "verifica-teste",
-  WA_APP_SECRET: "segredo-do-app-teste", WA_HASH_SECRET: "segredo-de-hash-com-mais-de-16", WA_DADOS: DADOS,
+  WA_APP_SECRET: "segredo-do-app-teste", WA_EXIGIR_PIN: "sim", WA_HASH_SECRET: "segredo-de-hash-com-mais-de-16", WA_DADOS: DADOS,
   PUBLIC_URL: `http://localhost:${P_SRV}`, GRAPH_URL: `http://localhost:${P_META}`, GRAPH_VERSION: "v25.0", ANTHROPIC_API_KEY: "",
 };
 Object.assign(process.env, { WA_HASH_SECRET: env.WA_HASH_SECRET, WA_DADOS: DADOS });
@@ -124,6 +124,15 @@ try {
 
   x = await manda("SAIR");
   confere("SAIR desliga e apaga o vínculo", /desligad[oa]/.test(x.novas.map(corpoDe).join(" ")) && V.obter(NUM) === null);
+
+  // modo sem PIN (padrão da demonstração)
+  srv.kill(); await espera(300);
+  const aberto = spawn(process.execPath, [path.join(AQUI, "servidor.js")], { env: { ...env, WA_EXIGIR_PIN: "" }, stdio: ["ignore", "pipe", "pipe"] });
+  let saida2 = ""; aberto.stdout.on("data", (d) => (saida2 += d));
+  for (let i = 0; i < 50 && !saida2.includes("ouvindo"); i++) await espera(100);
+  x = await manda("quanto eu tenho?", "5511911112222");
+  aberto.kill();
+  confere("sem PIN, qualquer número recebe o saldo direto", /Seu patrimônio hoje/.test(x.novas.map(corpoDe).join(" ")) && !x.novas.some((m) => m.interactive && m.interactive.type === "cta_url"));
 
   const vazou = /5511987654321|987654321/.test(saida);
   confere("número completo nunca aparece no log", !vazou);

@@ -21,6 +21,8 @@ Ele responde exatamente como o celular simulado do site (`#/pro/whatsapp`), porq
 - **Não guarda dado em texto aberto.** O número fica salvo como hash e o PIN com scrypt. Os logs mostram só os 4 últimos dígitos.
 - **IA é opcional.** Com `ANTHROPIC_API_KEY`, as perguntas abertas vão para o Claude (Haiku 5.5 por padrão). A IA recebe só um resumo da carteira, sem CPF e sem nome. Sem a chave, o servidor usa as respostas prontas do site.
 
+> **Hoje a demonstração roda sem PIN:** qualquer número que escrever conversa com a carteira fictícia do investidor de teste. A verificação descrita acima volta com `WA_EXIGIR_PIN=sim`, e um método melhor ainda vai ser desenhado.
+
 ## Arquivos
 
 | Arquivo | Para quê |
