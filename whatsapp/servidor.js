@@ -20,7 +20,7 @@ import { transcrever, ouveAudio } from "./audio.js";
 
 const E = process.env;
 const PORTA = +(E.PORT || 8787);
-const SITE = E.SITE_URL || "https://nicolasmendes639.github.io/B3-Prototipo-/";
+const SITE = E.SITE_URL || "https://novaareadoinvestidor.github.io/";
 const PUBLICO = (E.PUBLIC_URL || E.RENDER_EXTERNAL_URL || `http://localhost:${PORTA}`).replace(/\/$/, ""); // o Render informa o próprio endereço
 const nucleo = carregarNucleo();
 const W = nucleo.WABOT;

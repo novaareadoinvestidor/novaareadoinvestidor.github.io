@@ -2,9 +2,9 @@
 
 Protótipo navegável de uma nova **Área do Investidor da B3**. Ele junta em um só lugar tudo o que o investidor tem (B3, corretoras e bancos, inclusive ETFs de Criptomoedas), mostra os números em gráficos simples e tem uma **assistente de IA** que abre ao lado da tela.
 
-🔗 **Site:** https://nicolasmendes639.github.io/B3-Prototipo-/
-🛠️ **Guia para desenvolvedores:** https://nicolasmendes639.github.io/B3-Prototipo-/dev.html
-🕰️ **Versão antiga (v1):** https://nicolasmendes639.github.io/B3-Prototipo-/versao-antiga-v1/
+🔗 **Site:** https://novaareadoinvestidor.github.io/
+🛠️ **Guia para desenvolvedores:** https://novaareadoinvestidor.github.io/dev.html
+🕰️ **Versão antiga (v1):** https://novaareadoinvestidor.github.io/versao-antiga-v1/
 
 > ⚠️ Projeto conceitual, sem vínculo oficial com a B3. Os dados de carteira são fictícios. Os gráficos marcados como **“ao vivo”** usam cotações reais do TradingView. Nada aqui é recomendação de investimento.
 
@@ -32,8 +32,8 @@ O botão **✦ Pergunte à IA**, no canto inferior direito, abre o chat ao lado 
 
 ### Rodar no computador
 ```bash
-git clone https://github.com/nicolasmendes639/B3-Prototipo-.git
-cd B3-Prototipo-
+git clone https://github.com/novaareadoinvestidor/novaareadoinvestidor.github.io.git
+cd novaareadoinvestidor.github.io
 python3 server.py 8766
 ```
 Depois, abra http://localhost:8766.

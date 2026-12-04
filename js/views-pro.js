@@ -192,7 +192,7 @@
               <li><b>Mesma inteligência do site.</b> A mensagem chega no webhook HTTPS da B3, que identifica o número, monta o resumo da carteira sem CPF e sem nome e usa a mesma assistente híbrida: resposta pronta para o simples, IA para o resto.</li>
               <li><b>Gráficos.</b> O servidor gera a imagem do gráfico e envia como mídia na conversa.</li>
               <li><b>Alertas.</b> Avisos iniciados pela B3 usam modelos de mensagem aprovados pela Meta e só vão para quem deu opt-in. Respostas a perguntas do investidor acontecem na janela de atendimento de 24 horas.</li>
-              <li><b>Servidor pronto.</b> O código do servidor do WhatsApp de verdade já existe, com o mesmo motor desta tela, assinatura da Meta conferida, PIN em página segura, gráficos em PNG e alertas por modelo aprovado. Falta só ligar a um número da Meta. <a href="https://github.com/nicolasmendes639/B3-Prototipo-/tree/main/whatsapp" target="_blank" rel="noopener">Ver o código e o passo a passo</a>.</li>
+              <li><b>Servidor pronto.</b> O código do servidor do WhatsApp de verdade já existe, com o mesmo motor desta tela, assinatura da Meta conferida, PIN em página segura, gráficos em PNG e alertas por modelo aprovado. Falta só ligar a um número da Meta. <a href="https://github.com/novaareadoinvestidor/novaareadoinvestidor.github.io/tree/main/whatsapp" target="_blank" rel="noopener">Ver o código e o passo a passo</a>.</li>
               <li><b>Regras.</b> Não recomenda investimento, nunca pede senha, registra cada conversa para auditoria e o investidor sai a qualquer momento com SAIR.</li>
             </ol></details>
         </div>

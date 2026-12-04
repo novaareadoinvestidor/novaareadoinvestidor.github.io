@@ -72,7 +72,7 @@ O teste sobe o servidor e uma Meta falsa e confere o caminho inteiro. Vai do "oi
 
 O GitHub Pages só serve páginas. Para o servidor usamos o Render, que já está conectado ao GitHub da conta.
 
-1. No render.com, clique em **New › Blueprint** e escolha o repositório `B3-Prototipo-`. Ele lê o arquivo `render.yaml` da raiz.
+1. No render.com, clique em **New › Blueprint** e escolha o repositório `novaareadoinvestidor.github.io`. Ele lê o arquivo `render.yaml` da raiz.
 2. Preencha as variáveis pedidas:
    - `WA_TOKEN`, `WA_PHONE_ID` e `WA_APP_SECRET`, que vêm da Meta;
    - `PUBLIC_URL` não precisa: no Render o servidor usa o próprio endereço sozinho;

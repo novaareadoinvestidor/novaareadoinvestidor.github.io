@@ -30,7 +30,7 @@ services:
       - key: WA_HASH_SECRET
         generateValue: true
       - key: SITE_URL
-        value: https://nicolasmendes639.github.io/B3-Prototipo-/
+        value: https://novaareadoinvestidor.github.io/
       - key: ANTHROPIC_API_KEY
         sync: false
       - key: WA_MODEL
