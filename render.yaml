@@ -5,6 +5,11 @@ services:
     name: assistente-b3-whatsapp
     runtime: node
     rootDir: whatsapp
+    # o motor da Emília e os dados ficam em js/: mudanças ali também precisam de deploy
+    buildFilter:
+      paths:
+        - whatsapp/**
+        - js/**
     buildCommand: npm ci
     startCommand: npm start
     healthCheckPath: /saude
