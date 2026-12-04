@@ -5,13 +5,15 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { svgParaPng } from "./meta.js";
+import { logoPng } from "./logos.js";
 
 const require = createRequire(import.meta.url);
 const TTF = path.join(path.dirname(require.resolve("dejavu-fonts-ttf/package.json")), "ttf");
 const AZUL = "#06377b", TINTA = "#14213d", CINZA = "#6b7890", LINHA = "#e3e8f0", FUNDO = "#f4f6fa", VERDE = "#137a43", VERMELHO = "#b3261e";
 const M = 40, L = 595.28 - M * 2, FIM = 841.89 - 56;
 
-export function gerarPdf(d) {
+export async function gerarPdf(d) {
+  const logos = new Map(await Promise.all(d.ativos.map(async (a) => [a.nome, await logoPng(a.nome)])));
   const doc = new PDFDocument({ size: "A4", margin: M, bufferPages: true, info: { Title: "Resumo da minha carteira", Author: "Emília" } });
   const partes = []; doc.on("data", (c) => partes.push(c));
   const pronto = new Promise((ok, erro) => { doc.on("end", () => ok(Buffer.concat(partes))); doc.on("error", erro); });
@@ -48,6 +50,11 @@ export function gerarPdf(d) {
   y += 62;
   txt(`Em 30 dias, quem mais ajudou foi ${d.ajudou} e quem mais pesou contra foi ${d.pesou}. Variação de mercado, sem contar aportes.`, M, y, { t: 8.5, cor: CINZA, w: L, quebra: true }); y += 20;
 
+  // risco e desempenho, o que o assessor olha primeiro
+  titulo("Raio-x para o assessor (12 meses, base mensal)", 100);
+  d.risco.forEach(([r, v], i) => { const x = M + (i % 3) * (wc + 8), yy = y + Math.floor(i / 3) * 44; doc.roundedRect(x, yy, wc, 38, 8).lineWidth(1).strokeColor(LINHA).stroke(); txt(r, x + 10, yy + 7, { t: 7.5, cor: CINZA, w: wc - 20 }); txt(v, x + 10, yy + 20, { b: true, t: 10.5, w: wc - 20 }); });
+  y += 94;
+
   // gráficos
   titulo("Como o patrimônio está dividido e como evoluiu", 150);
   const wg = (L - 12) / 2, hg = wg * (250 / 360);
@@ -61,15 +68,23 @@ export function gerarPdf(d) {
   titulo(`Rentabilidade das posições na B3 desde ${d.dataIni}`, 60);
   tabela([{ r: "Referência", w: 0.7 }, { r: "No período", w: 0.3, a: "right" }], d.rentab.map(([n, v]) => [n, sinal(v)]));
 
+  titulo("Rentabilidade mês a mês", 120);
+  tabela([{ r: "Mês", w: 0.25 }, { r: "Minha carteira", w: 0.25, a: "right" }, { r: "CDI", w: 0.25, a: "right" }, { r: "Ibovespa", w: 0.25, a: "right" }], d.meses.map(([m, c, cdi, ib]) => [m, sinal(c), sinal(cdi), sinal(ib)]));
+
+  titulo("Exposição por setor e segmento", 80);
+  d.setores.forEach((st) => { cabe(17); txt(st.nome, M, y, { t: 8.5, w: 170 }); doc.roundedRect(M + 178, y + 1, 190, 8, 4).fill(FUNDO); doc.roundedRect(M + 178, y + 1, Math.max(4, 190 * Math.min(1, st.peso / 100)), 8, 4).fill(AZUL); txt(st.valor, M + 372, y, { t: 8.5, w: 90, a: "right" }); txt(st.pct, M + 466, y, { b: true, t: 8.5, w: 49, a: "right" }); y += 16; });
+  y += 4;
+
   // um cartão por ativo: selo, valor, peso, mini gráfico de 90 pregões e variações
   titulo(`Meus ativos (${d.ativos.length})`, 100);
   const wa = (L - 10) / 2, ha = 86;
   const corDe = (v) => (v && v.startsWith("−") ? VERMELHO : VERDE);
   const cartao = (a, x, yy) => {
     doc.roundedRect(x, yy, wa, ha, 8).lineWidth(1).strokeColor(LINHA).stroke();
-    doc.circle(x + 22, yy + 23, 14).fill(a.cor);
-    const sig = a.sigla.slice(0, 4);
-    txt(sig, x + 8, yy + 19.5, { b: true, t: 7, cor: "#ffffff", w: 28, a: "center" });
+    doc.roundedRect(x + 8, yy + 9, 28, 28, 7).fill(a.cor);
+    const logo = logos.get(a.nome);
+    if (logo) { doc.save().roundedRect(x + 8, yy + 9, 28, 28, 7).clip().image(logo, x + 8, yy + 9, { width: 28, height: 28 }).restore(); }
+    else txt(a.sigla.slice(0, 4), x + 8, yy + 19.5, { b: true, t: 7, cor: "#ffffff", w: 28, a: "center" });
     const longo = a.nome.length > 12;
     txt(a.nome, x + 44, yy + 10, { b: true, t: longo ? 8.2 : 10, w: wa - 144 });
     txt(a.descricao, x + 44, yy + 25, { t: 7.5, cor: CINZA, w: wa - 150 });
@@ -93,6 +108,9 @@ export function gerarPdf(d) {
   }
   cabe(16); txt(`Concentração: as 3 maiores posições (${d.top}) somam ${d.topPct}.`, M, y, { t: 8.5, w: L, quebra: true }); y += 20;
 
+  titulo("Indicadores dos ativos", 80);
+  tabela([{ r: "Ativo", w: 0.13 }, { r: "Setor / segmento", w: 0.39 }, { r: "DY 12m", w: 0.12, a: "right" }, { r: "P/VP", w: 0.1, a: "right" }, { r: "P/L", w: 0.1, a: "right" }, { r: "Paga", w: 0.16, a: "right" }], d.indicadores.map((l) => [{ s: l[0], b: true }, ...l.slice(1)]));
+
   titulo("Onde está custodiado", 60);
   tabela([{ r: "Instituição", w: 0.55 }, { r: "Valor", w: 0.27, a: "right" }, { r: "Peso", w: 0.18, a: "right" }], d.casas.map((c) => [c.nome, c.valor, c.pct]));
 
@@ -100,6 +118,22 @@ export function gerarPdf(d) {
   txt(`Recebidos nos últimos 12 meses: ${d.recebidos}`, M, y, { b: true, t: 9.5 }); y += 18;
   if (d.anunciados.length) tabela([{ r: "Ativo (anunciado)", w: 0.4 }, { r: "Pagamento", w: 0.3 }, { r: "Valor", w: 0.3, a: "right" }], d.anunciados.map((a) => [a.tk, a.data, a.valor]));
   else { txt("Sem pagamentos anunciados.", M, y, { t: 9 }); y += 16; }
+
+  titulo("Proventos mês a mês", 110);
+  { const mx = Math.max(...d.provMeses.map((m) => m[1]), 1), passo = L / d.provMeses.length;
+    d.provMeses.forEach(([m, v], i) => { const h = (v / mx) * 62, x = M + i * passo + 6; doc.roundedRect(x, y + 76 - h, passo - 12, Math.max(1, h), 3).fill(VERDE); txt(v ? Math.round(v) : "", x - 6, y + 66 - h, { t: 7, cor: CINZA, w: passo, a: "center" }); txt(m, x - 6, y + 80, { t: 7, cor: CINZA, w: passo, a: "center" }); });
+    y += 96; }
+  tabela([{ r: "Ativo", w: 0.2 }, { r: "Recebido em 12m", w: 0.3, a: "right" }, { r: "Parte do total", w: 0.25, a: "right" }, { r: "Sobre o valor atual", w: 0.25, a: "right" }], d.provAtivos);
+  cabe(16); txt(`Proventos de 12 meses equivalem a ${d.yieldCarteira} do patrimônio atual.`, M, y, { t: 8.5, w: L }); y += 18;
+
+  if (d.agenda.length) { titulo("Agenda dos próximos 30 dias", 70); tabela([{ r: "Data", w: 0.25 }, { r: "Ativo", w: 0.2 }, { r: "Evento", w: 0.3 }, { r: "Valor", w: 0.25, a: "right" }], d.agenda); }
+
+  titulo("Movimentação em 12 meses", 90);
+  tabela([{ r: "Resumo", w: 0.7 }, { r: "Valor", w: 0.3, a: "right" }], d.fluxo);
+  tabela([{ r: "Data", w: 0.17 }, { r: "Ativo", w: 0.16 }, { r: "Operação", w: 0.2 }, { r: "Qtd.", w: 0.11, a: "right" }, { r: "Preço", w: 0.16, a: "right" }, { r: "Total", w: 0.2, a: "right" }], d.movs);
+
+  titulo("Para confirmar na conversa", 50);
+  txt("Estes dados não vêm da posição e precisam ser alinhados com o cliente: objetivos, prazo, tolerância a risco, reserva de emergência, renda, situação tributária e prazos e taxas dos títulos de renda fixa.", M, y, { t: 9, w: L, quebra: true }); y += 34;
 
   // rodapé em todas as páginas
   const { count } = doc.bufferedPageRange();

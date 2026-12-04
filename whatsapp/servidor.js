@@ -15,6 +15,7 @@ import { carregarNucleo } from "./nucleo.js";
 import * as V from "./vinculos.js";
 import * as Meta from "./meta.js";
 import { gerarPdf } from "./pdf.js";
+import { embutirLogos } from "./logos.js";
 import { transcrever, ouveAudio } from "./audio.js";
 
 const E = process.env;
@@ -82,6 +83,14 @@ let fila = Promise.resolve();
 const naFila = (f) => (fila = fila.then(f, f));
 
 // ---------------------------------------------------------------- envio da resposta
+// Imagem e PDF demoram mais para chegar que texto: espera a Meta confirmar o envio antes de perguntar "mais alguma coisa?".
+const aguardando = new Map();                    // id da mensagem enviada → libera a espera
+const ESPERA = () => (E.WA_ESPERA_MS === undefined ? 6000 : +E.WA_ESPERA_MS);
+function chegou(resposta) {
+  const id = resposta && resposta.messages && resposta.messages[0] && resposta.messages[0].id;
+  if (!id || !ESPERA()) return Promise.resolve();
+  return new Promise((ok) => { const fim = () => { clearTimeout(t); aguardando.delete(id); setTimeout(ok, 700); }; const t = setTimeout(fim, ESPERA()); aguardando.set(id, fim); });
+}
 async function enviar(para, r) {
   if (r.pedirPin) {
     const token = crypto.randomBytes(24).toString("base64url");
@@ -90,16 +99,16 @@ async function enviar(para, r) {
   }
   // resposta em duas mensagens: a primeira vai limpa (para encaminhar) e a segunda traz a instrução
   if (r.depois) {
-    if (r.pdf) await Meta.enviarPdf(para, r.pdf, "Resumo-da-minha-carteira.pdf", "Resumo da minha carteira");
+    if (r.pdf) await chegou(await Meta.enviarPdf(para, r.pdf, "Resumo-da-minha-carteira.pdf", "Resumo da minha carteira"));
     else await Meta.texto(para, r.texto);
     return enviar(para, r.depois);
   }
   if (r.lista) return Meta.lista(para, r.texto, "Ver opções", W.OPCOES);
   const lista = (r.botoes || []).filter((b) => b !== "Digitar PIN");
   if (r.img) {
-    const id = await Meta.subirImagem(Meta.svgParaPng(r.img));
-    await Meta.imagem(para, id, r.texto);
-    if (lista.length) await Meta.botoes(para, "Quer ver mais alguma coisa?", lista);
+    const id = await Meta.subirImagem(Meta.svgParaPng(await embutirLogos(r.img)));
+    const enviada = await Meta.imagem(para, id, r.texto);
+    if (lista.length) { await chegou(enviada); await Meta.botoes(para, "Quer mais alguma coisa?", lista); }
     return;
   }
   if (lista.length && r.texto.length <= 1024) return Meta.botoes(para, r.texto, lista);
@@ -116,7 +125,7 @@ function contexto(numero, v) {
 // Resumo para o assessor: no WhatsApp vai em PDF (se o PDF falhar, segue o texto).
 async function comPdf(r) {
   if (!r.depois) return r;
-  try { r.pdf = await gerarPdf(nucleo.dadosResumo()); r.depois = { texto: "Prontinho ✅ Segure o PDF e toque em *Encaminhar*.", botoes: ["Menu"] }; }
+  try { r.pdf = await gerarPdf(nucleo.dadosResumo()); r.depois = { texto: "Prontinho ✅ Para mandar ao assessor, segure o PDF e toque em *Encaminhar*.\n\nQuer mais alguma coisa?", botoes: ["Menu"] }; }
   catch (e) { log("não deu para gerar o PDF:", e.message); }
   return r;
 }
@@ -201,7 +210,10 @@ const servidor = http.createServer(async (req, res) => {
         tratarMensagem(m).catch((e) => log("erro na mensagem:", e.message));
       // status de entrega das mensagens enviadas (ajuda a descobrir por que algo não chegou)
       for (const ent of dados.entry || []) for (const ch of ent.changes || []) for (const st of (ch.value && ch.value.statuses) || [])
+      {
+        if (aguardando.has(st.id) && st.status !== "read") aguardando.get(st.id)();
         log("status", st.status, V.mascarar(st.recipient_id || ""), (st.errors || []).map((e) => `erro ${e.code}: ${e.title}${e.error_data && e.error_data.details ? " · " + e.error_data.details : ""}`).join(" | "));
+      }
       log("webhook recebido:", (dados.entry || []).flatMap((e) => (e.changes || []).map((c) => c.field)).join(","));
       return;
     }

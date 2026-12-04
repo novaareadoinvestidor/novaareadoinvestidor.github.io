@@ -10,7 +10,7 @@ const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ARQUIVOS = [
   "js/data.js", "js/catalogo.js", "js/edu-b3.js", "js/util.js", "js/mercado.js", "js/carteira.js",
   "js/cripto.js", "js/rentabilidade.js", "js/proventos.js", "js/feed.js", "js/videos.js",
-  "js/trilha.js", "js/chat.js", "js/wa-bot.js",
+  "js/trilha.js", "js/chat.js", "js/wa-imagens.js", "js/wa-bot.js",
 ];
 
 function elementoFalso() {
@@ -65,7 +65,31 @@ export function carregarNucleo() {
       const R = (v) => U.brl(v, true), pc = (v) => U.num(v, 1) + "%", sp = (v) => (v >= 0 ? "+" : "−") + U.num(Math.abs(v), 2) + "%";
       const ul = (s) => (s.length ? s[s.length - 1][1] : 0), nome = (x) => x.cod || x.nome, ct = K.contribuicao(id, "30D");
       const top = its.slice(0, 3);
+      const num = (v, d = 1) => (typeof v === "number" ? U.num(v, d) : "—");
+      const C = janela.CATALOGO.ativos;
+      // mês a mês, a partir das rentabilidades acumuladas; o risco usa a mesma base
+      const doMes = (s, i) => ((1 + s[i][1] / 100) / (1 + s[i - 1][1] / 100) - 1) * 100;
+      const meses = r.rent.slice(1).map((p, k) => ({ mes: `${p[0].slice(5, 7)}/${p[0].slice(2, 4)}`, c: doMes(r.rent, k + 1), cdi: doMes(r.cdi, k + 1), ib: doMes(r.ibov, k + 1) }));
+      const media = meses.reduce((a, m) => a + m.c, 0) / meses.length, vol = Math.sqrt(meses.reduce((a, m) => a + (m.c - media) ** 2, 0) / (meses.length - 1)) * Math.sqrt(12);
+      let pico = 1, queda = 0; for (const p of r.rent) { pico = Math.max(pico, 1 + p[1] / 100); queda = Math.min(queda, (1 + p[1] / 100) / pico - 1); }
+      const melhor = meses.slice().sort((a, b) => b.c - a.c)[0], pior = meses.slice().sort((a, b) => a.c - b.c)[0];
+      // setores e segmentos
+      const setores = new Map();
+      for (const i of its) { const k = (i.cod && C[i.cod] && C[i.cod].setor) || (i.classe === "Cripto" ? "ETFs de cripto" : i.classe === "Renda variavel" ? i.sub : i.classe); setores.set(k, (setores.get(k) || 0) + i.valor); }
+      const rec12 = r.recebidos12, porAtivo = new Map(); for (const p of rec12) porAtivo.set(p.tk, (porAtivo.get(p.tk) || 0) + p.valor);
+      const totalRec = rec12.reduce((a, p) => a + p.valor, 0);
+      const movs = (janela.B3DATA.investidores[id].mov || []).slice(-10).reverse();
       return {
+        risco: [["Volatilidade anual", num(vol) + "%"], ["Maior queda do topo", "−" + num(Math.abs(queda) * 100) + "%"], ["Melhor mês", `${sp(melhor.c)} (${melhor.mes})`], ["Pior mês", `${sp(pior.c)} (${pior.mes})`], ["Percentual do CDI", num((ul(r.rent) / ul(r.cdi)) * 100, 0) + "%"], ["Meses acima do CDI", `${meses.filter((m) => m.c > m.cdi).length} de ${meses.length}`]],
+        meses: meses.map((m) => [m.mes, sp(m.c), sp(m.cdi), sp(m.ib)]),
+        setores: [...setores].sort((a, b) => b[1] - a[1]).map(([nm, v]) => ({ nome: nm, valor: R(v), peso: (v / total) * 100, pct: pc((v / total) * 100) })),
+        indicadores: its.filter((i) => C[i.cod] && C[i.cod].ind && [C[i.cod].ind.dy, C[i.cod].ind.pvp, C[i.cod].ind.pl].some((v) => typeof v === "number")).map((i) => { const a = C[i.cod], d = a.ind; return [i.cod, a.setor || i.sub, d.dy != null ? num(d.dy) + "%" : "—", num(d.pvp, 2), num(d.pl), a.freq || "—"]; }),
+        provMeses: janela.WAIMG.porMes(rec12).map(([m, v]) => [m.slice(5, 7) + "/" + m.slice(2, 4), v]),
+        provAtivos: [...porAtivo].sort((a, b) => b[1] - a[1]).map(([tk, v]) => { const i = its.find((x) => x.cod === tk); return [tk, R(v), pc((v / totalRec) * 100), i ? pc((v / i.valor) * 100) : "saiu da carteira"]; }),
+        yieldCarteira: pc((totalRec / total) * 100),
+        fluxo: [["Aportes e compras", R(r.entradas)], ["Vendas e resgates", R(r.saidas)], ["Saldo líquido", (r.aportesLiq >= 0 ? "+" : "−") + R(Math.abs(r.aportesLiq))]],
+        movs: movs.map((m) => [U.data(m[0]), m[2], m[3], U.num(m[5], 0), R(m[6]), R(m[7])]),
+        agenda: janela.WAIMG.eventos(id).map((e) => [U.data(e.data), e.tk, e.tipo === "pag" ? "Pagamento" : "Data-com", e.tipo === "pag" ? e.texto.replace("paga ", "") : "—"]),
         total: R(total), dataRef: U.data(janela.B3DATA.dataBase), dataIni: U.data(r.dataIni),
         periodos: [["30D", "Últimos 30 dias"], ["6M", "Últimos 6 meses"], ["12M", "Últimos 12 meses"]].map(([p, rotulo]) => { const x = K.resultado(id, p); return { rotulo, pct: sp(x.pct), valor: (x.ganho >= 0 ? "+" : "−") + R(Math.abs(x.ganho)) }; }),
         ajudou: nome(ct[0]), pesou: nome(ct[ct.length - 1]),

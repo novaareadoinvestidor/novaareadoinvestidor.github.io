@@ -15,7 +15,7 @@ const P_META = 18901, P_SRV = 18902, PHONE = "123456789", NUM = "5511987654321";
 const env = {
   ...process.env, PORT: String(P_SRV), WA_TOKEN: "token-teste", WA_PHONE_ID: PHONE, WA_VERIFY_TOKEN: "verifica-teste",
   WA_APP_SECRET: "segredo-do-app-teste", WA_EXIGIR_PIN: "sim", WA_HASH_SECRET: "segredo-de-hash-com-mais-de-16", WA_DADOS: DADOS,
-  PUBLIC_URL: `http://localhost:${P_SRV}`, GRAPH_URL: `http://localhost:${P_META}`, GRAPH_VERSION: "v25.0", ANTHROPIC_API_KEY: "", GROQ_API_KEY: "chave-teste", STT_URL: `http://localhost:${P_META}/stt`,
+  PUBLIC_URL: `http://localhost:${P_SRV}`, GRAPH_URL: `http://localhost:${P_META}`, GRAPH_VERSION: "v25.0", ANTHROPIC_API_KEY: "", LOGOS: "nao", WA_ESPERA_MS: "0", GROQ_API_KEY: "chave-teste", STT_URL: `http://localhost:${P_META}/stt`,
 };
 Object.assign(process.env, { WA_HASH_SECRET: env.WA_HASH_SECRET, WA_DADOS: DADOS });
 const V = await import("./vinculos.js");
@@ -136,6 +136,16 @@ try {
   x = await manda("me fala como tá minhas coisas hoje");
   const hoje = x.novas.map(corpoDe).join(" ");
   confere("como estão minhas coisas hoje traz resumo e gráfico", x.novas.some((m) => m.type === "image") && /patrimônio hoje|PIN/.test(hoje));
+
+  x = await manda("oi");
+  const segundo = corpoDe(x.novas[0] || {});
+  confere("segundo oi vem sem nova apresentação e sem saldo", !/Sou a/.test(segundo) && !/R\$/.test(segundo) && /Escolha uma opção/.test(segundo));
+  x = await manda("oi tudo bem emilia");
+  confere("saudação nunca expõe o saldo", !/R\$/.test(x.novas.map(corpoDe).join(" ")));
+  for (const q of ["Próximos proventos", "Rentabilidade x CDI", "Meus alertas"]) {
+    x = await manda(q, NUM, { botao: true });
+    confere(`${q}: manda imagem e depois pergunta se quer mais`, x.novas[0] && x.novas[0].type === "image" && /Quer mais alguma coisa/.test(x.novas.map(corpoDe).join(" ")));
+  }
 
   x = await manda("repetida", NUM, { id: "fixa" }); const n1 = x.novas.length;
   x = await manda("repetida", NUM, { id: "fixa" });
