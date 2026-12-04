@@ -112,7 +112,7 @@ export const registrarNumero = (pin6) => graph("POST", `${PHONE_ID()}/register`,
 export const assinarConta = (wabaId) => graph("POST", `${wabaId}/subscribed_apps`);
 
 // ---------- Perfil público do número (foto, recado e descrição) ----------
-const lerPerfil = async () => ((await graph("GET", `${PHONE_ID()}/whatsapp_business_profile?fields=about,description,profile_picture_url`)).data || [])[0] || {};
+const lerPerfil = async () => ((await graph("GET", `${PHONE_ID()}/whatsapp_business_profile?fields=about,description,profile_picture_url,websites`)).data || [])[0] || {};
 
 // A foto sobe em duas etapas pela API de upload da Meta e vira um "handle" usado no perfil.
 async function subirFotoPerfil(bytes) {
@@ -126,7 +126,8 @@ async function subirFotoPerfil(bytes) {
 
 export async function aplicarPerfil(foto, dados) {
   const atual = await lerPerfil();
-  if (atual.profile_picture_url && atual.description === dados.description && atual.about === dados.about) return false;
+  const mesmoSite = (atual.websites || []).join() === (dados.websites || []).join();
+  if (atual.profile_picture_url && atual.description === dados.description && atual.about === dados.about && mesmoSite) return false;
   const handle = await subirFotoPerfil(foto);
   await graph("POST", `${PHONE_ID()}/whatsapp_business_profile`, { messaging_product: "whatsapp", profile_picture_handle: handle, ...dados });
   return true;
