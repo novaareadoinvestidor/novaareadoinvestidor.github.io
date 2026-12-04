@@ -92,8 +92,10 @@ window.VIEWS = window.VIEWS || {};
   V.inicio = {
     html({ id, r }) {
       const p = per(), res = K.resultado(id, p), its = K.itens(id), classes = K.porClasse(id);
-      const cr = its.filter((x) => x.tipo === "cripto").reduce((a, x) => a + x.valor, 0);
-      const anu = r.anunciados.reduce((a, x) => a + x.valor, 0);
+      // resumo de proventos do topo: recebidos nos últimos 12 meses e a receber nos próximos 3 meses
+      const mesesDe = (d, n) => { const [y, m, dd] = d.split("-").map(Number), t = new Date(Date.UTC(y, m - 1 + n, dd)); return t.toISOString().slice(0, 10); };
+      const prov12 = r.prov.filter((x) => x.recebido && x.data > mesesDe(D.dataBase, -12) && x.data <= D.dataBase).reduce((a, x) => a + x.valor, 0);
+      const anu3 = r.anunciados.filter((x) => x.data <= mesesDe(D.dataBase, 3)).reduce((a, x) => a + x.valor, 0);
       const contas = K.porInstituicao(id).length;
       const up = res.ganho >= 0;
       const prox = r.anunciados.slice().sort((a, b) => (a.data < b.data ? -1 : 1)).slice(0, 4);
@@ -108,11 +110,10 @@ window.VIEWS = window.VIEWS || {};
             <div class="saldo">${U.brl(res.fim)}</div>
             <div class="ganho ${up ? "up" : "down"}" data-tour="ganho"><span aria-hidden="true">${up ? "▲" : "▼"}</span> ${sinalBrl(res.ganho)} <span style="opacity:.85">(${up ? "+" : ""}${U.num(res.pct, 2)}%)</span></div>
             <div class="hero-sub">${up ? "Você ganhou" : "Sua carteira caiu"} ${perTxt(p, id)} ${U.info("Variação de mercado da sua carteira atual no período: quanto os seus investimentos valorizaram ou desvalorizaram. Não conta dinheiro novo que você colocou ou tirou.", "Como calculamos")}</div>
-            <div style="margin-top:16px">${segPer(p)}</div>
+            <div class="hero-mini"><div>Proventos nos últimos 12 meses<b>${U.brl(prov12)}</b></div><div>Proventos a receber nos próximos 3 meses<b>${U.brl(anu3)}</b></div></div>
           </div>
-          <div class="chart" id="chHero" style="min-height:200px"></div>
+          <div class="hero-graf"><div class="chart" id="chHero" style="min-height:200px"></div><div class="hero-per">${segPer(p)}</div></div>
         </div>
-        <div class="hero-mini"><div>Na B3 e corretoras<b>${U.brl(res.fim - cr)}</b></div>${cr ? `<div>ETFs de Criptomoedas<b>${U.brl(cr)}</b></div>` : ""}<div>Proventos a receber<b>${U.brl(anu)}</b></div></div>
       </section>
       ${r.pendInst ? `<div class="alert section"><span class="ic">⚠️</span><div><b>${r.pendInst} ainda não atualizou sua posição.</b><p>O saldo usa a última posição recebida (19/11). <a href="#/conta/contas">Ver o que falta</a></p></div></div>` : ""}
       <section class="card section" data-tour="carteira"><div class="card-h"><div><h2>Minha carteira</h2><div class="sub">Como seu dinheiro está dividido</div></div><a class="btn sm" href="#/carteira">Ver carteira completa →</a></div>
