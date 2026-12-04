@@ -50,7 +50,7 @@ export function gerarPdf(d) {
 
   // gráficos
   titulo("Como o patrimônio está dividido e como evoluiu", 150);
-  const wg = (L - 12) / 2, hg = wg * (176 / 330);
+  const wg = (L - 12) / 2, hg = wg * (250 / 360);
   doc.image(svgParaPng(d.pizza), M, y, { width: wg });
   doc.image(svgParaPng(d.linha), M + wg + 12, y, { width: wg });
   y += hg + 10;
@@ -61,9 +61,36 @@ export function gerarPdf(d) {
   titulo(`Rentabilidade das posições na B3 desde ${d.dataIni}`, 60);
   tabela([{ r: "Referência", w: 0.7 }, { r: "No período", w: 0.3, a: "right" }], d.rentab.map(([n, v]) => [n, sinal(v)]));
 
-  titulo(`Todas as posições (${d.posicoes.length})`, 80);
-  tabela([{ r: "Ativo", w: 0.24 }, { r: "Quantidade x preço", w: 0.24 }, { r: "Instituição", w: 0.22 }, { r: "Valor", w: 0.19, a: "right" }, { r: "Peso", w: 0.11, a: "right" }],
-    d.posicoes.map((p) => [{ s: p.nome, b: true }, p.detalhe, p.casa, p.valor, p.pct]));
+  // um cartão por ativo: selo, valor, peso, mini gráfico de 90 pregões e variações
+  titulo(`Meus ativos (${d.ativos.length})`, 100);
+  const wa = (L - 10) / 2, ha = 86;
+  const corDe = (v) => (v && v.startsWith("−") ? VERMELHO : VERDE);
+  const cartao = (a, x, yy) => {
+    doc.roundedRect(x, yy, wa, ha, 8).lineWidth(1).strokeColor(LINHA).stroke();
+    doc.circle(x + 22, yy + 23, 14).fill(a.cor);
+    const sig = a.sigla.slice(0, 4);
+    txt(sig, x + 8, yy + 19.5, { b: true, t: 7, cor: "#ffffff", w: 28, a: "center" });
+    const longo = a.nome.length > 12;
+    txt(a.nome, x + 44, yy + 10, { b: true, t: longo ? 8.2 : 10, w: wa - 144 });
+    txt(a.descricao, x + 44, yy + 25, { t: 7.5, cor: CINZA, w: wa - 150 });
+    txt(a.valor, x + wa - 96, yy + 10, { b: true, t: longo ? 8.2 : 10, w: 86, a: "right" });
+    txt(`${a.pct} da carteira`, x + wa - 110, yy + 25, { t: 7.5, cor: CINZA, w: 100, a: "right" });
+    doc.roundedRect(x + 10, yy + 41, wa - 20, 4, 2).fill(FUNDO);
+    doc.roundedRect(x + 10, yy + 41, Math.max(4, (wa - 20) * Math.min(1, a.peso / 100)), 4, 2).fill(a.cor);
+    txt([a.detalhe, a.casa].filter(Boolean).join(" · "), x + 10, yy + 50, { t: 7, cor: CINZA, w: wa - 20 });
+    if (a.serie) {
+      const gx = x + 10, gy = yy + 63, gw = wa * 0.42, gh = 17, mn = Math.min(...a.serie), mx = Math.max(...a.serie), cor = corDe(a.var30);
+      a.serie.forEach((v, k) => { const px = gx + (k / (a.serie.length - 1)) * gw, py = gy + gh - ((v - mn) / (mx - mn || 1)) * gh; k ? doc.lineTo(px, py) : doc.moveTo(px, py); });
+      doc.lineWidth(1.2).strokeColor(cor).stroke();
+      [["Dia", a.varDia], ["30 dias", a.var30], ["12 meses", a.var12]].forEach(([r, v], k) => { const cx = x + wa * 0.48 + k * (wa * 0.17); txt(r, cx, yy + 63, { t: 6.5, cor: CINZA, w: wa * 0.17 }); txt(v || "—", cx, yy + 73, { b: true, t: 7.5, cor: corDe(v), w: wa * 0.17 }); });
+    } else txt("Sem histórico diário nesta demonstração", x + 10, yy + 69, { t: 7.5, cor: CINZA, w: wa - 20 });
+  };
+  for (let k = 0; k < d.ativos.length; k += 2) {
+    cabe(ha + 8);
+    cartao(d.ativos[k], M, y);
+    if (d.ativos[k + 1]) cartao(d.ativos[k + 1], M + wa + 10, y);
+    y += ha + 8;
+  }
   cabe(16); txt(`Concentração: as 3 maiores posições (${d.top}) somam ${d.topPct}.`, M, y, { t: 8.5, w: L, quebra: true }); y += 20;
 
   titulo("Onde está custodiado", 60);

@@ -73,6 +73,18 @@ export function carregarNucleo() {
         classes: K.porClasse(id).map((c) => ({ nome: c.nome, valor: R(c.valor), pct: pc(c.pct) })),
         casas: K.porCorretora(id).slice().sort((a, b) => b.valor - a.valor).map((c) => ({ nome: c.nome, valor: R(c.valor), pct: pc(c.pct) })),
         rentab: [["Minha carteira", sp(ul(r.rent))], ["Minha carteira com proventos", sp(ul(r.rentProv))], ["CDI", sp(ul(r.cdi))], ["Ibovespa", sp(ul(r.ibov))]],
+        ativos: its.map((i) => {
+          const c = i.cod && janela.MERCADO.cotacoes[i.cod], s = c ? c.serie.slice(-90).map((p) => p[1]) : null;
+          const cor = (K.porClasse(id).find((k) => k.chave === i.classe || k.nome === i.classe) || {}).cor || "#06377b";
+          const perc = (n) => (s && s.length > n ? (s[s.length - 1] / s[s.length - 1 - n] - 1) * 100 : null);
+          return {
+            nome: nome(i), sigla: /^Tesouro/.test(nome(i)) ? "TD" : /^Deb/.test(nome(i)) ? "DEB" : i.cod && /\d/.test(i.cod) && !/ /.test(i.cod) ? i.cod.replace(/\d+$/, "") : nome(i).split(" ")[0].slice(0, 4).toUpperCase(),
+            descricao: c && i.nome !== nome(i) ? i.nome : i.sub === "Titulo publico" ? "Tesouro Direto" : i.classe === "Renda fixa" ? "Renda fixa" : i.nome !== nome(i) ? i.nome : i.classe,
+            detalhe: i.tipo === "b3" && i.sub !== "Titulo publico" && i.q && i.preco ? `${U.num(i.q, 0)} x ${R(i.preco)}` : "", casa: i.corretora, cor,
+            valor: R(i.valor), peso: total ? (i.valor / total) * 100 : 0, pct: pc(total ? (i.valor / total) * 100 : 0), serie: s,
+            var30: perc(21) === null ? null : sp(perc(21)), varDia: c ? sp(c.var) : null, var12: c ? sp(c.var12m) : null,
+          };
+        }),
         posicoes: its.map((i) => ({ nome: nome(i), detalhe: i.tipo === "b3" && i.sub !== "Titulo publico" && i.q && i.preco ? `${U.num(i.q, 0)} x ${R(i.preco)}` : "—", casa: i.corretora, valor: R(i.valor), pct: pc(total ? (i.valor / total) * 100 : 0) })),
         top: top.map(nome).join(", "), topPct: pc(total ? (top.reduce((a, i) => a + i.valor, 0) / total) * 100 : 0),
         recebidos: R(r.recebidos12.reduce((a, p) => a + p.valor, 0)),

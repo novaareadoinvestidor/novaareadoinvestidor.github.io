@@ -1,7 +1,7 @@
 /* Motor da Emília (assistente da B3) no WhatsApp: o mesmo código roda no site (B3 Pro, celular simulado)
  * e no servidor real do WhatsApp (whatsapp/servidor.js). Sem DOM: recebe um contexto e devolve a resposta.
  * ctx = { id, site, sessao: { ate, erros, bloqueio, pendente }, alertas, ia?(txt), sair?() }
- * Resposta = { texto, img? (SVG), botoes?, pedirPin?, depois? (segunda mensagem) }
+ * Resposta = { texto, img? (SVG), botoes?, pedirPin?, depois? (segunda mensagem), lista? (menu em lista) }
  */
 window.WABOT = (function () {
   const U = window.U, K = window.CONSOL;
@@ -15,26 +15,39 @@ window.WABOT = (function () {
   const novaSessao = () => ({ ate: 0, erros: 0, bloqueio: 0, pendente: null });
 
   // ---------- gráficos que viram "imagem" na conversa ----------
+  const mil = (v) => (v >= 1e6 ? "R$ " + U.num(v / 1e6, 2) + " mi" : v >= 1000 ? "R$ " + U.num(v / 1000, v % 1000 ? 1 : 0) + " mil" : "R$ " + U.num(v, 0));
+  const MES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
   function graficoPizza(id) {
-    const cl = K.porClasse(id); let a = -Math.PI / 2; const R = 62, cx = 80, cy = 80;
+    const cl = K.porClasse(id), total = cl.reduce((a, c) => a + c.valor, 0); let a = -Math.PI / 2; const R = 72, cx = 88, cy = 124;
+    const curto = (n) => n.replace("B3 Ações, FIIs e ETFs", "Ações, FIIs e ETFs").replace("ETFs de Criptomoedas", "ETFs de cripto");
     const fatias = cl.map((c) => { const a2 = a + (c.pct / 100) * Math.PI * 2, g = a2 - a > Math.PI ? 1 : 0; const p = `M${cx},${cy} L${cx + R * Math.cos(a)},${cy + R * Math.sin(a)} A${R},${R} 0 ${g} 1 ${cx + R * Math.cos(a2)},${cy + R * Math.sin(a2)} Z`; a = a2; return `<path d="${p}" fill="${c.cor}" stroke="#fff" stroke-width="2"/>`; }).join("");
-    const leg = cl.map((c, i) => `<g transform="translate(158 ${24 + i * 26})"><rect width="11" height="11" rx="3" fill="${c.cor}"/><text x="17" y="10" font-size="11" fill="#14213d">${U.esc(c.nome.replace("B3 Ações, FIIs e ETFs", "Ações, FIIs e ETFs").replace("ETFs de Criptomoedas", "ETFs de cripto"))}</text><text x="192" y="10" font-size="11" font-weight="700" fill="#14213d" text-anchor="end">${U.num(c.pct, 1)}%</text></g>`).join("");
-    return `<svg viewBox="0 0 356 176" role="img" aria-label="Gráfico da carteira por classe" xmlns="http://www.w3.org/2000/svg"><rect width="356" height="176" fill="#fff"/>${fatias}<circle cx="80" cy="80" r="30" fill="#fff"/><text x="80" y="84" text-anchor="middle" font-size="11" font-weight="700" fill="#06377b">B3</text>${leg}<text x="10" y="168" font-size="9.5" fill="#6b7890">Área do Investidor B3 · posição de referência D+2</text></svg>`;
+    const passo = Math.min(42, 168 / cl.length), y0 = cy - (cl.length * passo) / 2 + 4;
+    const leg = cl.map((c, i) => `<g transform="translate(176 ${y0 + i * passo})"><rect width="12" height="12" rx="3" fill="${c.cor}"/><text x="19" y="10" font-size="12" font-weight="700" fill="#14213d">${U.esc(curto(c.nome))}</text><text x="19" y="26" font-size="11.5" fill="#44526b">${U.brl(c.valor, true)} · ${U.num(c.pct, 1)}%</text></g>`).join("");
+    return `<svg viewBox="0 0 360 232" role="img" aria-label="Divisão da carteira por classe" xmlns="http://www.w3.org/2000/svg"><rect width="360" height="232" fill="#fff"/><text x="14" y="24" font-size="14" font-weight="700" fill="#06377b">Como sua carteira está dividida</text>${fatias}<circle cx="${cx}" cy="${cy}" r="46" fill="#fff"/><text x="${cx}" y="${cy - 5}" text-anchor="middle" font-size="10" fill="#6b7890">Total</text><text x="${cx}" y="${cy + 12}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#14213d">${mil(Math.round(total / 100) * 100)}</text>${leg}<text x="14" y="222" font-size="9.5" fill="#6b7890">Posição de referência D+2 · dados fictícios</text></svg>`;
   }
   function graficoLinha(id, per) {
-    const res = K.resultado(id, per), s = res.serie, W = 330, H = 176, pl = 10, pr = 10, pt = 34, pb = 26;
-    const vs = s.map((p) => p[1]), mn = Math.min(...vs), mx = Math.max(...vs), dy = mx - mn || 1;
-    const X = (i) => pl + (i / (s.length - 1)) * (W - pl - pr), Y = (v) => pt + (1 - (v - mn) / dy) * (H - pt - pb);
+    const res = K.resultado(id, per), s = res.serie, W = 360, H = 250, pl = 66, pr = 14, pt = 66, pb = 34;
+    const vs = s.map((p) => p[1]), mn = Math.min(...vs), mx = Math.max(...vs), bruto = (mx - mn || mx * 0.02 || 1) / 3;
+    const base = Math.pow(10, Math.floor(Math.log10(bruto))), passo = [1, 2, 2.5, 5, 10].map((m) => m * base).find((p) => p >= bruto);
+    const lo = Math.floor(mn / passo) * passo, hi = Math.ceil(mx / passo) * passo || lo + passo, marcas = [];
+    for (let v = lo; v <= hi + passo / 2; v += passo) marcas.push(v);
+    const X = (i) => pl + (i / (s.length - 1)) * (W - pl - pr), Y = (v) => pt + (1 - (v - lo) / (hi - lo || 1)) * (H - pt - pb);
     const d = s.map((p, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(" ");
     const cor = res.ganho >= 0 ? "#137a43" : "#b3261e";
+    const eixoY = marcas.map((v) => `<line x1="${pl}" y1="${Y(v)}" x2="${W - pr}" y2="${Y(v)}" stroke="#e3e8f0" stroke-width="1"/><text x="${pl - 6}" y="${Y(v) + 3.5}" font-size="10" fill="#44526b" text-anchor="end">${mil(v)}</text>`).join("");
+    const curto = s.length > 1 && (new Date(s[s.length - 1][0]) - new Date(s[0][0])) / 864e5 < 75;
+    const rot = (iso) => (curto ? U.data(iso).slice(0, 5) : `${MES[+iso.slice(5, 7) - 1]}/${iso.slice(2, 4)}`);
+    const eixoX = [0, 1, 2, 3].map((k) => { const i = Math.round((k / 3) * (s.length - 1)); return `<line x1="${X(i)}" y1="${H - pb}" x2="${X(i)}" y2="${H - pb + 4}" stroke="#9aa6ba"/><text x="${X(i)}" y="${H - pb + 16}" font-size="10" fill="#44526b" text-anchor="${k === 0 ? "start" : k === 3 ? "end" : "middle"}">${rot(s[i][0])}</text>`; }).join("");
+    const ult = s.length - 1;
     return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolução do patrimônio" xmlns="http://www.w3.org/2000/svg"><rect width="${W}" height="${H}" fill="#fff"/>
-      <text x="10" y="16" font-size="11" fill="#6b7890">Evolução do patrimônio · ${PER[per]}</text><text x="10" y="29" font-size="12.5" font-weight="700" fill="${cor}">${sp(res.pct)} · ${res.ganho >= 0 ? "+" : "−"}${U.brl(Math.abs(res.ganho), true)}</text>
-      <path d="${d} L${X(s.length - 1)},${H - pb} L${X(0)},${H - pb} Z" fill="${cor}" opacity=".08"/><path d="${d}" fill="none" stroke="${cor}" stroke-width="2"/>
-      <text x="10" y="${H - 9}" font-size="9.5" fill="#6b7890">${U.data(s[0][0])}</text><text x="${W - 10}" y="${H - 9}" font-size="9.5" fill="#6b7890" text-anchor="end">${U.data(s[s.length - 1][0])}</text></svg>`;
+      <text x="14" y="20" font-size="12" fill="#6b7890">Evolução do patrimônio · ${PER[per]}</text><text x="14" y="40" font-size="17" font-weight="700" fill="#14213d">${U.brl(res.fim, true)}</text>
+      <text x="14" y="55" font-size="11.5" font-weight="700" fill="${cor}">${sp(res.pct)} (${res.ganho >= 0 ? "+" : "−"}${U.brl(Math.abs(res.ganho), true)}) no período</text>
+      ${eixoY}<path d="${d} L${X(ult)},${H - pb} L${X(0)},${H - pb} Z" fill="${cor}" opacity=".09"/><path d="${d}" fill="none" stroke="${cor}" stroke-width="2.2" stroke-linejoin="round"/>
+      <line x1="${pl}" y1="${H - pb}" x2="${W - pr}" y2="${H - pb}" stroke="#9aa6ba"/><circle cx="${X(ult)}" cy="${Y(s[ult][1])}" r="4" fill="${cor}" stroke="#fff" stroke-width="1.5"/>${eixoX}</svg>`;
   }
 
   // ---------- resumo completo para o investidor encaminhar ao assessor ----------
-  const PEDE_ASSESSOR = /resumao|resumo (complet|da (minha )?carteira)|(resum|relatorio|manda|envia|encaminh|prepar|gera).*(assessor|consultor)|(assessor|consultor).*(resum|relatorio)|^(8|(meu )?assessor|resumo)$/;
+  const PEDE_ASSESSOR = /\bpdf\b|resumao|resumo (complet|da (minha )?carteira)|(resum|relatorio|manda|envia|encaminh|prepar|gera).*(assessor|consultor)|(assessor|consultor).*(resum|relatorio)|^(8|(meu )?assessor|resumo)$/;
   function resumoAssessor(id) {
     const r = window.CART.resumo(id), its = K.itens(id, true).slice().sort((a, b) => b.valor - a.valor), total = its.reduce((a, i) => a + i.valor, 0);
     const R = (v) => U.brl(v, true), pc = (v) => U.num(v, 1) + "%", dr = (v) => (v >= 0 ? "+" : "−") + R(Math.abs(v));
@@ -69,18 +82,37 @@ window.WABOT = (function () {
   }
 
   // ---------- respostas do bot ----------
-  const MENU = "Escolha uma opção ou escreva sua pergunta:\n\n*1* Saldo e resultado\n*2* Gráfico da carteira\n*3* Evolução do patrimônio\n*4* Próximos proventos\n*5* Rentabilidade x CDI\n*6* Meus alertas\n*7* Abrir a Área do Investidor\n*8* Resumo para o meu assessor";
-  const BOTOES_MENU = ["Saldo", "Gráfico da carteira", "Resumo p/ assessor"];
-  const sensivel = (t) => /^(1|2|3|4|5)$/.test(t) || /saldo|quanto (eu )?tenho|patrimonio|total|rend|ganh|perd|lucr|resultado|grafico|pizza|distribui|evolu|provento|dividend|receber|pagamento|rentabil|cdi|carteira|[a-z]{4}\d{1,2}\b/.test(t);
+  // Opções do menu: no WhatsApp viram uma lista (até 10 itens); no site, botões.
+  const OPCOES = [
+    ["Minha carteira", [["Como estou hoje", "Resumo rápido com gráfico"], ["Evolução 12 meses", "Quanto o patrimônio mudou"], ["Divisão da carteira", "Em que você está investido"], ["Rentabilidade x CDI", "Comparação com CDI e Ibovespa"]]],
+    ["Dinheiro e avisos", [["Próximos proventos", "O que vai cair na conta"], ["Meus alertas", "Avisos que você recebe"]]],
+    ["Mais", [["PDF completo", "Para guardar ou mandar ao assessor"], ["Abrir o site", "Área do Investidor"]]],
+  ];
+  const MENU = "Me pergunte por *texto ou áudio*, ou escolha uma opção.";
+  const BOTOES_MENU = OPCOES.flatMap(([, itens]) => itens.map(([n]) => n));
+  const HOJE = /como (eu )?(estou|to)\b|como (esta|estao|ta|tao|anda|andam|vai|vao)\b.*(minh|meu|coisas|carteira|investimento)|minhas coisas|resumo (do dia|de hoje|rapido)|saldo e resumo/;
+  // quanto cada ativo com cotação variou no dia
+  const doDia = (id) => window.CART.resumo(id).ativos.filter((a) => typeof a.var === "number").sort((a, b) => b.var - a.var);
+  function comoEstou(id) {
+    const r = window.CART.resumo(id), r7 = K.resultado(id, "7D"), r30 = K.resultado(id, "30D"), at = doDia(id);
+    const seta = (v) => (v >= 0 ? "▲" : "▼"), linha = (a) => `${seta(a.var)} ${a.tk} ${sp(a.var)}`;
+    const altas = at.filter((a) => a.var > 0).slice(0, 3), baixas = at.filter((a) => a.var < 0).slice(-3).reverse();
+    const prox = r.anunciados.slice().sort((a, b) => (a.data < b.data ? -1 : 1))[0];
+    return { img: graficoLinha(id, "30D"), texto: [
+      `*Seu patrimônio hoje:* ${U.brl(r30.fim, true)}`,
+      `${seta(r7.pct)} 7 dias: *${sp(r7.pct)}*\n${seta(r30.pct)} 30 dias: *${sp(r30.pct)}*`,
+      altas.length ? `*Subiram no dia*\n${altas.map(linha).join("\n")}` : "",
+      baixas.length ? `*Caíram no dia*\n${baixas.map(linha).join("\n")}` : "",
+      prox ? `*Próximo provento:* ${prox.tk}, ${U.brl(prox.valor, true)} em ${U.data(prox.data)}` : "",
+    ].filter(Boolean).join("\n\n"), botoes: ["PDF completo", "Evolução 12 meses", "Menu"] };
+  }
+  const sensivel = (t) => HOJE.test(t) || /^(1|2|3|4|5)$/.test(t) || /divisao|saldo|quanto (eu )?tenho|patrimonio|total|rend|ganh|perd|lucr|resultado|grafico|pizza|distribui|evolu|provento|dividend|receber|pagamento|rentabil|cdi|carteira|[a-z]{4}\d{1,2}\b/.test(t);
   const desbloqueado = (ctx) => Date.now() < ctx.sessao.ate;
 
   function intencao(t, ctx) {
     const id = ctx.id, site = () => ctx.site, r = window.CART.resumo(id), nome = (x) => (x.tipo === "rf" ? x.nome : x.cod);
     if (PEDE_ASSESSOR.test(t)) return respostaAssessor(id);
-    if (/^(1)$/.test(t) || /saldo|quanto (eu )?tenho|total|resultado|rend|ganh|perd|lucr/.test(t)) {
-      const r30 = K.resultado(id, "30D"), ct = K.contribuicao(id, "30D");
-      return { texto: `*Seu patrimônio hoje:* ${U.brl(r30.fim, true)}\n\nÚltimos 30 dias: *${sp(r30.pct)}* (${r30.ganho >= 0 ? "+" : "−"}${U.brl(Math.abs(r30.ganho), true)})\nQuem mais ajudou: ${nome(ct[0])}\nQuem mais pesou contra: ${nome(ct[ct.length - 1])}\n\n_Variação de mercado, sem contar aportes. Posição de referência D+2._`, botoes: ["Gráfico da carteira", "Evolução 12 meses", "Menu"] };
-    }
+    if (HOJE.test(t) || (/^(1)$/.test(t) || /saldo|quanto (eu )?tenho|total|resultado|rend|ganh|perd|lucr/.test(t)) && !/rentabil/.test(t)) return comoEstou(id);
     if (/^(2)$/.test(t) || /pizza|distribui|grafico( da)? carteira|grafico$|^grafico|divisao/.test(t) && !/evolu|patrimonio|12|6 ?m|30/.test(t)) {
       return { img: graficoPizza(id), texto: `Sua carteira por classe: ${K.porClasse(id).map((c) => `${c.nome} ${U.num(c.pct, 0)}%`).join(", ")}.`, botoes: ["Evolução 12 meses", "Saldo", "Menu"] };
     }
@@ -122,9 +154,9 @@ window.WABOT = (function () {
     // PIN nunca é digitado na conversa (ficaria no histórico do celular)
     if (/^\d{4}$/.test(t) && sessao.pendente !== null) return { texto: "Por segurança, não digite o PIN na conversa, porque ele ficaria salvo no histórico. Toque em *Digitar PIN* para abrir o formulário protegido.", botoes: ["Digitar PIN"], pedirPin: true };
     if (/^(sair|parar|cancelar|desativar|stop)$/.test(t)) { if (ctx.sair) await ctx.sair(); return { texto: "Pronto, a Emília foi desligada neste número e seus alertas foram cancelados. Para voltar, é só ativar de novo na Área do Investidor." }; }
-    if (!t || /^(oi|ola|menu|ajuda|inicio|bom dia|boa tarde|boa noite|opcoes|0)$/.test(t)) return { texto: `Oi! Eu sou a *Emília*, a assistente da Área do Investidor da B3. Posso mostrar seus números, mandar gráficos e tirar dúvidas sobre investimentos e sobre a Área do Investidor.\n\n${MENU}`, botoes: BOTOES_MENU };
+    if (!t || /^(oi|ola|menu|ajuda|inicio|bom dia|boa tarde|boa noite|opcoes|0)$/.test(t)) return { texto: `Oi! Sou a *Emília*. ${MENU}`, botoes: BOTOES_MENU, lista: true };
     if (/^(6)$/.test(t) || /alerta|notifica|aviso/.test(t)) return { texto: `*Seus alertas ativos:*\n${ALERTAS.filter(([k]) => (ctx.alertas || {})[k]).map(([, n]) => "• " + n).join("\n") || "Nenhum"}\n\nPara mudar, use o painel ao lado na Área do Investidor.`, botoes: ["Menu"] };
-    if (/^(7)$/.test(t) || /^(site|link|area do investidor|abrir)$/.test(t)) return { texto: `Acesse a Área do Investidor: ${site()}#/inicio` };
+    if (/^(7)$/.test(t) || /^(site|link|area do investidor|abrir|abrir o site)$/.test(t)) return { texto: `Acesse a Área do Investidor: ${site()}#/inicio` };
     if (/calendario/.test(t)) return { texto: `Calendário de proventos com data-com, data ex e pagamentos: ${site()}#/proventos/calendario` };
     // vem antes da recusa de recomendação: o resumo só reúne dados para o profissional analisar
     if (PEDE_ASSESSOR.test(t)) {
@@ -161,5 +193,5 @@ window.WABOT = (function () {
     return { texto: T[tipo], botoes: tipo === "semana" ? ["Saldo", "Gráfico da carteira"] : ["Menu"] };
   }
 
-  return { ALERTAS, MENU, BOTOES_MENU, PER, novaSessao, responder, confirmarPin, alerta, graficoPizza, graficoLinha };
+  return { ALERTAS, MENU, OPCOES, BOTOES_MENU, PER, novaSessao, responder, confirmarPin, alerta, graficoPizza, graficoLinha };
 })();

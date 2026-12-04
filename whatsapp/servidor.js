@@ -94,6 +94,7 @@ async function enviar(para, r) {
     else await Meta.texto(para, r.texto);
     return enviar(para, r.depois);
   }
+  if (r.lista) return Meta.lista(para, r.texto, "Ver opções", W.OPCOES);
   const lista = (r.botoes || []).filter((b) => b !== "Digitar PIN");
   if (r.img) {
     const id = await Meta.subirImagem(Meta.svgParaPng(r.img));
@@ -133,7 +134,6 @@ async function tratarMensagem(m) {
     try { txt = await transcrever(m.audio.id); } catch (e) { log("áudio não transcrito:", e.message); }
     if (!txt) return Meta.texto(numero, "Não consegui entender o áudio. Pode gravar de novo ou escrever?");
     log("áudio transcrito", V.mascarar(numero));
-    await Meta.texto(numero, `Entendi: _"${txt.replace(/[_*]/g, " ").slice(0, 300)}"_`);
   }
   if (!txt) return Meta.texto(numero, "Por enquanto eu entendo texto e áudio. Escreva *menu* para ver as opções.");
   const v = vinculoDe(numero);

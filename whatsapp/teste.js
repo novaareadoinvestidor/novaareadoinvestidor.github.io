@@ -82,7 +82,7 @@ try {
 
   x = await manda("oi");
   const menu = x.novas[0] || {};
-  confere("oi abre o menu com botões", menu.type === "interactive" && menu.interactive.type === "button" && /Emília/.test(corpoDe(menu)), (menu.interactive && menu.interactive.action.buttons.map((b) => b.reply.title).join(" | ")) || "");
+  confere("oi abre o menu em lista", menu.type === "interactive" && menu.interactive.type === "list" && /Emília/.test(corpoDe(menu)) && menu.interactive.action.sections.flatMap((s) => s.rows).length === 8);
 
   x = await manda("quanto eu tenho?");
   const cta = x.novas[0] || {};
@@ -131,7 +131,11 @@ try {
 
   x = await manda("aud-1", NUM, { audio: true });
   const falas = x.novas.map(corpoDe).join(" ");
-  confere("áudio é transcrito e respondido", /Entendi: _"Quanto eu tenho\?"/.test(falas) && /patrimônio hoje|PIN/.test(falas));
+  confere("áudio é respondido sem repetir a transcrição", !/Entendi/.test(falas) && /patrimônio hoje|PIN/.test(falas));
+
+  x = await manda("me fala como tá minhas coisas hoje");
+  const hoje = x.novas.map(corpoDe).join(" ");
+  confere("como estão minhas coisas hoje traz resumo e gráfico", x.novas.some((m) => m.type === "image") && /patrimônio hoje|PIN/.test(hoje));
 
   x = await manda("repetida", NUM, { id: "fixa" }); const n1 = x.novas.length;
   x = await manda("repetida", NUM, { id: "fixa" });

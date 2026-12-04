@@ -25,7 +25,7 @@ async function chamar(caminho, corpo) {
 const corta = (t, n) => (t.length > n ? t.slice(0, n - 1) + "…" : t);
 
 export function svgParaPng(svg) {
-  const r = new Resvg(svg, { fitTo: { mode: "width", value: 1020 }, font: { fontFiles: FONTES, loadSystemFonts: false, defaultFontFamily: "DejaVu Sans" }, background: "#ffffff" });
+  const r = new Resvg(svg, { fitTo: { mode: "width", value: 1080 }, font: { fontFiles: FONTES, loadSystemFonts: false, defaultFontFamily: "DejaVu Sans" }, background: "#ffffff" });
   return r.render().asPng();
 }
 
@@ -46,6 +46,12 @@ export const texto = (para, body) => chamar("messages", { to: para, type: "text"
 export const botoes = (para, body, lista) => chamar("messages", {
   to: para, type: "interactive",
   interactive: { type: "button", body: { text: corta(body, 1024) }, action: { buttons: lista.slice(0, 3).map((b) => ({ type: "reply", reply: { id: corta(b, 256), title: corta(b, 20) } })) } },
+});
+
+// Menu em lista: um botão que abre até 10 opções. O id leva o texto do comando.
+export const lista = (para, body, rotulo, secoes) => chamar("messages", {
+  to: para, type: "interactive",
+  interactive: { type: "list", body: { text: corta(body, 1024) }, action: { button: corta(rotulo, 20), sections: secoes.map(([titulo, itens]) => ({ title: corta(titulo, 24), rows: itens.map(([n, d]) => ({ id: n, title: corta(n, 24), description: corta(d, 72) })) })) } },
 });
 
 // Botão que abre um link (usado para o PIN, que nunca é digitado na conversa).
