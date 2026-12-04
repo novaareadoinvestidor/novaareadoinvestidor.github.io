@@ -53,7 +53,7 @@ if (E.ANTHROPIC_API_KEY) {
   const cliente = new Anthropic();
   const MODELO = E.WA_MODEL || "claude-haiku-5-5";
   const SISTEMA = `Você é a Emília, assistente da Área do Investidor da B3 no WhatsApp (protótipo com dados fictícios).
-Responda em português do Brasil, curto (até 80 palavras), simples, sem tabelas e sem markdown além de *negrito*.
+Responda em português do Brasil, simpática e direta, bem curto (até 40 palavras), simples, sem tabelas e sem markdown além de *negrito*.
 Use só os números do <contexto>. Nunca invente valores. Se não souber, diga que não sabe.
 Nunca recomende comprar, vender ou manter um investimento. Nunca peça senha, CPF ou código.`;
   ia = async (pergunta) => {
@@ -90,7 +90,7 @@ async function enviar(para, r) {
   }
   // resposta em duas mensagens: a primeira vai limpa (para encaminhar) e a segunda traz a instrução
   if (r.depois) {
-    if (r.pdf) await Meta.enviarPdf(para, r.pdf, "Resumo-da-minha-carteira.pdf", "Resumo da minha carteira, para você analisar.");
+    if (r.pdf) await Meta.enviarPdf(para, r.pdf, "Resumo-da-minha-carteira.pdf", "Resumo da minha carteira");
     else await Meta.texto(para, r.texto);
     return enviar(para, r.depois);
   }
@@ -116,7 +116,7 @@ function contexto(numero, v) {
 // Resumo para o assessor: no WhatsApp vai em PDF (se o PDF falhar, segue o texto).
 async function comPdf(r) {
   if (!r.depois) return r;
-  try { r.pdf = await gerarPdf(nucleo.dadosResumo()); r.depois = { texto: "Pronto! É só *segurar o PDF acima*, tocar em *Encaminhar* e escolher o seu assessor.", botoes: ["Menu"] }; }
+  try { r.pdf = await gerarPdf(nucleo.dadosResumo()); r.depois = { texto: "Prontinho ✅ Segure o PDF e toque em *Encaminhar*.", botoes: ["Menu"] }; }
   catch (e) { log("não deu para gerar o PDF:", e.message); }
   return r;
 }

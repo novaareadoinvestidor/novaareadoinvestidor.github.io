@@ -1193,3 +1193,12 @@ button.edu-b3card-btn { border: 0; width: 100%; cursor: pointer; font-family: in
 .mn-cls button:hover { border-color: var(--b3-100); background: var(--b3-50); }
 .mn-cls button[aria-pressed="true"] { border-color: var(--cc, var(--b3)); color: var(--ink); background: color-mix(in srgb, var(--cc, var(--b3)) 12%, #fff); }
 .mn-cls button[data-cls=""][aria-pressed="true"] { background: var(--b3); border-color: var(--b3); color: #fff; }
+
+/* atalho do WhatsApp: flutuante na primeira vez, depois ícone no topo */
+.wa-fab { position: fixed; right: 24px; bottom: 96px; z-index: 69; }
+.wa-fab a { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 18px 0 14px; border-radius: 999px; background: #128c4b; color: #fff; font-weight: 700; font-size: 15px; text-decoration: none; box-shadow: 0 10px 24px rgba(18, 140, 75, .35); }
+.wa-fab-x { position: absolute; top: -8px; left: -8px; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line); background: #fff; color: #44526b; font-size: 15px; line-height: 1; cursor: pointer; z-index: 1; }
+.wa-topo-btn { color: #128c4b; display: inline-grid; place-items: center; text-decoration: none; }
+body.chat-open .wa-fab { display: none; }
+@media (max-width: 760px) { .wa-fab { right: 16px; bottom: 154px; } .wa-fab span { display: none; } .wa-fab a { width: 48px; padding: 0; justify-content: center; } }
+@media (max-width: 480px) { .top-actions:has(#waTopo) a[title="Ajuda e tutoriais"] { display: none; } }

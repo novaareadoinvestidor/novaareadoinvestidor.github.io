@@ -88,7 +88,7 @@ window.WABOT = (function () {
     ["Dinheiro e avisos", [["Próximos proventos", "O que vai cair na conta"], ["Meus alertas", "Avisos que você recebe"]]],
     ["Mais", [["PDF completo", "Para guardar ou mandar ao assessor"], ["Abrir o site", "Área do Investidor"]]],
   ];
-  const MENU = "Me pergunte por *texto ou áudio*, ou escolha uma opção.";
+  const MENU = "Manda um áudio, escreve ou escolhe uma opção 👇";
   const BOTOES_MENU = OPCOES.flatMap(([, itens]) => itens.map(([n]) => n));
   const HOJE = /como (eu )?(estou|to)\b|como (esta|estao|ta|tao|anda|andam|vai|vao)\b.*(minh|meu|coisas|carteira|investimento)|minhas coisas|resumo (do dia|de hoje|rapido)|saldo e resumo/;
   // quanto cada ativo com cotação variou no dia
@@ -96,14 +96,12 @@ window.WABOT = (function () {
   function comoEstou(id) {
     const r = window.CART.resumo(id), r7 = K.resultado(id, "7D"), r30 = K.resultado(id, "30D"), at = doDia(id);
     const seta = (v) => (v >= 0 ? "▲" : "▼"), linha = (a) => `${seta(a.var)} ${a.tk} ${sp(a.var)}`;
-    const altas = at.filter((a) => a.var > 0).slice(0, 3), baixas = at.filter((a) => a.var < 0).slice(-3).reverse();
+    const altas = at.filter((a) => a.var > 0), baixas = at.filter((a) => a.var < 0).reverse();
     const prox = r.anunciados.slice().sort((a, b) => (a.data < b.data ? -1 : 1))[0];
     return { img: graficoLinha(id, "30D"), texto: [
-      `*Seu patrimônio hoje:* ${U.brl(r30.fim, true)}`,
-      `${seta(r7.pct)} 7 dias: *${sp(r7.pct)}*\n${seta(r30.pct)} 30 dias: *${sp(r30.pct)}*`,
-      altas.length ? `*Subiram no dia*\n${altas.map(linha).join("\n")}` : "",
-      baixas.length ? `*Caíram no dia*\n${baixas.map(linha).join("\n")}` : "",
-      prox ? `*Próximo provento:* ${prox.tk}, ${U.brl(prox.valor, true)} em ${U.data(prox.data)}` : "",
+      `*Seu patrimônio hoje:* ${U.brl(r30.fim, true)}\n${seta(r7.pct)} 7 dias ${sp(r7.pct)} · ${seta(r30.pct)} 30 dias ${sp(r30.pct)}`,
+      [altas[0] ? `Melhor do dia: ${linha(altas[0])}` : "", baixas[0] ? `Pior do dia: ${linha(baixas[0])}` : ""].filter(Boolean).join("\n"),
+      prox ? `💰 Vem aí: ${prox.tk}, ${U.brl(prox.valor, true)} em ${U.data(prox.data).slice(0, 5)}` : "",
     ].filter(Boolean).join("\n\n"), botoes: ["PDF completo", "Evolução 12 meses", "Menu"] };
   }
   const sensivel = (t) => HOJE.test(t) || /^(1|2|3|4|5)$/.test(t) || /divisao|saldo|quanto (eu )?tenho|patrimonio|total|rend|ganh|perd|lucr|resultado|grafico|pizza|distribui|evolu|provento|dividend|receber|pagamento|rentabil|cdi|carteira|[a-z]{4}\d{1,2}\b/.test(t);
@@ -114,24 +112,24 @@ window.WABOT = (function () {
     if (PEDE_ASSESSOR.test(t)) return respostaAssessor(id);
     if (HOJE.test(t) || (/^(1)$/.test(t) || /saldo|quanto (eu )?tenho|total|resultado|rend|ganh|perd|lucr/.test(t)) && !/rentabil/.test(t)) return comoEstou(id);
     if (/^(2)$/.test(t) || /pizza|distribui|grafico( da)? carteira|grafico$|^grafico|divisao/.test(t) && !/evolu|patrimonio|12|6 ?m|30/.test(t)) {
-      return { img: graficoPizza(id), texto: `Sua carteira por classe: ${K.porClasse(id).map((c) => `${c.nome} ${U.num(c.pct, 0)}%`).join(", ")}.`, botoes: ["Evolução 12 meses", "Saldo", "Menu"] };
+      return { img: graficoPizza(id), texto: `Sua maior fatia: *${K.porClasse(id)[0].nome}* (${U.num(K.porClasse(id)[0].pct, 0)}%).`, botoes: ["Evolução 12 meses", "Saldo", "Menu"] };
     }
     if (/^(3)$/.test(t) || /evolu|patrimonio|historico/.test(t) || /grafico/.test(t)) {
       const per = /24|2 anos/.test(t) ? "24M" : /6 ?m|6 meses|semestre/.test(t) ? "6M" : /30|mes\b|mes$/.test(t) ? "30D" : /inicio|comeco|tudo/.test(t) ? "TUDO" : "12M";
-      return { img: graficoLinha(id, per), texto: `Evolução do seu patrimônio (${PER[per]}). Peça "evolução 6 meses", "30 dias" ou "desde o início" para mudar o período.`, botoes: ["Evolução 30 dias", "Evolução desde o início", "Menu"] };
+      return { img: graficoLinha(id, per), texto: `Seu patrimônio ${per === "TUDO" ? PER[per] : "nos últimos " + PER[per]}: *${sp(K.resultado(id, per).pct)}* ${K.resultado(id, per).pct >= 0 ? "📈" : "📉"}`, botoes: ["Evolução 30 dias", "Evolução desde o início", "Menu"] };
     }
     if (/^(4)$/.test(t) || /provento|dividend|receber|pagamento|jcp/.test(t)) {
       const an = r.anunciados.slice().sort((a, b) => (a.data < b.data ? -1 : 1)), rec = r.recebidos12.reduce((a, p) => a + p.valor, 0);
-      return { texto: an.length ? `*Próximos pagamentos:*\n${an.map((p) => `• ${p.tk}: ${U.brl(p.valor, true)} em ${U.data(p.data)}`).join("\n")}\n\nNos últimos 12 meses você recebeu *${U.brl(rec, true)}*.` : `Não há pagamentos anunciados agora. Nos últimos 12 meses você recebeu *${U.brl(rec, true)}*. Eu te aviso aqui quando sair um novo.`, botoes: ["Calendário completo", "Menu"] };
+      return { texto: an.length ? `*Vem aí:*\n${an.slice(0, 3).map((p) => `• ${p.tk}: ${U.brl(p.valor, true)} em ${U.data(p.data).slice(0, 5)}`).join("\n")}\n\nEm 12 meses: *${U.brl(rec, true)}* 💰` : `Nada anunciado por enquanto. Em 12 meses você recebeu *${U.brl(rec, true)}* 💰`, botoes: ["Calendário completo", "Menu"] };
     }
     if (/^(5)$/.test(t) || /rentabil|cdi|ibov/.test(t)) {
       const ul = (s) => (s.length ? s[s.length - 1][1] : 0);
-      return { texto: `*Rentabilidade desde ${U.data(r.dataIni)}*\nSua carteira: *${sp(ul(r.rent))}*\nCom proventos: ${sp(ul(r.rentProv))}\nCDI: ${sp(ul(r.cdi))}\nIbovespa: ${sp(ul(r.ibov))}\n\n_Já desconta o dinheiro que você colocou ou tirou._`, botoes: ["Evolução 12 meses", "Menu"] };
+      return { texto: `*Você: ${sp(ul(r.rent))}* (com proventos ${sp(ul(r.rentProv))})\nCDI: ${sp(ul(r.cdi))} · Ibovespa: ${sp(ul(r.ibov))}\n_Desde ${U.data(r.dataIni)}._`, botoes: ["Evolução 12 meses", "Menu"] };
     }
     const tk = (t.match(/\b([a-z]{4}\d{1,2})\b/) || [])[1];
     if (tk) {
       const x = K.itens(id, true).find((i) => i.cod && i.cod.toLowerCase() === tk);
-      return x ? { texto: `*${x.cod}* ${U.esc(x.nome)}\nQuantidade: ${U.num(x.q, 0)}\nPreço de referência: ${U.brl(x.preco, true)}\nValor: *${U.brl(x.valor, true)}* (${U.num(x.pct, 1)}% da carteira)\n\nDetalhes e indicadores: ${site()}#/ativo/${U.slug(x.cod)}`, botoes: ["Próximos proventos", "Menu"] }
+      return x ? { texto: `*${x.cod}*: ${U.brl(x.valor, true)} (${U.num(x.pct, 1)}% da carteira)\nQuantidade: ${U.num(x.q, 0)} x ${U.brl(x.preco, true)}\n\n${site()}#/ativo/${U.slug(x.cod)}`, botoes: ["Próximos proventos", "Menu"] }
         : { texto: `Você não tem ${tk.toUpperCase()} na carteira. Para ver cotação e indicadores: ${site()}#/ativo/${tk}` };
     }
     return null;
@@ -146,6 +144,12 @@ window.WABOT = (function () {
     if (sessao.erros >= 3) { sessao.bloqueio = Date.now() + 15 * 60 * 1000; sessao.pendente = null; return { bloqueou: { texto: "PIN incorreto 3 vezes. Bloqueei o acesso aos valores por 15 minutos e avisei você por e-mail. Se não foi você, responda *SAIR*." } }; }
     return { erro: `PIN incorreto. Você tem mais ${3 - sessao.erros} tentativa(s).` };
   }
+  // no WhatsApp ninguém quer textão: corta na última frase que cabe e aponta o site
+  function curto(s, site) {
+    if (s.length <= 420) return s;
+    const t = s.slice(0, 380), fim = Math.max(t.lastIndexOf(". "), t.lastIndexOf(".\n"));
+    return `${fim > 120 ? t.slice(0, fim + 1) : t.trimEnd() + "…"}\n\nMais no site: ${site}#/aprender`;
+  }
   async function responder(txt, ctx) {
     const sessao = ctx.sessao, site = () => ctx.site;
     const t = U.normaliza(txt).replace(/[?!.,;]+/g, " ").trim();
@@ -154,8 +158,8 @@ window.WABOT = (function () {
     // PIN nunca é digitado na conversa (ficaria no histórico do celular)
     if (/^\d{4}$/.test(t) && sessao.pendente !== null) return { texto: "Por segurança, não digite o PIN na conversa, porque ele ficaria salvo no histórico. Toque em *Digitar PIN* para abrir o formulário protegido.", botoes: ["Digitar PIN"], pedirPin: true };
     if (/^(sair|parar|cancelar|desativar|stop)$/.test(t)) { if (ctx.sair) await ctx.sair(); return { texto: "Pronto, a Emília foi desligada neste número e seus alertas foram cancelados. Para voltar, é só ativar de novo na Área do Investidor." }; }
-    if (!t || /^(oi|ola|menu|ajuda|inicio|bom dia|boa tarde|boa noite|opcoes|0)$/.test(t)) return { texto: `Oi! Sou a *Emília*. ${MENU}`, botoes: BOTOES_MENU, lista: true };
-    if (/^(6)$/.test(t) || /alerta|notifica|aviso/.test(t)) return { texto: `*Seus alertas ativos:*\n${ALERTAS.filter(([k]) => (ctx.alertas || {})[k]).map(([, n]) => "• " + n).join("\n") || "Nenhum"}\n\nPara mudar, use o painel ao lado na Área do Investidor.`, botoes: ["Menu"] };
+    if (!t || /^(oi|ola|menu|ajuda|inicio|bom dia|boa tarde|boa noite|opcoes|0)$/.test(t)) return { texto: `Oi! Sou a *Emília* 😊\n${MENU}`, botoes: BOTOES_MENU, lista: true };
+    if (/^(6)$/.test(t) || /alerta|notifica|aviso/.test(t)) return { texto: `*Seus avisos* 🔔\n${ALERTAS.filter(([k]) => (ctx.alertas || {})[k]).map(([, n]) => "• " + n).join("\n") || "Nenhum"}`, botoes: ["Menu"] };
     if (/^(7)$/.test(t) || /^(site|link|area do investidor|abrir|abrir o site)$/.test(t)) return { texto: `Acesse a Área do Investidor: ${site()}#/inicio` };
     if (/calendario/.test(t)) return { texto: `Calendário de proventos com data-com, data ex e pagamentos: ${site()}#/proventos/calendario` };
     // vem antes da recusa de recomendação: o resumo só reúne dados para o profissional analisar
@@ -163,8 +167,8 @@ window.WABOT = (function () {
       if (!desbloqueado(ctx)) { sessao.pendente = t; return { texto: "Para montar o resumo, confirme que é você com o seu *PIN de 4 dígitos*.", botoes: ["Digitar PIN"], pedirPin: true }; }
       return respostaAssessor(ctx.id);
     }
-    if (/comprar|vender|devo |recomenda|vale a pena|qual acao|melhor acao|investir em/.test(t)) return { texto: "Não posso recomendar compra ou venda. Essa regra protege você: a B3 é a bolsa, não uma consultoria.\n\nPosso explicar como um investimento funciona, mostrar seus números ou indicar um curso gratuito da B3 Educação. Para uma recomendação, procure um profissional certificado pela sua corretora." };
-    if (/senha|cpf|token|codigo de acesso/.test(t)) return { texto: "Nunca peço senha, CPF ou código de acesso por aqui. Se alguém pedir em nome da B3, é golpe. Para trocar a senha, entre na Área do Investidor." };
+    if (/comprar|vender|devo |recomenda|vale a pena|qual acao|melhor acao|investir em/.test(t)) return { texto: "Não posso recomendar compra ou venda 🙂\nMas te mando um PDF da carteira para o seu assessor analisar.", botoes: ["PDF completo", "Menu"] };
+    if (/senha|cpf|token|codigo de acesso/.test(t)) return { texto: "Nunca peço senha, CPF ou código 🔒 Se pedirem em nome da B3, é golpe." };
     if (sensivel(t)) {
       if (!desbloqueado(ctx)) { sessao.pendente = t; return { texto: "Para mostrar valores, confirme que é você com o seu *PIN de 4 dígitos*. Ele é digitado num formulário protegido e não fica salvo na conversa.", botoes: ["Digitar PIN"], pedirPin: true }; }
       const r = intencao(t, ctx); if (r) return r;
@@ -174,7 +178,7 @@ window.WABOT = (function () {
     try { if (ctx.ia) resp = await ctx.ia(txt); } catch (e) { resp = null; }
     if (!resp) resp = window.CHAT.local(txt);
     resp = resp.replace(/\[\[ir:([^\]]+)\]\]/g, (_, a) => `Ver no site: ${site()}#/${a.trim()}`).replace(/\[\[(tour|video):[^\]]+\]\]/g, "").replace(/modo demonstração/g, "WhatsApp").trim();
-    return { texto: resp, botoes: ["Menu"] };
+    return { texto: curto(resp, site()), botoes: ["Menu"] };
   }
 
   // Alertas iniciados pela B3 (na produção: modelos de mensagem aprovados pela Meta)
