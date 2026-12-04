@@ -1,6 +1,6 @@
 /* Relatórios → "Retrospectiva": o ano da pessoa em formato de stories, no estilo das retrospectivas de app de música.
  * Parte 1 · Meu ano nos investimentos (dados da carteira, ficam só com a pessoa)
- * Parte 2 · Minha jornada na plataforma (cursos, certificados, horas, tema; feita para compartilhar, sem R$)
+ * Parte 2 · Minha jornada (cursos, certificados, horas, tema; feita para compartilhar, sem R$)
  * Marcos do ano: lidos de data/marcos.json (editável). Compara a carteira de hoje na véspera do marco e N dias úteis depois.
  *   É coincidência de datas, não causa: o aviso aparece sempre. Os marcos falam só da data (nada de política partidária).
  * Compartilhar: gera a imagem num <canvas> (9:16 ou 1:1) e usa o compartilhamento do aparelho (Web Share API);
@@ -147,49 +147,49 @@
     const { pat, rank, prov, op, perfil } = d, sobe = pat.pct >= 0;
     const campea = rank[0], lant = rank.length > 1 ? rank[rank.length - 1] : null;
     const S = [];
-    S.push({ bg: "linear-gradient(160deg,#06377b 0%,#3b1d8f 60%,#7a3db8 100%)", deco: "estrelas", html: `<p class="wr-tag wr-a">Retrospectiva ${ANO} · Parte 1</p><h2 class="wr-h wr-a" style="--d:.15s">Seu ${ANO} na bolsa chegou.</h2><p class="wr-t wr-a" style="--d:.35s">Prepara a pipoca: foi um ano e tanto. Ou pelo menos foi um ano.</p><p class="wr-dica wr-a" style="--d:.8s">Toque para avançar</p>` });
-    S.push({ bg: sobe ? "linear-gradient(165deg,#0b7a3e,#14a35a 55%,#7ddc9f)" : "linear-gradient(165deg,#8c1d3f,#c2410c 60%,#f59e0b)", deco: sobe ? "bolhas" : "gotas",
+    S.push({ card: "resumo1", bg: "linear-gradient(160deg,#06377b 0%,#3b1d8f 60%,#7a3db8 100%)", deco: "estrelas", html: `<p class="wr-tag wr-a">Retrospectiva ${ANO} · Parte 1</p><h2 class="wr-h wr-a" style="--d:.15s">Seu ${ANO} na bolsa chegou.</h2><p class="wr-t wr-a" style="--d:.35s">Prepara a pipoca: foi um ano e tanto. Ou pelo menos foi um ano.</p><p class="wr-dica wr-a" style="--d:.8s">Toque para avançar</p>` });
+    S.push({ card: "patrimonio", bg: sobe ? "linear-gradient(165deg,#0b7a3e,#14a35a 55%,#7ddc9f)" : "linear-gradient(165deg,#8c1d3f,#c2410c 60%,#f59e0b)", deco: sobe ? "bolhas" : "gotas",
       html: `<p class="wr-tag wr-a">Patrimônio no ano</p><h2 class="wr-h wr-a" style="--d:.1s">${sobe ? "Sua carteira foi pra academia" : "Ano de dieta pra carteira"}</h2>
         <p class="wr-big wr-a" style="--d:.3s">${cnt(pat.pct, "pct")}</p><p class="wr-pill wr-a" style="--d:.5s">${cnt(pat.ganho, "brls")} no ano</p>
         <p class="wr-t wr-a" style="--d:.7s">${sobe ? "Voltou mais forte e nem postou foto no espelho." : "Faz parte. Até o melhor time perde um jogo no campeonato."}</p>
         <p class="wr-nota wr-a" style="--d:.9s">De 31/12/${ANO - 1} até ${U.data(M.BASE)}, contando o que você aportou.</p>` });
-    if (campea) S.push({ bg: "linear-gradient(170deg,#f6c445,#f59e0b 60%,#ea580c)", ink: "#2a1600", deco: "confete",
+    if (campea) S.push({ card: "campea", bg: "linear-gradient(170deg,#f6c445,#f59e0b 60%,#ea580c)", ink: "#2a1600", deco: "confete",
       html: `<p class="wr-tag wr-a">${d.soAcoes ? "A ação que mais subiu" : "O ativo que mais subiu"}</p><h2 class="wr-h wr-a" style="--d:.1s">A campeã do ano</h2>
         <div class="wr-campea wr-a wr-pop" style="--d:.35s">${logo(campea.tk, "g")}<div><b>${esc(campea.tk)}</b><span>${esc(campea.nome)}</span></div></div>
         <p class="wr-big wr-a" style="--d:.55s">${cnt(campea.v, "pct")}</p>
         <p class="wr-t wr-a" style="--d:.75s">${campea.v >= 0 ? "Se fosse reality show, levava o prêmio sem nem ir pro paredão." : "Até a campeã caiu. Mas caiu menos que as outras, e isso também é vitória."}</p>
         ${lant ? `<p class="wr-nota wr-a" style="--d:.95s">Lanterninha: ${esc(lant.tk)} (${pctTxt(lant.v)}). ${lant.v < 0 ? "Ela sabe o que fez." : "E mesmo assim subiu. Que ano!"}</p>` : ""}` });
-    S.push({ bg: "linear-gradient(165deg,#055e66,#0e7c86 55%,#38bdf8)", deco: "moedas",
+    S.push({ card: "proventos", bg: "linear-gradient(165deg,#055e66,#0e7c86 55%,#38bdf8)", deco: "moedas",
       html: `<p class="wr-tag wr-a">Proventos</p><h2 class="wr-h wr-a" style="--d:.1s">Chuva de proventos</h2>
         <p class="wr-big wr-long wr-a" style="--d:.3s">${cnt(prov.total, "brl")}</p>
         <p class="wr-t wr-a" style="--d:.5s">caíram na sua conta em ${prov.n} pagamentos, sem você levantar do sofá.</p>
         ${prov.top ? `<div class="wr-pagador wr-a" style="--d:.75s"><span class="wr-k">Pagador do ano</span><div class="wr-campea">${logo(prov.top.tk)}<div><b>${esc(prov.top.tk)}</b><span>${brl(prov.top.v)} no ano</span></div></div></div>` : ""}` });
     const nervoso = op.n >= 25, zen = op.n <= 6;
-    S.push({ bg: "linear-gradient(165deg,#6b1640,#9b2c5e 55%,#ec4899)", deco: "raios",
+    S.push({ card: "operacoes", bg: "linear-gradient(165deg,#6b1640,#9b2c5e 55%,#ec4899)", deco: "raios",
       html: `<p class="wr-tag wr-a">Operações</p><h2 class="wr-h wr-a" style="--d:.1s">${nervoso ? "Dedo nervoso no gatilho" : zen ? "Calma, zen e paciência" : "Nem 8, nem 80"}</h2>
         <p class="wr-big wr-a" style="--d:.3s">${cnt(op.n, "int")}</p><p class="wr-t wr-a" style="--d:.45s">operações no ano: ${op.compras} compra${op.compras === 1 ? "" : "s"} e ${op.vendas} venda${op.vendas === 1 ? "" : "s"}.</p>
         ${op.mesTop ? `<p class="wr-pill wr-a" style="--d:.65s">Mês mais agitado: ${Mai(nomeMes(op.mesTop[0]))}</p><p class="wr-t wr-a" style="--d:.8s">Em ${nomeMes(op.mesTop[0])} você abriu o home broker mais vezes do que a geladeira.</p>` : `<p class="wr-t wr-a" style="--d:.65s">Nenhuma operação? Isso é que é sangue frio.</p>`}` });
-    S.push({ bg: "radial-gradient(120% 80% at 50% 0%,#8b5cf6,#4c1d95 60%,#1e1b4b)", deco: "confete",
+    S.push({ card: "perfil1", bg: "radial-gradient(120% 80% at 50% 0%,#8b5cf6,#4c1d95 60%,#1e1b4b)", deco: "confete",
       html: `<p class="wr-tag wr-a">Seu perfil do ano é...</p><h2 class="wr-h wr-xl wr-a wr-pop" style="--d:.25s">${esc(perfil.t)}</h2>
         <p class="wr-t wr-a" style="--d:.55s">${esc(perfil.d)}</p><div class="wr-tags wr-a" style="--d:.8s">${perfil.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>` });
-    S.push({ marcos: true, bg: "linear-gradient(170deg,#0b1b3f,#0a2a66 60%,#123d8f)", deco: "estrelas", html: `<p class="wr-tag wr-a">Marcos do ano</p><h2 class="wr-h wr-hm wr-a" style="--d:.1s">E a sua carteira nos grandes momentos?</h2>
+    S.push({ card: "marco", marcos: true, bg: "linear-gradient(170deg,#0b1b3f,#0a2a66 60%,#123d8f)", deco: "estrelas", html: `<p class="wr-tag wr-a">Marcos do ano</p><h2 class="wr-h wr-hm wr-a" style="--d:.1s">E a sua carteira nos grandes momentos?</h2>
         <div class="wr-marcos wr-a wr-int" style="--d:.3s" role="group" aria-label="Escolha um marco do ano"><span class="wr-carregando">Carregando marcos…</span></div>
         <div class="wr-marco-res wr-a" style="--d:.45s" aria-live="polite"></div>` });
-    S.push({ bg: "linear-gradient(160deg,#06377b,#0b56b8 55%,#0e7c86)", deco: "bolhas", fim: 1,
+    S.push({ card: "resumo1", bg: "linear-gradient(160deg,#06377b,#0b56b8 55%,#0e7c86)", deco: "bolhas", fim: 1,
       html: `<p class="wr-tag wr-a">Fim da Parte 1</p><h2 class="wr-h wr-a" style="--d:.1s">Que ano, hein?</h2><p class="wr-t wr-a" style="--d:.3s">Agora vem a parte que dá para mostrar para todo mundo: o quanto você aprendeu.</p>
-        <div class="wr-btns wr-a wr-int" style="--d:.5s"><button type="button" class="wr-btn" data-wr-ir="2">Ir para a Parte 2 →</button><button type="button" class="wr-btn ghost" data-wr-denovo>Ver de novo</button></div>` });
+        <div class="wr-btns wr-a wr-int" style="--d:.5s"><button type="button" class="wr-btn" data-wr-tudo>Compartilhar tudo</button><button type="button" class="wr-btn ghost" data-wr-ir="2">Ir para a Parte 2 →</button><button type="button" class="wr-btn ghost" data-wr-denovo>Ver de novo</button></div>` });
     return S;
   }
 
   function slidesParte2(j) {
     return [
-      { bg: "linear-gradient(160deg,#0e7c86,#0b56b8 55%,#3b1d8f)", deco: "estrelas", html: `<p class="wr-tag wr-a">Retrospectiva ${ANO} · Parte 2</p><h2 class="wr-h wr-a" style="--d:.15s">Minha jornada na plataforma</h2><p class="wr-t wr-a" style="--d:.35s">Bora ver o quanto você estudou. Ou fingiu que estudou, sem julgamentos.</p><p class="wr-dica wr-a" style="--d:.8s">Toque para avançar</p>` },
-      { bg: "linear-gradient(165deg,#1d4ed8,#2563eb 55%,#60a5fa)", deco: "bolhas", html: `<p class="wr-tag wr-a">Cursos e aulas</p><h2 class="wr-h wr-a" style="--d:.1s">Modo estudante: ativado</h2><p class="wr-big wr-a" style="--d:.3s">${cnt(j.total, "int")}</p><p class="wr-t wr-a" style="--d:.5s">conteúdos concluídos: ${j.cursos} do B3 Educação e ${j.aulas} aula${j.aulas === 1 ? "" : "s"} rápida${j.aulas === 1 ? "" : "s"}.</p><p class="wr-nota wr-a" style="--d:.7s">Mais do que muita gente tem de série começada no streaming.</p>` },
-      { bg: "linear-gradient(170deg,#f6c445,#f59e0b 60%,#c27c0e)", ink: "#2a1600", deco: "confete", html: `<p class="wr-tag wr-a">Certificados</p><h2 class="wr-h wr-a" style="--d:.1s">Parede de certificados: desbloqueada</h2><p class="wr-big wr-a" style="--d:.3s">${cnt(j.certs, "int")}</p><div class="wr-certs wr-a" style="--d:.5s">${Array.from({ length: Math.min(j.certs, 5) }, (_, i) => `<i style="--r:${(i % 2 ? 1 : -1) * (3 + i)}deg"></i>`).join("")}</div><p class="wr-t wr-a" style="--d:.7s">Já dá para emoldurar e pendurar na sala. A visita vai perguntar.</p>` },
-      { bg: "linear-gradient(165deg,#064e3b,#0f766e 55%,#2dd4bf)", deco: "relogio", html: `<p class="wr-tag wr-a">Horas de conteúdo</p><h2 class="wr-h wr-a" style="--d:.1s">Maratona do ano</h2><p class="wr-big wr-a" style="--d:.3s">${cnt(j.horas, "h")}</p><p class="wr-t wr-a" style="--d:.5s">Deu para maratonar uma temporada inteira... de juros compostos.</p><p class="wr-pill wr-a" style="--d:.7s">≈ ${Math.max(1, Math.round((j.horas * 60) / 45))} episódios de 45 minutos</p>` },
-      { bg: "linear-gradient(165deg,#5b21b6,#7a3db8 55%,#e879f9)", deco: "coracoes", html: `<p class="wr-tag wr-a">Tema mais estudado</p><h2 class="wr-h wr-a" style="--d:.1s">Você já está quase especialista em</h2><p class="wr-big wr-long wr-a wr-pop" style="--d:.3s">${esc(j.temaNome)}!</p><p class="wr-t wr-a" style="--d:.55s">Foram ${j.nTema} conteúdo${j.nTema === 1 ? "" : "s"} sobre o tema. Mais um pouco e é você quem vai dar aula.</p>` },
-      { bg: "radial-gradient(120% 80% at 50% 0%,#fb7185,#be123c 55%,#4c0519)", deco: "confete", html: `<p class="wr-tag wr-a">Seu perfil de estudante</p><h2 class="wr-h wr-xl wr-a wr-pop" style="--d:.25s">${esc(j.perfil.t)}</h2><p class="wr-t wr-a" style="--d:.55s">${esc(j.perfil.d)}</p>` },
-      { compartilhar: true, bg: "linear-gradient(160deg,#06377b,#0b56b8 55%,#0e7c86)", deco: "estrelas", html: `<p class="wr-tag wr-a">Para postar</p><h2 class="wr-h wr-a" style="--d:.1s">Seu cartão da jornada ${ANO}</h2>
+      { card: "jornada", bg: "linear-gradient(160deg,#0e7c86,#0b56b8 55%,#3b1d8f)", deco: "estrelas", html: `<p class="wr-tag wr-a">Retrospectiva ${ANO} · Parte 2</p><h2 class="wr-h wr-a" style="--d:.15s">Minha jornada</h2><p class="wr-t wr-a" style="--d:.35s">Bora ver o quanto você estudou. Ou fingiu que estudou, sem julgamentos.</p><p class="wr-dica wr-a" style="--d:.8s">Toque para avançar</p>` },
+      { card: "cursos", bg: "linear-gradient(165deg,#1d4ed8,#2563eb 55%,#60a5fa)", deco: "bolhas", html: `<p class="wr-tag wr-a">Cursos e aulas</p><h2 class="wr-h wr-a" style="--d:.1s">Modo estudante: ativado</h2><p class="wr-big wr-a" style="--d:.3s">${cnt(j.total, "int")}</p><p class="wr-t wr-a" style="--d:.5s">conteúdos concluídos: ${j.cursos} do B3 Educação e ${j.aulas} aula${j.aulas === 1 ? "" : "s"} rápida${j.aulas === 1 ? "" : "s"}.</p><p class="wr-nota wr-a" style="--d:.7s">Mais do que muita gente tem de série começada no streaming.</p>` },
+      { card: "certificados", bg: "linear-gradient(170deg,#f6c445,#f59e0b 60%,#c27c0e)", ink: "#2a1600", deco: "confete", html: `<p class="wr-tag wr-a">Certificados</p><h2 class="wr-h wr-a" style="--d:.1s">Parede de certificados: desbloqueada</h2><p class="wr-big wr-a" style="--d:.3s">${cnt(j.certs, "int")}</p><div class="wr-certs wr-a" style="--d:.5s">${Array.from({ length: Math.min(j.certs, 5) }, (_, i) => `<i style="--r:${(i % 2 ? 1 : -1) * (3 + i)}deg"></i>`).join("")}</div><p class="wr-t wr-a" style="--d:.7s">Já dá para emoldurar e pendurar na sala. A visita vai perguntar.</p>` },
+      { card: "horas", bg: "linear-gradient(165deg,#064e3b,#0f766e 55%,#2dd4bf)", deco: "relogio", html: `<p class="wr-tag wr-a">Horas de conteúdo</p><h2 class="wr-h wr-a" style="--d:.1s">Maratona do ano</h2><p class="wr-big wr-a" style="--d:.3s">${cnt(j.horas, "h")}</p><p class="wr-t wr-a" style="--d:.5s">Deu para maratonar uma temporada inteira... de juros compostos.</p><p class="wr-pill wr-a" style="--d:.7s">≈ ${Math.max(1, Math.round((j.horas * 60) / 45))} episódios de 45 minutos</p>` },
+      { card: "tema", bg: "linear-gradient(165deg,#5b21b6,#7a3db8 55%,#e879f9)", deco: "coracoes", html: `<p class="wr-tag wr-a">Tema mais estudado</p><h2 class="wr-h wr-a" style="--d:.1s">Você já está quase especialista em</h2><p class="wr-big wr-long wr-a wr-pop" style="--d:.3s">${esc(j.temaNome)}!</p><p class="wr-t wr-a" style="--d:.55s">Foram ${j.nTema} conteúdo${j.nTema === 1 ? "" : "s"} sobre o tema. Mais um pouco e é você quem vai dar aula.</p>` },
+      { card: "perfil2", bg: "radial-gradient(120% 80% at 50% 0%,#fb7185,#be123c 55%,#4c0519)", deco: "confete", html: `<p class="wr-tag wr-a">Seu perfil de estudante</p><h2 class="wr-h wr-xl wr-a wr-pop" style="--d:.25s">${esc(j.perfil.t)}</h2><p class="wr-t wr-a" style="--d:.55s">${esc(j.perfil.d)}</p>` },
+      { card: "jornada", compartilhar: true, bg: "linear-gradient(160deg,#06377b,#0b56b8 55%,#0e7c86)", deco: "estrelas", html: `<p class="wr-tag wr-a">Para postar</p><h2 class="wr-h wr-a" style="--d:.1s">Seu cartão da jornada ${ANO}</h2>
         <div class="wr-share wr-a wr-int" style="--d:.3s" data-share="jornada"></div>
         <div class="wr-btns wr-a wr-int" style="--d:.5s"><button type="button" class="wr-btn ghost" data-wr-ir="1">← Parte 1</button><button type="button" class="wr-btn ghost" data-wr-denovo>Ver de novo</button></div>` },
     ];
@@ -202,20 +202,26 @@
     const d = parte === 1 ? dadosCarteira(ctx) : dadosJornada();
     const slides = parte === 1 ? slidesParte1(d) : slidesParte2(d);
     const el = document.createElement("div");
-    el.className = "wr"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", parte === 1 ? "Retrospectiva: meu ano nos investimentos" : "Retrospectiva: minha jornada na plataforma");
+    el.className = "wr"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", parte === 1 ? "Retrospectiva: meu ano nos investimentos" : "Retrospectiva: minha jornada");
     el.innerHTML = `<button type="button" class="wr-arr wr-arr-l" data-wr-nav="-1" aria-label="Cartão anterior">‹</button>
-      <div class="wr-box"><div class="wr-bars">${slides.map(() => "<i><b></b></i>").join("")}</div><button type="button" class="wr-x" aria-label="Fechar">✕</button><div class="wr-slide"></div><div class="wr-sheet" hidden></div></div>
+      <div class="wr-box"><div class="wr-bars">${slides.map(() => "<i><b></b></i>").join("")}</div><button type="button" class="wr-x" aria-label="Fechar">✕</button><button type="button" class="wr-som" aria-label="Ligar ou desligar a música"></button><div class="wr-slide"></div><button type="button" class="wr-shbtn wr-int">Compartilhar</button><div class="wr-sheet" hidden></div></div>
       <button type="button" class="wr-arr wr-arr-r" data-wr-nav="1" aria-label="Próximo cartão">›</button>`;
     document.body.appendChild(el);
-    P = { el, parte, ctx, d, slides, i: 0, voltar: document.activeElement, marco: null, share: { fmt: "story", rs: false } };
+    P = { el, parte, ctx, d, slides, i: 0, voltar: document.activeElement, marco: null, share: { fmt: "story", rs: false, escopo: "um" } };
+    if (window.SOM_ANO) { window.SOM_ANO.tocar(parte); botaoSom(); }
     document.body.classList.add("wr-aberto");
     el.addEventListener("click", clique);
     document.addEventListener("keydown", tecla);
     mostrar(0);
     el.querySelector(".wr-x").focus();
   }
+  function botaoSom() {
+    const b = P && P.el.querySelector(".wr-som"); if (!b) return; const on = window.SOM_ANO.ligado();
+    b.textContent = on ? "♫" : "♪̸"; b.setAttribute("aria-pressed", String(on)); b.classList.toggle("mudo", !on);
+  }
   function fechar(silencioso) {
     if (!P) return;
+    if (window.SOM_ANO) window.SOM_ANO.parar();
     document.removeEventListener("keydown", tecla);
     P.el.remove(); document.body.classList.remove("wr-aberto");
     const v = P.voltar; P = null;
@@ -223,7 +229,9 @@
   }
   function mostrar(i) {
     if (!P) return;
+    const antes = P.i;
     P.i = Math.max(0, Math.min(P.slides.length - 1, i));
+    if (P.i !== antes && window.SOM_ANO) window.SOM_ANO.virar();
     const s = P.slides[P.i], box = P.el.querySelector(".wr-box"), sl = P.el.querySelector(".wr-slide");
     box.style.setProperty("--wbg", s.bg); box.style.setProperty("--wink", s.ink || "#fff");
     box.classList.toggle("escuro", !!s.ink);
@@ -233,6 +241,7 @@
     P.el.querySelector(".wr-sheet").hidden = true;
     requestAnimationFrame(() => requestAnimationFrame(() => { sl.classList.add("in"); contar(sl); }));
     if (s.marcos) montarMarcos(sl);
+    P.el.querySelector(".wr-shbtn").hidden = !!(s.compartilhar || s.marcos);
     if (s.compartilhar) montarShare(sl.querySelector("[data-share]"), "jornada");
   }
   function contar(raiz) {
@@ -247,6 +256,9 @@
   function clique(e) {
     const t = e.target;
     if (t.closest(".wr-x")) return fechar();
+    if (t.closest(".wr-som")) { window.SOM_ANO.alternar(); return botaoSom(); }
+    if (t.closest(".wr-shbtn")) { P.share.escopo = "um"; return abrirSheet(P.slides[P.i].card); }
+    if (t.closest("[data-wr-tudo]")) { P.share.escopo = "todos"; return abrirSheet("resumo1"); }
     const nav = t.closest("[data-wr-nav]"); if (nav) return mostrar(P.i + +nav.dataset.wrNav);
     const ir = t.closest("[data-wr-ir]"); if (ir) { const c = P.ctx; return abrir(+ir.dataset.wrIr, c); }
     if (t.closest("[data-wr-denovo]")) return mostrar(0);
@@ -280,7 +292,7 @@
         sl.querySelector(".wr-marco-res").innerHTML = `<div class="wr-mcard ${cls}"><p class="wr-mch">${esc(r.chamada)}</p><p class="wr-big wr-a2">${pctTxt(r.pct)}</p><p class="wr-mfr">${esc(r.frase)}</p>${spark(r.pontos, r.marcoIdx)}
           <p class="wr-mval">Véspera ${brl(r.antes)} → ${r.jan} dias úteis depois ${brl(r.depois)}</p><p class="wr-aviso">${esc(P.marco.aviso)} É só coincidência de datas, não prova que o marco causou o resultado.</p>
           <button type="button" class="wr-btn sm" data-share-marco>Compartilhar este marco</button></div>`;
-        sl.querySelector("[data-share-marco]").addEventListener("click", () => abrirSheet("marco"));
+        sl.querySelector("[data-share-marco]").addEventListener("click", () => { P.share.escopo = "um"; abrirSheet("marco"); });
       };
       box.addEventListener("click", (e) => { const b = e.target.closest("[data-marco]"); if (b) escolher(b.dataset.marco); });
       const padrao = res.find((z) => z.mc.id.startsWith("eleicao-1t") && z.r.ok) || res.filter((z) => z.r.ok).pop();
@@ -315,26 +327,124 @@
     return y + t;
   }
   function caixa(cx, x, y, w, h, r = 28, a = 0.16) { cx.fillStyle = `rgba(255,255,255,${a})`; cx.beginPath(); cx.roundRect(x, y, w, h, r); cx.fill(); }
-  async function desenharJornada(cv, fmt) {
-    const j = dadosJornada(), W = 1080, H = fmt === "story" ? 1920 : 1080, cx = cv.getContext("2d"), pad = 80, q = fmt === "story";
-    cv.width = W; cv.height = H;
-    await (document.fonts && document.fonts.load ? Promise.all(["800 80px Inter", "700 40px Inter", "500 30px Inter"].map((f) => document.fonts.load(f))).catch(() => {}) : 0);
-    fundo(cx, W, H, ["#06377b", "#0b56b8", "#0e7c86"]);
-    let y = await cabecalho(cx, W, pad, q ? 120 : 70);
-    y += q ? 230 : 50;
-    y = texto(cx, `Minha jornada ${ANO}`, pad, y, { tam: q ? 58 : 44, peso: 600, cor: "rgba(255,255,255,.85)" });
-    y = texto(cx, j.perfil.t, pad, y + 14, { tam: q ? 112 : 72, peso: 800, larg: W - pad * 2, alt: 1.05, max: 3 });
-    if (q) y = texto(cx, j.perfil.d, pad, y + 24, { tam: 40, peso: 500, cor: "rgba(255,255,255,.9)", larg: W - pad * 2, max: 3, alt: 1.3 });
-    const stats = [[String(j.total), "cursos e aulas"], [String(j.certs), j.certs === 1 ? "certificado" : "certificados"], [U.num(j.horas, 1).replace(",0", "") + " h", "de conteúdo"], [j.temaNome, "tema favorito"]];
-    const gy = y + (q ? 80 : 40), gap = 28, cw = (W - pad * 2 - gap) / 2, ch = q ? 290 : 190;
-    stats.forEach(([v, l], i) => {
-      const x = pad + (i % 2) * (cw + gap), yy = gy + Math.floor(i / 2) * (ch + gap); caixa(cx, x, yy, cw, ch);
-      const longo = v.length > 8; texto(cx, v, x + 36, yy + (q ? 46 : 30), { tam: longo ? (q ? 50 : 40) : q ? 96 : 72, peso: 800, larg: cw - 60, max: 2, alt: 1.05 });
-      texto(cx, l, x + 36, yy + ch - (q ? 72 : 60), { tam: q ? 34 : 28, peso: 600, cor: "rgba(255,255,255,.85)" });
-    });
-    texto(cx, "Bora aprender também? edu.b3.com.br", W / 2, H - (q ? 150 : 90), { tam: q ? 36 : 30, peso: 700, alin: "center", larg: W - 120 });
-    return { titulo: `Minha jornada ${ANO} na B3`, texto: `${j.perfil.t}: ${j.total} cursos e aulas, ${j.certs} certificados e ${U.num(j.horas, 1).replace(",0", "")} h de conteúdo em ${ANO}.`, arquivo: `jornada-${ANO}-${fmt === "story" ? "9x16" : "1x1"}.png` };
+  // ---------- cartões que viram imagem ----------
+  const logos = {};
+  const carregarLogoAtivo = (tk) => logos[tk] || (logos[tk] = new Promise((ok) => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = () => ok(null); i.src = `https://icons.brapi.dev/icons/${encodeURIComponent(tk)}.svg`; setTimeout(() => ok(null), 4000); }));
+  const horasTxt = (h) => U.num(h, 1).replace(",0", "") + " h";
+  function cartoes(rs) {
+    const R = (v) => U.brl(v, true), arq = (n) => `retrospectiva-${ANO}-${n}`;
+    if (P.parte === 2) {
+      const j = dadosJornada();
+      return [
+        { id: "cursos", nome: "Cursos e aulas", cores: ["#0b1e6b", "#1d4ed8", "#0284c7"], tag: "MODO ESTUDANTE", titulo: "Eu estudei de verdade", big: String(j.total), legenda: "conteúdos concluídos", stats: [[String(j.cursos), "do B3 Educação"], [String(j.aulas), "aulas rápidas"]] },
+        { id: "certificados", nome: "Certificados", cores: ["#431407", "#b45309", "#d97706"], tag: "CERTIFICADOS", titulo: "Parede de certificados desbloqueada", big: String(j.certs), legenda: j.certs === 1 ? "certificado no ano" : "certificados no ano", medalhas: Math.min(j.certs, 8) },
+        { id: "horas", nome: "Horas", cores: ["#022c22", "#0f766e", "#0d9488"], tag: "HORAS DE CONTEÚDO", titulo: "Minha maratona do ano", big: horasTxt(j.horas), legenda: "aprendendo a investir", chips: [`≈ ${Math.max(1, Math.round((j.horas * 60) / 45))} episódios de 45 min`] },
+        { id: "tema", nome: "Tema favorito", cores: ["#2e1065", "#7e22ce", "#c026d3"], tag: "TEMA MAIS ESTUDADO", titulo: "Quase especialista em", big: j.temaNome, legenda: `${j.nTema} conteúdo${j.nTema === 1 ? "" : "s"} sobre o tema` },
+        { id: "perfil2", nome: "Perfil", cores: ["#4c0519", "#be123c", "#e11d48"], tag: "MEU PERFIL DE ESTUDANTE", titulo: "Eu sou", big: j.perfil.t, legenda: j.perfil.d },
+        { id: "jornada", nome: "Resumo", cores: ["#04122e", "#0b56b8", "#14b8a6"], tag: "MINHA JORNADA", titulo: j.perfil.t, legenda: j.perfil.d, stats: [[String(j.total), "cursos e aulas"], [String(j.certs), j.certs === 1 ? "certificado" : "certificados"], [horasTxt(j.horas), "de conteúdo"], [j.temaNome, "tema favorito"]] },
+      ].map((c) => Object.assign(c, { arquivo: arq(c.id) }));
+    }
+    const d = P.d, { pat, rank, prov, op, perfil } = d, campea = rank[0], lant = rank.length > 1 ? rank[rank.length - 1] : null;
+    const ev = P.ctx.r.evol.filter((e) => e[0] >= `${ANO - 1}-12-31`).map((e) => e[1]);
+    const L = [
+      { id: "patrimonio", nome: "Patrimônio", cores: pat.pct >= 0 ? ["#022c1b", "#0b7a3e", "#15a34a"] : ["#450a0a", "#b91c1c", "#ea580c"], tag: "PATRIMÔNIO NO ANO", titulo: pat.pct >= 0 ? "Minha carteira foi pra academia" : "Ano de dieta pra carteira", big: pctTxt(pat.pct), legenda: rs ? `${sinal(pat.ganho)}${R(Math.abs(pat.ganho))} no ano, contando aportes` : "no ano, contando aportes", spark: ev },
+      campea && { id: "campea", nome: "Campeã", cores: ["#431407", "#c2410c", "#d97706"], tag: d.soAcoes ? "A AÇÃO QUE MAIS SUBIU" : "O ATIVO QUE MAIS SUBIU", titulo: "A campeã do meu ano", logo: campea.tk, logoNome: campea.nome, big: pctTxt(campea.v), legenda: lant ? `Lanterninha: ${lant.tk} (${pctTxt(lant.v)})` : "" },
+      { id: "proventos", nome: "Proventos", cores: ["#042f3d", "#0e7490", "#0891b2"], tag: "PROVENTOS", titulo: "Choveu provento", big: rs ? R(prov.total) : String(prov.n), legenda: rs ? `em ${prov.n} pagamentos, sem levantar do sofá` : "pagamentos caíram na conta", logo: prov.top && prov.top.tk, logoNome: prov.top && "Pagador do ano" },
+      { id: "operacoes", nome: "Operações", cores: ["#4a0626", "#be185d", "#db2777"], tag: "OPERAÇÕES", titulo: op.n >= 25 ? "Dedo nervoso no gatilho" : op.n <= 6 ? "Calma, zen e paciência" : "Nem 8, nem 80", big: String(op.n), legenda: "operações no ano", stats: [[String(op.compras), op.compras === 1 ? "compra" : "compras"], [String(op.vendas), op.vendas === 1 ? "venda" : "vendas"]], chips: op.mesTop ? [`Mês mais agitado: ${Mai(nomeMes(op.mesTop[0]))}`] : [] },
+      { id: "perfil1", nome: "Perfil", cores: ["#1e1046", "#5b21b6", "#8b5cf6"], tag: "MEU PERFIL DO ANO", titulo: "Eu sou", big: perfil.t, legenda: perfil.d, chips: perfil.tags },
+      P.marco && { id: "marco", nome: "Marco", marco: true, arquivo: arq("marco") },
+      { id: "resumo1", nome: "Resumo", cores: ["#04122e", "#3b1d8f", "#c026d3"], tag: "MEU ANO NA BOLSA", titulo: perfil.t, stats: [[pctTxt(pat.pct), "patrimônio no ano"], [campea ? campea.tk : "—", "campeã do ano"], [rs ? R(prov.total) : String(prov.n), rs ? "em proventos" : "proventos recebidos"], [String(op.n), "operações"]], chips: perfil.tags },
+    ];
+    return L.filter(Boolean).map((c) => Object.assign({ arquivo: arq(c.id) }, c));
   }
+  // letra encolhe até caber na largura e no número de linhas
+  function ajustar(cx, txt, larg, tam, linhas, peso = 800) {
+    for (; tam > 26; tam -= 4) { cx.font = `${peso} ${tam}px Inter, system-ui, sans-serif`; const ls = quebra(cx, txt, larg); if (ls.length <= linhas && ls.every((l) => cx.measureText(l).width <= larg)) break; }
+    return tam;
+  }
+  function cenario(cx, W, H, cores, semente) {
+    const g = cx.createLinearGradient(0, 0, W * 0.55, H); cores.forEach((c, i) => g.addColorStop(i / (cores.length - 1), c)); cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+    const luz = (x, y, r, cor) => { const l = cx.createRadialGradient(x, y, 0, x, y, r); l.addColorStop(0, cor); l.addColorStop(1, "rgba(255,255,255,0)"); cx.fillStyle = l; cx.fillRect(x - r, y - r, r * 2, r * 2); };
+    luz(W * 0.95, H * 0.08, W * 0.75, "rgba(255,255,255,.30)"); luz(W * 0.02, H * 0.72, W * 0.6, "rgba(255,255,255,.14)");
+    cx.save(); cx.strokeStyle = "rgba(255,255,255,.13)"; cx.lineWidth = 46; [W * 0.34, W * 0.5, W * 0.66].forEach((r) => { cx.beginPath(); cx.arc(W * 1.02, H * 0.4, r, Math.PI * 0.55, Math.PI * 1.45); cx.stroke(); }); cx.restore();
+    // confete sempre igual para o mesmo cartão
+    let n = [...semente].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7); const rnd = () => ((n = (n * 1664525 + 1013904223) >>> 0) / 4294967296);
+    const tintas = ["#ffffff", "#fde047", "#f472b6", "#67e8f9", "#a3e635"];
+    for (let i = 0; i < 70; i++) {
+      const x = rnd() * W, y = rnd() < 0.5 ? rnd() * H * 0.2 : H * 0.8 + rnd() * H * 0.2, t = 6 + rnd() * 16;
+      cx.save(); cx.translate(x, y); cx.rotate(rnd() * Math.PI); cx.globalAlpha = 0.25 + rnd() * 0.5; cx.fillStyle = tintas[Math.floor(rnd() * tintas.length)];
+      if (i % 3) cx.fillRect(-t / 2, -t / 5, t, t / 2.5); else { cx.beginPath(); cx.arc(0, 0, t / 3, 0, Math.PI * 2); cx.fill(); }
+      cx.restore();
+    }
+  }
+  function pilula(cx, txt, x, y, tam, claro) {
+    cx.font = `800 ${tam}px Inter, system-ui, sans-serif`; const w = cx.measureText(txt).width + tam * 1.6, h = tam * 2;
+    cx.fillStyle = claro ? "#ffffff" : "rgba(255,255,255,.18)"; cx.beginPath(); cx.roundRect(x, y, w, h, h / 2); cx.fill();
+    cx.fillStyle = claro ? "#101a3a" : "#ffffff"; cx.textAlign = "left"; cx.textBaseline = "middle"; cx.fillText(txt, x + tam * 0.8, y + h / 2 + 1); return w;
+  }
+  async function desenharCartao(cv, c, fmt, rs) {
+    if (c.marco) return desenharMarco(cv, fmt, rs);
+    const W = 1080, q = fmt === "story", H = q ? 1920 : 1080, tela = cv.getContext("2d"), pad = 84, larg = W - pad * 2;
+    cv.width = W; cv.height = H;
+    // o miolo é desenhado à parte, para depois ser centralizado entre o cabeçalho e o rodapé
+    const miolo = document.createElement("canvas"); miolo.width = W; miolo.height = H; let cx = miolo.getContext("2d");
+    await (document.fonts && document.fonts.load ? Promise.all(["800 80px Inter", "700 40px Inter", "600 30px Inter", "500 30px Inter"].map((f) => document.fonts.load(f))).catch(() => {}) : 0);
+    const logoAtivo = c.logo ? await carregarLogoAtivo(c.logo) : null;
+    cenario(tela, W, H, c.cores, c.id);
+    let y = await cabecalho(tela, W, pad, q ? 110 : 56);
+    y += q ? 100 : 36; const topo = y; pilula(cx, c.tag, pad, y, q ? 30 : 24, true); y += q ? 104 : 66;
+    const resumo = !c.big;
+    let tam = ajustar(cx, c.titulo, larg, resumo ? (q ? 112 : 70) : q ? 72 : 46, resumo ? 3 : 2);
+    y = texto(cx, c.titulo, pad, y, { tam, peso: 800, larg, alt: 1.06, max: 3 }) + (q ? 40 : 14);
+    if (c.logo) {
+      const t = q ? 190 : 110; cx.save(); cx.shadowColor = "rgba(0,0,0,.3)"; cx.shadowBlur = 40; cx.shadowOffsetY = 18; cx.fillStyle = "#fff"; cx.beginPath(); cx.roundRect(pad, y, t, t, t * 0.24); cx.fill(); cx.restore();
+      if (logoAtivo) { cx.save(); cx.beginPath(); cx.roundRect(pad, y, t, t, t * 0.24); cx.clip(); cx.drawImage(logoAtivo, pad, y, t, t); cx.restore(); }
+      else texto(cx, c.logo.slice(0, 4), pad + t / 2, y + t * 0.36, { tam: t * 0.24, peso: 800, cor: "#101a3a", alin: "center", larg: t });
+      texto(cx, c.logo, pad + t + 34, y + t * 0.2, { tam: q ? 72 : 46, peso: 800 });
+      texto(cx, c.logoNome || "", pad + t + 34, y + t * 0.66, { tam: q ? 34 : 24, peso: 600, cor: "rgba(255,255,255,.85)", larg: larg - t - 34, max: 1 });
+      y += t + (q ? 40 : 14);
+    }
+    if (c.big) {
+      const longo = c.big.length > 9;
+      tam = ajustar(cx, c.big, larg, longo ? (q ? 122 : 76) : q ? 330 : c.logo || c.stats ? 150 : 220, longo ? 3 : 1);
+      cx.save(); cx.shadowColor = "rgba(0,0,0,.28)"; cx.shadowBlur = 30; cx.shadowOffsetY = 12; y = texto(cx, c.big, pad, y, { tam, peso: 800, larg, alt: 1.02, max: 3 }); cx.restore(); y += q ? 22 : 8;
+    }
+    if (c.legenda) y = texto(cx, c.legenda, pad, y, { tam: q ? 46 : 29, peso: 600, cor: "rgba(255,255,255,.92)", larg, alt: 1.28, max: q ? 4 : 2 }) + (q ? 54 : 18);
+    const base = H - (q ? 250 : 150);
+    if (c.stats) {
+      const gap = 24, col = 2, cw = (larg - gap) / col, linhas = Math.ceil(c.stats.length / col), ch = Math.min(q ? 270 : 160, (base - y - (c.chips && c.chips.length ? 90 : 0) - gap * linhas) / linhas);
+      c.stats.forEach(([v, l], i) => {
+        const x = pad + (i % col) * (cw + gap), yy = y + Math.floor(i / col) * (ch + gap); caixa(cx, x, yy, cw, ch, 34, 0.17);
+        const t = ajustar(cx, v, cw - 60, ch * (v.length > 8 ? 0.22 : 0.4), v.length > 8 ? 2 : 1);
+        texto(cx, v, x + 32, yy + ch * 0.16, { tam: t, peso: 800, larg: cw - 60, max: 2, alt: 1.05 });
+        texto(cx, l, x + 32, yy + ch - ch * 0.24, { tam: Math.max(22, ch * 0.12), peso: 600, cor: "rgba(255,255,255,.85)", larg: cw - 50, max: 1 });
+      });
+      y += linhas * (ch + gap) + 6;
+    }
+    if (c.medalhas) {
+      const n = c.medalhas, t = Math.min(q ? 190 : 110, (larg - 20 * (n - 1)) / n);
+      for (let i = 0; i < n; i++) { const x = pad + i * (t + 20) + t / 2, yy = y + t / 2 + (i % 2) * 20; cx.fillStyle = "rgba(255,255,255,.92)"; cx.beginPath(); cx.arc(x, yy, t / 2, 0, Math.PI * 2); cx.fill(); texto(cx, "★", x, yy - t * 0.34, { tam: t * 0.58, cor: "#d97706", alin: "center", larg: t }); }
+      y += t + 50;
+    }
+    if (c.spark && c.spark.length > 1 && base - y > 110) {
+      const gh = Math.min(q ? 430 : 200, base - y), mn = Math.min(...c.spark), mx = Math.max(...c.spark), px = (i) => pad + 30 + (i / (c.spark.length - 1)) * (larg - 60), py = (v) => y + gh - 36 - ((v - mn) / (mx - mn || 1)) * (gh - 72);
+      caixa(cx, pad, y, larg, gh, 36, 0.14);
+      cx.beginPath(); c.spark.forEach((v, i) => (i ? cx.lineTo(px(i), py(v)) : cx.moveTo(px(i), py(v)))); cx.strokeStyle = "#fff"; cx.lineWidth = 10; cx.lineJoin = "round"; cx.lineCap = "round"; cx.stroke();
+      cx.lineTo(px(c.spark.length - 1), y + gh - 18); cx.lineTo(px(0), y + gh - 18); cx.closePath(); cx.fillStyle = "rgba(255,255,255,.14)"; cx.fill();
+      cx.fillStyle = "#fde047"; cx.beginPath(); cx.arc(px(c.spark.length - 1), py(c.spark[c.spark.length - 1]), 17, 0, Math.PI * 2); cx.fill(); y += gh + 24;
+    }
+    if (c.chips && c.chips.length) { let x = pad; const t = q ? 30 : 22; for (const ch of c.chips) { cx.font = `800 ${t}px Inter, system-ui, sans-serif`; const w = cx.measureText(ch).width + t * 1.6; if (x + w > W - pad) { x = pad; y += t * 2.4; } if (y + t * 2 <= base + 40) pilula(cx, ch, x, y, t); x += w + 16; } }
+    const sobra = Math.max(0, (base + 30 - y) / 2);
+    tela.drawImage(miolo, 0, topo - 20, W, H - topo + 20, 0, topo - 20 + sobra, W, H - topo + 20);
+    cx = tela;
+    // rodapé: convite
+    const ry = H - (q ? 190 : 108); caixa(cx, pad, ry, larg, q ? 118 : 74, 60, 0.16);
+    texto(cx, "Faça a sua: novaareadoinvestidor.github.io", W / 2, ry + (q ? 40 : 24), { tam: q ? 33 : 24, peso: 800, alin: "center", larg: larg - 40, max: 1 });
+    texto(cx, "Protótipo acadêmico · dados de teste", W / 2, H - (q ? 52 : 28), { tam: q ? 22 : 17, peso: 500, cor: "rgba(255,255,255,.7)", alin: "center", larg, max: 1 });
+    const frase = c.big ? `${c.titulo}: ${c.big}. ${c.legenda || ""}` : `${c.titulo}. ${c.legenda || ""}`;
+    return { titulo: `Minha retrospectiva ${ANO}`, texto: frase.trim() };
+  }
+
   async function desenharMarco(cv, fmt, rs) {
     const { mc, r, aviso } = P.marco, W = 1080, H = fmt === "story" ? 1920 : 1080, cx = cv.getContext("2d"), pad = 80, q = fmt === "story";
     cv.width = W; cv.height = H;
@@ -359,48 +469,59 @@
     return { titulo: `${mc.nome}: minha carteira`, texto: `${r.chamada} ${pctTxt(r.pct)}. ${aviso}`, arquivo: `marco-${mc.id}-${fmt === "story" ? "9x16" : "1x1"}.png` };
   }
 
-  // painel de compartilhar: escolha de formato (e, nos marcos, % ou R$), prévia e botões
-  function controles(tipo) {
-    const s = P.share;
-    return `<div class="wr-seg" role="group" aria-label="Formato da imagem"><button type="button" data-fmt="story" aria-pressed="${s.fmt === "story"}">Vertical 9:16</button><button type="button" data-fmt="quadrado" aria-pressed="${s.fmt === "quadrado"}">Quadrado</button></div>
-      ${tipo === "marco" ? `<div class="wr-seg" role="group" aria-label="O que mostrar"><button type="button" data-rs="0" aria-pressed="${!s.rs}">Só a variação em %</button><button type="button" data-rs="1" aria-pressed="${s.rs}" ${U.state.hide ? "disabled title=\"Valores ocultos\"" : ""}>Mostrar também em R$</button></div>` : ""}
-      <div class="wr-prev"><img alt="Prévia da imagem para compartilhar"></div>
-      <div class="wr-btns"><button type="button" class="wr-btn" data-acao="share">Compartilhar</button><button type="button" class="wr-btn ghost" data-acao="baixar">Baixar imagem</button></div>
-      <p class="wr-nota">${tipo === "jornada" ? "Sem valores da carteira: só o que você aprendeu." : "Começa só com a %. O valor em R$ só aparece se você escolher."} Se o botão não funcionar aqui, toque e segure a imagem para salvar.</p>`;
+  // painel de compartilhar: este cartão ou todos, formato, e R$ só se a pessoa escolher
+  function controles(total) {
+    const s = P.share, sw = (grupo, itens) => `<div class="wr-seg" role="group" aria-label="${grupo}">${itens}</div>`;
+    return `${sw("O que compartilhar", `<button type="button" data-esc="um" aria-pressed="${s.escopo === "um"}">Este cartão</button><button type="button" data-esc="todos" aria-pressed="${s.escopo === "todos"}">Todos (${total})</button>`)}
+      ${sw("Formato da imagem", `<button type="button" data-fmt="story" aria-pressed="${s.fmt === "story"}">Story 9:16</button><button type="button" data-fmt="quadrado" aria-pressed="${s.fmt === "quadrado"}">Quadrado</button>`)}
+      ${P.parte === 1 ? sw("Valores", `<button type="button" data-rs="0" aria-pressed="${!s.rs}">Sem R$</button><button type="button" data-rs="1" aria-pressed="${s.rs}" ${U.state.hide ? "disabled title=\"Valores ocultos\"" : ""}>Mostrar R$</button>`) : ""}
+      <div class="wr-prev" aria-live="polite"></div>
+      <div class="wr-btns"><button type="button" class="wr-btn" data-acao="share" disabled>Compartilhar</button><button type="button" class="wr-btn ghost" data-acao="baixar" disabled>Baixar</button></div>
+      <p class="wr-nota">${P.parte === 2 ? "Sem valores da carteira: só o que você aprendeu." : "Os valores em R$ só aparecem se você escolher."} Se precisar, toque e segure a imagem para salvar.</p>`;
   }
-  function montarShare(alvo, tipo) {
-    if (!alvo) return;
-    alvo.innerHTML = controles(tipo);
-    const cv = document.createElement("canvas");
-    let info = null;
+  function montarShare(alvo, card) {
+    if (!alvo || !card) return;
+    const dono = P;
+    let prontos = [], vez = 0;
     const render = async () => {
-      info = await (tipo === "jornada" ? desenharJornada(cv, P.share.fmt) : desenharMarco(cv, P.share.fmt, P.share.rs && !U.state.hide));
-      const img = alvo.querySelector(".wr-prev img"); if (img) { img.src = cv.toDataURL("image/png"); img.closest(".wr-prev").dataset.fmt = P.share.fmt; }
-    };
-    alvo.onclick = async (e) => {
-      const f = e.target.closest("[data-fmt]"), rs = e.target.closest("[data-rs]"), ac = e.target.closest("[data-acao]");
-      if (f) { P.share.fmt = f.dataset.fmt; alvo.querySelectorAll("[data-fmt]").forEach((b) => b.setAttribute("aria-pressed", String(b === f))); render(); }
-      if (rs) { P.share.rs = rs.dataset.rs === "1"; alvo.querySelectorAll("[data-rs]").forEach((b) => b.setAttribute("aria-pressed", String(b === rs))); render(); }
-      if (ac && info) {
-        const blob = await new Promise((ok) => cv.toBlob(ok, "image/png"));
-        if (ac.dataset.acao === "share") {
-          const file = new File([blob], info.arquivo, { type: "image/png" });
-          if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            try { await navigator.share({ files: [file], title: info.titulo, text: info.texto }); return; } catch (err) { if (err && err.name === "AbortError") return; }
-          }
-        }
-        try { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = info.arquivo; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); U.toast(ac.dataset.acao === "share" ? "Seu aparelho não compartilha imagem direto daqui: baixei a imagem" : "Imagem baixada"); }
-        catch (err) { U.toast("Toque e segure a imagem para salvar"); }
+      const minha = ++vez, s = dono.share, rs = s.rs && !U.state.hide, todos = cartoes(rs);
+      alvo.innerHTML = controles(todos.length);
+      const lista = s.escopo === "todos" ? todos : [todos.find((c) => c.id === card) || todos[todos.length - 1]];
+      const prev = alvo.querySelector(".wr-prev"); prev.dataset.fmt = s.fmt; prev.classList.toggle("tira", lista.length > 1); prev.innerHTML = '<span class="wr-carregando">Montando as imagens…</span>';
+      const feitos = [];
+      for (const c of lista) {
+        const cv = document.createElement("canvas"), info = await desenharCartao(cv, c, s.fmt, rs);
+        const blob = await new Promise((ok) => { try { cv.toBlob(ok, "image/png"); } catch (e) { ok(null); } });
+        if (minha !== vez || P !== dono) return;
+        const nome = `${c.arquivo}-${s.fmt === "story" ? "9x16" : "1x1"}.png`;
+        feitos.push({ info, url: cv.toDataURL("image/png"), file: blob && new File([blob], nome, { type: "image/png" }), nome: c.nome });
       }
+      prontos = feitos;
+      prev.innerHTML = feitos.map((f) => `<img src="${f.url}" alt="Prévia: ${esc(f.nome)}">`).join("");
+      alvo.querySelectorAll("[data-acao]").forEach((b) => (b.disabled = false));
+    };
+    const baixar = (lista) => lista.forEach((f, i) => setTimeout(() => { const a = document.createElement("a"); a.href = f.url; a.download = f.file ? f.file.name : "retrospectiva.png"; document.body.appendChild(a); a.click(); a.remove(); }, i * 350));
+    alvo.onclick = async (e) => {
+      const q = (sel) => e.target.closest(sel), es = q("[data-esc]"), f = q("[data-fmt]"), rs = q("button[data-rs]"), ac = q("[data-acao]");
+      if (es) { dono.share.escopo = es.dataset.esc; return render(); }
+      if (f) { dono.share.fmt = f.dataset.fmt; return render(); }
+      if (rs) { dono.share.rs = rs.dataset.rs === "1"; return render(); }
+      if (!ac || !prontos.length) return;
+      const files = prontos.map((p) => p.file).filter(Boolean);
+      if (ac.dataset.acao === "share" && files.length && navigator.canShare && navigator.canShare({ files })) {
+        try { await navigator.share({ files, title: prontos[0].info.titulo, text: files.length > 1 ? prontos[0].info.titulo : prontos[0].info.texto }); return; } catch (err) { if (err && err.name === "AbortError") return; }
+      }
+      baixar(prontos);
+      U.toast(ac.dataset.acao === "share" ? "Este aparelho não compartilha daqui: baixei " + (prontos.length > 1 ? "as imagens" : "a imagem") : prontos.length > 1 ? `${prontos.length} imagens baixadas` : "Imagem baixada");
     };
     render();
   }
-  function abrirSheet(tipo) {
+  function abrirSheet(card) {
     const sh = P.el.querySelector(".wr-sheet");
-    sh.innerHTML = `<div class="wr-sheet-in"><div class="wr-sheet-h"><b>${tipo === "marco" ? "Compartilhar este marco" : "Compartilhar"}</b><button type="button" class="wr-x2" aria-label="Fechar">✕</button></div><div data-share="${tipo}"></div></div>`;
+    sh.innerHTML = `<div class="wr-sheet-in"><div class="wr-sheet-h"><b>Compartilhar</b><button type="button" class="wr-x2" aria-label="Fechar">✕</button></div><div class="wr-share" data-share="${card}"></div></div>`;
     sh.hidden = false;
     sh.querySelector(".wr-x2").onclick = () => (sh.hidden = true);
-    montarShare(sh.querySelector("[data-share]"), tipo);
+    montarShare(sh.querySelector("[data-share]"), card);
   }
 
   // ======================= Página (aba Relatórios → Retrospectiva) =======================
@@ -409,7 +530,7 @@
       return `<section class="wr-capa-h"><h2>Retrospectiva ${ANO}</h2><p>Seu ano em cartões, do jeito que dá vontade de mostrar para os amigos. Escolha por onde começar.</p></section>
         <div class="wr-capas">
           <button type="button" class="wr-capa c1" data-wr-abrir="1"><span class="wr-capa-n">Parte 1</span><b>Meu ano nos investimentos</b><span>Patrimônio, a campeã do ano, chuva de proventos, seu perfil e os marcos do ano.</span><em>Só para você ver · Começar ▸</em><i aria-hidden="true"></i></button>
-          <button type="button" class="wr-capa c2" data-wr-abrir="2"><span class="wr-capa-n">Parte 2</span><b>Minha jornada na plataforma</b><span>Cursos, certificados, horas de conteúdo e o seu perfil de estudante.</span><em>Feita para postar · Começar ▸</em><i aria-hidden="true"></i></button>
+          <button type="button" class="wr-capa c2" data-wr-abrir="2"><span class="wr-capa-n">Parte 2</span><b>Minha jornada</b><span>Cursos, certificados, horas de conteúdo e o seu perfil de estudante.</span><em>Feita para postar · Começar ▸</em><i aria-hidden="true"></i></button>
         </div>
         <p class="small muted">Prévia com dados de teste, de 1º de janeiro até ${U.data(M.BASE)}. A Parte 2 soma um histórico de estudos simulado com o que você marcar como feito na aba Aprender.</p>`;
     },
