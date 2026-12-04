@@ -1,7 +1,7 @@
 /* Motor da Emília (assistente da B3) no WhatsApp: o mesmo código roda no site (B3 Pro, celular simulado)
  * e no servidor real do WhatsApp (whatsapp/servidor.js). Sem DOM: recebe um contexto e devolve a resposta.
  * ctx = { id, site, sessao: { ate, erros, bloqueio, pendente }, alertas, ia?(txt), sair?() }
- * Resposta = { texto, img? (SVG), botoes?, pedirPin? }
+ * Resposta = { texto, img? (SVG), botoes?, pedirPin?, depois? (segunda mensagem) }
  */
 window.WABOT = (function () {
   const U = window.U, K = window.CONSOL;
@@ -33,14 +33,50 @@ window.WABOT = (function () {
       <text x="10" y="${H - 9}" font-size="9.5" fill="#6b7890">${U.data(s[0][0])}</text><text x="${W - 10}" y="${H - 9}" font-size="9.5" fill="#6b7890" text-anchor="end">${U.data(s[s.length - 1][0])}</text></svg>`;
   }
 
+  // ---------- resumo completo para o investidor encaminhar ao assessor ----------
+  const PEDE_ASSESSOR = /resumao|resumo (complet|da (minha )?carteira)|(resum|relatorio|manda|envia|encaminh|prepar|gera).*(assessor|consultor)|(assessor|consultor).*(resum|relatorio)|^(8|(meu )?assessor|resumo)$/;
+  function resumoAssessor(id) {
+    const r = window.CART.resumo(id), its = K.itens(id, true).slice().sort((a, b) => b.valor - a.valor), total = its.reduce((a, i) => a + i.valor, 0);
+    const R = (v) => U.brl(v, true), pc = (v) => U.num(v, 1) + "%", dr = (v) => (v >= 0 ? "+" : "−") + R(Math.abs(v));
+    const per = (p, rot) => { const x = K.resultado(id, p); return `• ${rot}: ${sp(x.pct)} (${dr(x.ganho)})`; };
+    const ul = (s) => (s.length ? s[s.length - 1][1] : 0);
+    const classes = K.porClasse(id).map((c) => `• ${c.nome}: ${R(c.valor)} (${pc(c.pct)})`).join("\n");
+    const casas = K.porCorretora(id).slice().sort((a, b) => b.valor - a.valor).map((c) => `• ${c.nome}: ${R(c.valor)} (${pc(c.pct)})`).join("\n");
+    const posicoes = K.porClasse(id).map((c) => {
+      const lista = its.filter((i) => i.classe === c.chave || i.classe === c.nome);
+      return lista.length ? `_${c.nome}_\n${lista.map((i) => `• ${i.cod || i.nome}${i.q && i.preco && i.tipo === "b3" && i.sub !== "Titulo publico" ? ` · ${U.num(i.q, 0)} x ${R(i.preco)}` : ""} · ${R(i.valor)} (${pc(total ? (i.valor / total) * 100 : 0)}) · ${i.corretora}`).join("\n")}` : "";
+    }).filter(Boolean).join("\n");
+    const sobra = its.filter((i) => !K.porClasse(id).some((c) => i.classe === c.chave || i.classe === c.nome));
+    const top = its.slice(0, 3), peso = total ? (top.reduce((a, i) => a + i.valor, 0) / total) * 100 : 0;
+    const ct = K.contribuicao(id, "30D"), nome = (x) => x.cod || x.nome;
+    const an = r.anunciados.slice().sort((a, b) => (a.data < b.data ? -1 : 1)), rec = r.recebidos12.reduce((a, p) => a + p.valor, 0);
+    return [
+      "*RESUMO DA MINHA CARTEIRA*",
+      "Olá! Segue o resumo completo da minha carteira para você analisar.",
+      `*Patrimônio total:* ${R(total)}\nPosição de referência: ${U.data(window.B3DATA.dataBase)}`,
+      `*Resultado (variação de mercado, sem contar aportes)*\n${per("30D", "30 dias")}\n${per("6M", "6 meses")}\n${per("12M", "12 meses")}\nMaior ajuda em 30 dias: ${nome(ct[0])}\nMaior peso contra: ${nome(ct[ct.length - 1])}`,
+      `*Rentabilidade das posições na B3 desde ${U.data(r.dataIni)}*\n• Carteira: ${sp(ul(r.rent))}\n• Com proventos: ${sp(ul(r.rentProv))}\n• CDI: ${sp(ul(r.cdi))}\n• Ibovespa: ${sp(ul(r.ibov))}`,
+      `*Distribuição por classe*\n${classes}`,
+      `*Onde está custodiado*\n${casas}`,
+      `*Todas as posições (${its.length})*\n${posicoes}${sobra.length ? "\n" + sobra.map((i) => `• ${i.cod || i.nome} · ${R(i.valor)} · ${i.corretora}`).join("\n") : ""}`,
+      `*Concentração*\nAs 3 maiores posições (${top.map(nome).join(", ")}) somam ${pc(peso)}.`,
+      `*Proventos*\nRecebidos em 12 meses: ${R(rec)}\n${an.length ? "Anunciados:\n" + an.map((p) => `• ${p.tk}: ${R(p.valor)} em ${U.data(p.data)}`).join("\n") : "Sem pagamentos anunciados."}`,
+      "_Gerado pela Emília. Protótipo acadêmico com dados fictícios. Não é recomendação de investimento._",
+    ].join("\n\n");
+  }
+  function respostaAssessor(id) {
+    return { texto: resumoAssessor(id), depois: { texto: "Pronto! É só *segurar a mensagem acima*, tocar em *Encaminhar* e escolher o seu assessor.", botoes: ["Menu"] } };
+  }
+
   // ---------- respostas do bot ----------
-  const MENU = "Escolha uma opção ou escreva sua pergunta:\n\n*1* Saldo e resultado\n*2* Gráfico da carteira\n*3* Evolução do patrimônio\n*4* Próximos proventos\n*5* Rentabilidade x CDI\n*6* Meus alertas\n*7* Abrir a Área do Investidor";
-  const BOTOES_MENU = ["Saldo", "Gráfico da carteira", "Próximos proventos"];
+  const MENU = "Escolha uma opção ou escreva sua pergunta:\n\n*1* Saldo e resultado\n*2* Gráfico da carteira\n*3* Evolução do patrimônio\n*4* Próximos proventos\n*5* Rentabilidade x CDI\n*6* Meus alertas\n*7* Abrir a Área do Investidor\n*8* Resumo para o meu assessor";
+  const BOTOES_MENU = ["Saldo", "Gráfico da carteira", "Resumo p/ assessor"];
   const sensivel = (t) => /^(1|2|3|4|5)$/.test(t) || /saldo|quanto (eu )?tenho|patrimonio|total|rend|ganh|perd|lucr|resultado|grafico|pizza|distribui|evolu|provento|dividend|receber|pagamento|rentabil|cdi|carteira|[a-z]{4}\d{1,2}\b/.test(t);
   const desbloqueado = (ctx) => Date.now() < ctx.sessao.ate;
 
   function intencao(t, ctx) {
     const id = ctx.id, site = () => ctx.site, r = window.CART.resumo(id), nome = (x) => (x.tipo === "rf" ? x.nome : x.cod);
+    if (PEDE_ASSESSOR.test(t)) return respostaAssessor(id);
     if (/^(1)$/.test(t) || /saldo|quanto (eu )?tenho|total|resultado|rend|ganh|perd|lucr/.test(t)) {
       const r30 = K.resultado(id, "30D"), ct = K.contribuicao(id, "30D");
       return { texto: `*Seu patrimônio hoje:* ${U.brl(r30.fim, true)}\n\nÚltimos 30 dias: *${sp(r30.pct)}* (${r30.ganho >= 0 ? "+" : "−"}${U.brl(Math.abs(r30.ganho), true)})\nQuem mais ajudou: ${nome(ct[0])}\nQuem mais pesou contra: ${nome(ct[ct.length - 1])}\n\n_Variação de mercado, sem contar aportes. Posição de referência D+2._`, botoes: ["Gráfico da carteira", "Evolução 12 meses", "Menu"] };
@@ -73,7 +109,7 @@ window.WABOT = (function () {
   function confirmarPin(ok, ctx) {
     const sessao = ctx.sessao;
     if (Date.now() < sessao.bloqueio) return { erro: "Acesso bloqueado por alguns minutos." };
-    if (ok) { sessao.ate = Date.now() + 10 * 60 * 1000; sessao.erros = 0; const p = sessao.pendente; sessao.pendente = null; const r = (p && intencao(p, ctx)) || { texto: "Pronto, confirmado. Pode perguntar.", botoes: BOTOES_MENU }; r.texto = "PIN confirmado. Valores liberados por 10 minutos.\n\n" + r.texto; return { ok: r }; }
+    if (ok) { sessao.ate = Date.now() + 10 * 60 * 1000; sessao.erros = 0; const p = sessao.pendente; sessao.pendente = null; const r = (p && intencao(p, ctx)) || { texto: "Pronto, confirmado. Pode perguntar.", botoes: BOTOES_MENU }; if (!r.depois) r.texto = "PIN confirmado. Valores liberados por 10 minutos.\n\n" + r.texto; return { ok: r }; }
     sessao.erros++;
     if (sessao.erros >= 3) { sessao.bloqueio = Date.now() + 15 * 60 * 1000; sessao.pendente = null; return { bloqueou: { texto: "PIN incorreto 3 vezes. Bloqueei o acesso aos valores por 15 minutos e avisei você por e-mail. Se não foi você, responda *SAIR*." } }; }
     return { erro: `PIN incorreto. Você tem mais ${3 - sessao.erros} tentativa(s).` };
@@ -90,6 +126,11 @@ window.WABOT = (function () {
     if (/^(6)$/.test(t) || /alerta|notifica|aviso/.test(t)) return { texto: `*Seus alertas ativos:*\n${ALERTAS.filter(([k]) => (ctx.alertas || {})[k]).map(([, n]) => "• " + n).join("\n") || "Nenhum"}\n\nPara mudar, use o painel ao lado na Área do Investidor.`, botoes: ["Menu"] };
     if (/^(7)$/.test(t) || /^(site|link|area do investidor|abrir)$/.test(t)) return { texto: `Acesse a Área do Investidor: ${site()}#/inicio` };
     if (/calendario/.test(t)) return { texto: `Calendário de proventos com data-com, data ex e pagamentos: ${site()}#/proventos/calendario` };
+    // vem antes da recusa de recomendação: o resumo só reúne dados para o profissional analisar
+    if (PEDE_ASSESSOR.test(t)) {
+      if (!desbloqueado(ctx)) { sessao.pendente = t; return { texto: "Para montar o resumo, confirme que é você com o seu *PIN de 4 dígitos*.", botoes: ["Digitar PIN"], pedirPin: true }; }
+      return respostaAssessor(ctx.id);
+    }
     if (/comprar|vender|devo |recomenda|vale a pena|qual acao|melhor acao|investir em/.test(t)) return { texto: "Não posso recomendar compra ou venda. Essa regra protege você: a B3 é a bolsa, não uma consultoria.\n\nPosso explicar como um investimento funciona, mostrar seus números ou indicar um curso gratuito da B3 Educação. Para uma recomendação, procure um profissional certificado pela sua corretora." };
     if (/senha|cpf|token|codigo de acesso/.test(t)) return { texto: "Nunca peço senha, CPF ou código de acesso por aqui. Se alguém pedir em nome da B3, é golpe. Para trocar a senha, entre na Área do Investidor." };
     if (sensivel(t)) {

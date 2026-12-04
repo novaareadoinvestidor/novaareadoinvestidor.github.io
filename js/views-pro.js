@@ -132,7 +132,7 @@
     box.innerHTML = hist.length ? hist.map(bolha).join("") : `<div class="wa-sis">As mensagens são protegidas com criptografia de ponta a ponta.</div>`;
     box.scrollTop = box.scrollHeight;
   }
-  function botFala(r, extra) { hist.push(Object.assign({ de: "bot", h: hora(), texto: r.texto, img: r.img, botoes: r.botoes }, extra || {})); salvar(); desenharConversa(); }
+  function botFala(r, extra) { hist.push(Object.assign({ de: "bot", h: hora(), texto: r.texto, img: r.img, botoes: r.botoes }, extra || {})); salvar(); desenharConversa(); if (r.depois) botFala(r.depois, extra); }
   async function eu(txt) {
     if (!cfg.ativo) return;
     hist.push({ de: "eu", h: hora(), texto: txt }); salvar(); desenharConversa();
@@ -152,7 +152,7 @@
       <h3>Alertas que você recebe</h3><div class="wa-alertas">${ALERTAS.map(([k, n]) => `<label class="wa-sw"><input type="checkbox" data-al="${k}" ${cfg.alertas[k] ? "checked" : ""}><span>${n}</span></label>`).join("")}</div>
       <h3>Simular um alerta</h3><p class="small muted">Na versão real, a B3 envia estes avisos sozinha, na hora certa.</p>
       <div class="wa-sim">${[["prov", "Provento confirmado"], ["datacom", "Data-com amanhã"], ["semana", "Resumo da semana"], ["var", "Variação forte"], ["venc", "Vencimento"], ["ir", "Imposto de Renda"]].map(([k, n]) => `<button class="btn sm" data-sim="${k}">${n}</button>`).join("")}</div>
-      <h3>Experimente perguntar</h3><div class="wa-sim">${["Quanto rendeu este mês?", "Me manda o gráfico da carteira", "Evolução desde o início", "Quando cai o próximo provento?", "O que é data-com?", "Devo vender minhas ações?"].map((q) => `<button class="btn sm ghost" data-wa="${q}">${q}</button>`).join("")}</div>
+      <h3>Experimente perguntar</h3><div class="wa-sim">${["Quanto rendeu este mês?", "Me manda o gráfico da carteira", "Evolução desde o início", "Quando cai o próximo provento?", "Resumo para o meu assessor", "O que é data-com?", "Devo vender minhas ações?"].map((q) => `<button class="btn sm ghost" data-wa="${q}">${q}</button>`).join("")}</div>
       <div class="wa-rodape"><button class="btn sm" id="waLimpar">Limpar conversa</button><button class="btn sm danger" id="waDesligar">Desligar a Emília</button></div></div>`;
     const corpo = [
       `<h3>Qual é o seu celular com WhatsApp?</h3><p class="small muted">Use um número seu. Ele fica vinculado ao seu CPF na Área do Investidor.</p>

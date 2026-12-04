@@ -86,6 +86,8 @@ async function enviar(para, r) {
     tokensPin.set(token, { numero: para, expira: Date.now() + 10 * 60e3 });
     return Meta.botaoLink(para, r.texto, "Digitar PIN", `${PUBLICO}/pin?t=${token}`);
   }
+  // resposta em duas mensagens: a primeira vai limpa (para encaminhar) e a segunda traz a instrução
+  if (r.depois) { await Meta.texto(para, r.texto); return enviar(para, r.depois); }
   const lista = (r.botoes || []).filter((b) => b !== "Digitar PIN");
   if (r.img) {
     const id = await Meta.subirImagem(Meta.svgParaPng(r.img));

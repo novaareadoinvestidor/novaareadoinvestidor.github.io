@@ -118,6 +118,11 @@ try {
   x = await manda("o que é data-com?");
   confere("dúvida geral pela assistente do site", /Data-com/.test(x.novas.map(corpoDe).join(" ")));
 
+  x = await manda("manda um resumo para eu mandar pro meu assessor");
+  const resumo = corpoDe(x.novas[0] || {});
+  confere("resumo para o assessor vai inteiro numa mensagem encaminhável", x.novas.length === 2 && x.novas[0].type === "text" && /RESUMO DA MINHA CARTEIRA/.test(resumo) && /Todas as posições/.test(resumo) && /Proventos/.test(resumo) && resumo.length < 4096 && !resumo.endsWith("…"), `${resumo.length} caracteres`);
+  console.log("\n" + resumo + "\n");
+
   x = await manda("repetida", NUM, { id: "fixa" }); const n1 = x.novas.length;
   x = await manda("repetida", NUM, { id: "fixa" });
   confere("mensagem repetida pela Meta é ignorada", n1 >= 1 && x.novas.length === 0);
