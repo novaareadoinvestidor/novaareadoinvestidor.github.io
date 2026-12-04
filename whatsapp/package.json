@@ -4,7 +4,9 @@
   "private": true,
   "description": "Assistente B3 no WhatsApp (B3 Pro): webhook da WhatsApp Cloud API usando o mesmo motor do protótipo",
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "start": "node servidor.js",
     "test": "node teste.js",
@@ -14,6 +16,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0",
     "@resvg/resvg-js": "^2.6.2",
-    "dejavu-fonts-ttf": "^2.37.3"
+    "dejavu-fonts-ttf": "^2.37.3",
+    "pdfkit": "^0.17.2"
   }
 }

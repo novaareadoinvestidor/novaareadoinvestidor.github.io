@@ -15,18 +15,23 @@ const P_META = 18901, P_SRV = 18902, PHONE = "123456789", NUM = "5511987654321";
 const env = {
   ...process.env, PORT: String(P_SRV), WA_TOKEN: "token-teste", WA_PHONE_ID: PHONE, WA_VERIFY_TOKEN: "verifica-teste",
   WA_APP_SECRET: "segredo-do-app-teste", WA_EXIGIR_PIN: "sim", WA_HASH_SECRET: "segredo-de-hash-com-mais-de-16", WA_DADOS: DADOS,
-  PUBLIC_URL: `http://localhost:${P_SRV}`, GRAPH_URL: `http://localhost:${P_META}`, GRAPH_VERSION: "v25.0", ANTHROPIC_API_KEY: "",
+  PUBLIC_URL: `http://localhost:${P_SRV}`, GRAPH_URL: `http://localhost:${P_META}`, GRAPH_VERSION: "v25.0", ANTHROPIC_API_KEY: "", GROQ_API_KEY: "chave-teste", STT_URL: `http://localhost:${P_META}/stt`,
 };
 Object.assign(process.env, { WA_HASH_SECRET: env.WA_HASH_SECRET, WA_DADOS: DADOS });
 const V = await import("./vinculos.js");
 
 // ---------- Meta de mentira ----------
 const recebidas = [];
-let png = null;
+let png = null, pdf = null;
 const meta = http.createServer((req, res) => {
   const partes = []; req.on("data", (c) => partes.push(c)); req.on("end", () => {
     const corpo = Buffer.concat(partes);
+    const j200 = (o) => { res.writeHead(200, { "Content-Type": "application/json" }); res.end(JSON.stringify(o)); };
+    if (req.url === "/stt") return j200({ text: "Quanto eu tenho?" });
+    if (req.url.endsWith("/aud-1")) return j200({ url: `http://localhost:${P_META}/arquivo-audio`, mime_type: "audio/ogg; codecs=opus", file_size: 1000 });
+    if (req.url === "/arquivo-audio") { res.writeHead(200, { "Content-Type": "audio/ogg" }); return res.end(Buffer.from("OggS-teste")); }
     if (req.headers.authorization !== "Bearer token-teste") { res.writeHead(401); return res.end("{}"); }
+    if (req.url.endsWith("/media")) { const k = corpo.indexOf("%PDF"); if (k >= 0) { pdf = corpo.subarray(k, corpo.lastIndexOf("%%EOF") + 5); res.writeHead(200, { "Content-Type": "application/json" }); return res.end(JSON.stringify({ id: "midia-pdf" })); } }
     if (req.url.endsWith("/media")) { const i = corpo.indexOf(Buffer.from([0x89, 0x50, 0x4e, 0x47])); png = i >= 0 ? corpo.subarray(i) : null; res.writeHead(200, { "Content-Type": "application/json" }); return res.end(JSON.stringify({ id: "midia-1" })); }
     const j = JSON.parse(corpo.toString()); if (!j.status) recebidas.push(j);
     res.writeHead(200, { "Content-Type": "application/json" }); res.end(JSON.stringify({ messages: [{ id: "wamid.ok" }] }));
@@ -45,7 +50,8 @@ const confere = (nome, ok, extra = "") => { n++; if (!ok) falhas++; console.log(
 const base = `http://localhost:${P_SRV}`;
 let idMsg = 0;
 async function manda(texto, de = NUM, opts = {}) {
-  const m = opts.botao ? { from: de, id: "m" + ++idMsg, type: "interactive", interactive: { type: "button_reply", button_reply: { id: texto, title: texto.slice(0, 20) } } }
+  const m = opts.audio ? { from: de, id: "m" + ++idMsg, type: "audio", audio: { id: texto } }
+    : opts.botao ? { from: de, id: "m" + ++idMsg, type: "interactive", interactive: { type: "button_reply", button_reply: { id: texto, title: texto.slice(0, 20) } } }
     : { from: de, id: opts.id || "m" + ++idMsg, type: "text", text: { body: texto } };
   const corpo = JSON.stringify({ object: "whatsapp_business_account", entry: [{ changes: [{ value: { messages: [m] } }] }] });
   const sig = "sha256=" + crypto.createHmac("sha256", env.WA_APP_SECRET).update(corpo).digest("hex");
@@ -119,9 +125,13 @@ try {
   confere("dúvida geral pela assistente do site", /Data-com/.test(x.novas.map(corpoDe).join(" ")));
 
   x = await manda("manda um resumo para eu mandar pro meu assessor");
-  const resumo = corpoDe(x.novas[0] || {});
-  confere("resumo para o assessor vai inteiro numa mensagem encaminhável", x.novas.length === 2 && x.novas[0].type === "text" && /RESUMO DA MINHA CARTEIRA/.test(resumo) && /Todas as posições/.test(resumo) && /Proventos/.test(resumo) && resumo.length < 4096 && !resumo.endsWith("…"), `${resumo.length} caracteres`);
-  console.log("\n" + resumo + "\n");
+  const doc = x.novas[0] || {};
+  confere("resumo para o assessor vai como PDF encaminhável", x.novas.length === 2 && doc.type === "document" && doc.document.id === "midia-pdf" && pdf && pdf.length > 20000, pdf ? `${Math.round(pdf.length / 1024)} KB` : "");
+  if (pdf) fs.writeFileSync(path.join(DADOS, "resumo.pdf"), pdf);
+
+  x = await manda("aud-1", NUM, { audio: true });
+  const falas = x.novas.map(corpoDe).join(" ");
+  confere("áudio é transcrito e respondido", /Entendi: _"Quanto eu tenho\?"/.test(falas) && /patrimônio hoje|PIN/.test(falas));
 
   x = await manda("repetida", NUM, { id: "fixa" }); const n1 = x.novas.length;
   x = await manda("repetida", NUM, { id: "fixa" });
@@ -144,6 +154,6 @@ try {
 } catch (e) { falhas++; console.error("erro no teste:", e); }
 finally {
   srv.kill(); meta.close();
-  console.log(`\n${n - falhas} de ${n} verificações passaram.${png ? " Gráfico salvo em " + path.join(DADOS, "grafico.png") : ""}`);
+  console.log(`\n${n - falhas} de ${n} verificações passaram.${png ? " Arquivos em " + DADOS : ""}`);
   process.exitCode = falhas ? 1 : 0;
 }

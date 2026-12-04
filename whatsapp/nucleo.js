@@ -58,6 +58,27 @@ export function carregarNucleo() {
     CHAT: janela.CHAT,
     existe: (id) => !!janela.B3DATA.investidores[id],
     usar(id) { investidor = id; },
+    // dados do resumo em PDF, do investidor da conversa
+    dadosResumo() {
+      const U = janela.U, K = janela.CONSOL, id = investidor, r = janela.CART.resumo(id);
+      const its = K.itens(id, true).slice().sort((a, b) => b.valor - a.valor), total = its.reduce((a, i) => a + i.valor, 0);
+      const R = (v) => U.brl(v, true), pc = (v) => U.num(v, 1) + "%", sp = (v) => (v >= 0 ? "+" : "−") + U.num(Math.abs(v), 2) + "%";
+      const ul = (s) => (s.length ? s[s.length - 1][1] : 0), nome = (x) => x.cod || x.nome, ct = K.contribuicao(id, "30D");
+      const top = its.slice(0, 3);
+      return {
+        total: R(total), dataRef: U.data(janela.B3DATA.dataBase), dataIni: U.data(r.dataIni),
+        periodos: [["30D", "Últimos 30 dias"], ["6M", "Últimos 6 meses"], ["12M", "Últimos 12 meses"]].map(([p, rotulo]) => { const x = K.resultado(id, p); return { rotulo, pct: sp(x.pct), valor: (x.ganho >= 0 ? "+" : "−") + R(Math.abs(x.ganho)) }; }),
+        ajudou: nome(ct[0]), pesou: nome(ct[ct.length - 1]),
+        pizza: janela.WABOT.graficoPizza(id), linha: janela.WABOT.graficoLinha(id, "12M"),
+        classes: K.porClasse(id).map((c) => ({ nome: c.nome, valor: R(c.valor), pct: pc(c.pct) })),
+        casas: K.porCorretora(id).slice().sort((a, b) => b.valor - a.valor).map((c) => ({ nome: c.nome, valor: R(c.valor), pct: pc(c.pct) })),
+        rentab: [["Minha carteira", sp(ul(r.rent))], ["Minha carteira com proventos", sp(ul(r.rentProv))], ["CDI", sp(ul(r.cdi))], ["Ibovespa", sp(ul(r.ibov))]],
+        posicoes: its.map((i) => ({ nome: nome(i), detalhe: i.tipo === "b3" && i.sub !== "Titulo publico" && i.q && i.preco ? `${U.num(i.q, 0)} x ${R(i.preco)}` : "—", casa: i.corretora, valor: R(i.valor), pct: pc(total ? (i.valor / total) * 100 : 0) })),
+        top: top.map(nome).join(", "), topPct: pc(total ? (top.reduce((a, i) => a + i.valor, 0) / total) * 100 : 0),
+        recebidos: R(r.recebidos12.reduce((a, p) => a + p.valor, 0)),
+        anunciados: r.anunciados.slice().sort((a, b) => (a.data < b.data ? -1 : 1)).map((p) => ({ tk: p.tk, data: U.data(p.data), valor: R(p.valor) })),
+      };
+    },
     // dados para os modelos de alerta (já formatados em português)
     proximoProvento() {
       const U = janela.U, an = janela.CART.resumo(investidor).anunciados.slice().sort((x, y) => (x.data < y.data ? -1 : 1))[0];

@@ -12,6 +12,8 @@ services:
     envVars:
       - key: WA_TOKEN
         sync: false
+      - key: GROQ_API_KEY
+        sync: false
       - key: WA_PHONE_ID
         sync: false
       - key: WA_WABA_ID

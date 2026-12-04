@@ -56,6 +56,28 @@ export const botaoLink = (para, body, rotulo, url) => chamar("messages", {
 
 export const imagem = (para, mediaId, legenda) => chamar("messages", { to: para, type: "image", image: { id: mediaId, caption: corta(legenda || "", 1024) } });
 
+// Documento (PDF): sobe como mídia e vai como arquivo encaminhável.
+export async function enviarPdf(para, pdf, nome, legenda) {
+  const f = new FormData();
+  f.append("messaging_product", "whatsapp");
+  f.append("type", "application/pdf");
+  f.append("file", new Blob([pdf], { type: "application/pdf" }), nome);
+  const r = await fetch(`${GRAPH()}/${PHONE_ID()}/media`, { method: "POST", headers: cabecalho(), body: f });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.id) throw new Error(`Meta mídia ${r.status}`);
+  return chamar("messages", { to: para, type: "document", document: { id: j.id, filename: nome, caption: corta(legenda || "", 1024) } });
+}
+
+// Baixa uma mídia recebida (a Meta devolve um endereço temporário que exige o token).
+export async function baixarMidia(id) {
+  const info = await fetch(`${GRAPH()}/${encodeURIComponent(id)}`, { headers: cabecalho() }).then((r) => r.json());
+  if (!info.url) throw new Error("Meta não devolveu o endereço da mídia");
+  if (info.file_size > 16e6) throw new Error("áudio grande demais");
+  const r = await fetch(info.url, { headers: cabecalho() });
+  if (!r.ok) throw new Error(`Meta download ${r.status}`);
+  return { bytes: Buffer.from(await r.arrayBuffer()), tipo: String(info.mime_type || "audio/ogg").split(";")[0] };
+}
+
 export const lida = (idMensagem) => chamar("messages", { status: "read", message_id: idMensagem }).catch(() => null);
 
 // Mensagem iniciada pela B3 (fora da janela de 24 h): só com modelo aprovado pela Meta.

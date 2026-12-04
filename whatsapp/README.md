@@ -23,6 +23,11 @@ Ele responde exatamente como o celular simulado do site (`#/pro/whatsapp`), porq
 
 > **Hoje a demonstração roda sem PIN:** qualquer número que escrever conversa com a carteira fictícia do investidor de teste. A verificação descrita acima volta com `WA_EXIGIR_PIN=sim`, e um método melhor ainda vai ser desenhado.
 
+## Áudio e PDF
+
+- **Áudio:** com `GROQ_API_KEY` (console.groq.com), a mensagem de voz vira texto (Whisper) e a Emília responde.
+- **Resumo para o assessor:** vai como PDF, gerado em `pdf.js` com os dados de quem pediu.
+
 ## Arquivos
 
 | Arquivo | Para quê |

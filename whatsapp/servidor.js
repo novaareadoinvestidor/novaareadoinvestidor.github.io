@@ -14,6 +14,8 @@ import crypto from "node:crypto";
 import { carregarNucleo } from "./nucleo.js";
 import * as V from "./vinculos.js";
 import * as Meta from "./meta.js";
+import { gerarPdf } from "./pdf.js";
+import { transcrever, ouveAudio } from "./audio.js";
 
 const E = process.env;
 const PORTA = +(E.PORT || 8787);
@@ -87,7 +89,11 @@ async function enviar(para, r) {
     return Meta.botaoLink(para, r.texto, "Digitar PIN", `${PUBLICO}/pin?t=${token}`);
   }
   // resposta em duas mensagens: a primeira vai limpa (para encaminhar) e a segunda traz a instrução
-  if (r.depois) { await Meta.texto(para, r.texto); return enviar(para, r.depois); }
+  if (r.depois) {
+    if (r.pdf) await Meta.enviarPdf(para, r.pdf, "Resumo-da-minha-carteira.pdf", "Resumo da minha carteira, para você analisar.");
+    else await Meta.texto(para, r.texto);
+    return enviar(para, r.depois);
+  }
   const lista = (r.botoes || []).filter((b) => b !== "Digitar PIN");
   if (r.img) {
     const id = await Meta.subirImagem(Meta.svgParaPng(r.img));
@@ -106,18 +112,33 @@ function contexto(numero, v) {
   };
 }
 
+// Resumo para o assessor: no WhatsApp vai em PDF (se o PDF falhar, segue o texto).
+async function comPdf(r) {
+  if (!r.depois) return r;
+  try { r.pdf = await gerarPdf(nucleo.dadosResumo()); r.depois = { texto: "Pronto! É só *segurar o PDF acima*, tocar em *Encaminhar* e escolher o seu assessor.", botoes: ["Menu"] }; }
+  catch (e) { log("não deu para gerar o PDF:", e.message); }
+  return r;
+}
+
 async function tratarMensagem(m) {
   const numero = m.from;
   if (vistos.has(m.id)) return; vistos.set(m.id, Date.now());
   Meta.lida(m.id);
-  const txt = m.type === "text" ? m.text.body
+  let txt = m.type === "text" ? m.text.body
     : m.type === "interactive" ? (m.interactive.button_reply || m.interactive.list_reply || {}).id
     : m.type === "button" ? (m.button.payload || m.button.text) : null;
-  if (!txt) return Meta.texto(numero, "Por enquanto eu entendo só mensagens de texto. Escreva *menu* para ver as opções.");
   if (passouLimite(numero)) return log("limite de mensagens", V.mascarar(numero));
+  if (m.type === "audio") {
+    if (!ouveAudio()) return Meta.texto(numero, "Ainda não consigo ouvir áudio por aqui. Pode escrever a sua pergunta?");
+    try { txt = await transcrever(m.audio.id); } catch (e) { log("áudio não transcrito:", e.message); }
+    if (!txt) return Meta.texto(numero, "Não consegui entender o áudio. Pode gravar de novo ou escrever?");
+    log("áudio transcrito", V.mascarar(numero));
+    await Meta.texto(numero, `Entendi: _"${txt.replace(/[_*]/g, " ").slice(0, 300)}"_`);
+  }
+  if (!txt) return Meta.texto(numero, "Por enquanto eu entendo texto e áudio. Escreva *menu* para ver as opções.");
   const v = vinculoDe(numero);
   if (!v) return Meta.texto(numero, `Este número ainda não está ligado a uma conta da Área do Investidor.\n\nPara ativar, entre na Área do Investidor, abra *B3 Pro › Emília no WhatsApp* e siga os passos: ${SITE}#/pro/whatsapp\n\nA B3 nunca pede senha, CPF ou código por mensagem.`);
-  const r = await naFila(async () => { nucleo.usar(v.inv); return W.responder(String(txt).slice(0, 500), contexto(numero, v)); });
+  const r = await naFila(async () => { nucleo.usar(v.inv); return comPdf(await W.responder(String(txt).slice(0, 500), contexto(numero, v))); });
   log("respondido", V.mascarar(numero), r.pedirPin ? "(pediu PIN)" : r.img ? "(gráfico)" : "");
   await enviar(numero, r);
 }
@@ -135,7 +156,7 @@ async function tratarPin(req, res, corpo) {
   const { numero } = tok, v = V.obter(numero);
   if (!v) { tokensPin.delete(t); return responder(res, 410, fim("Este número não está mais ligado.")); }
   const ok = V.conferirPin(numero, pin);
-  const r = await naFila(async () => { nucleo.usar(v.inv); return W.confirmarPin(ok, contexto(numero, v)); });
+  const r = await naFila(async () => { nucleo.usar(v.inv); const x = W.confirmarPin(ok, contexto(numero, v)); if (x.ok) await comPdf(x.ok); return x; });
   if (r.erro) return responder(res, 200, formPin(t, r.erro));
   tokensPin.delete(t);
   await enviar(numero, r.ok || r.bloqueou).catch((e) => log("erro ao enviar:", e.message));
@@ -165,7 +186,7 @@ function assinaturaValida(bruto, cab) {
 const servidor = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
   try {
-    if (req.method === "GET" && url.pathname === "/saude") return responder(res, 200, JSON.stringify({ ok: true, configurado: CONFIGURADO, faltando: FALTANDO, ia: !!ia }), "application/json");
+    if (req.method === "GET" && url.pathname === "/saude") return responder(res, 200, JSON.stringify({ ok: true, configurado: CONFIGURADO, faltando: FALTANDO, ia: !!ia, audio: ouveAudio() }), "application/json");
     if (!CONFIGURADO) return responder(res, 503, "aguardando configuração (veja /saude)", "text/plain");
     if (req.method === "GET" && url.pathname === "/webhook") {
       const ok = url.searchParams.get("hub.mode") === "subscribe" && url.searchParams.get("hub.verify_token") === E.WA_VERIFY_TOKEN;
@@ -193,7 +214,7 @@ const servidor = http.createServer(async (req, res) => {
   } catch (e) { log("erro:", e.message); if (!res.headersSent) responder(res, 500, "erro", "text/plain"); }
 });
 
-servidor.listen(PORTA, () => log(`Emília (WhatsApp) ouvindo na porta ${PORTA} · ${CONFIGURADO ? "Meta configurada" : "aguardando as chaves da Meta"} · IA ${ia ? "ligada" : "desligada (respostas prontas)"}`));
+servidor.listen(PORTA, () => log(`Emília (WhatsApp) ouvindo na porta ${PORTA} · ${CONFIGURADO ? "Meta configurada" : "aguardando as chaves da Meta"} · IA ${ia ? "ligada" : "desligada (respostas prontas)"} · áudio ${ouveAudio() ? "ligado" : "sem GROQ_API_KEY"}`));
 
 // Ao ligar: confere o número na Meta, registra se ainda não estiver pronto e assina a conta no webhook.
 // Assim um número novo fica pronto só trocando WA_PHONE_ID (e WA_WABA_ID) no Render, sem mexer no token.
