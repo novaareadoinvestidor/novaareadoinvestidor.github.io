@@ -207,7 +207,7 @@
       <div class="wr-box"><div class="wr-bars">${slides.map(() => "<i><b></b></i>").join("")}</div><button type="button" class="wr-x" aria-label="Fechar">✕</button><button type="button" class="wr-som" aria-label="Ligar ou desligar a música"></button><div class="wr-slide"></div><button type="button" class="wr-shbtn wr-int">Compartilhar</button><div class="wr-sheet" hidden></div></div>
       <button type="button" class="wr-arr wr-arr-r" data-wr-nav="1" aria-label="Próximo cartão">›</button>`;
     document.body.appendChild(el);
-    P = { el, parte, ctx, d, slides, i: 0, voltar: document.activeElement, marco: null, share: { fmt: noCelular() ? "story" : "quadrado", rs: false, escopo: "um" } };
+    P = { el, parte, ctx, d, slides, i: 0, voltar: document.activeElement, marco: null, share: { fmt: "story", rs: false, escopo: "um" } };
     if (window.SOM_ANO) { window.SOM_ANO.tocar(parte); botaoSom(); }
     document.body.classList.add("wr-aberto");
     el.addEventListener("click", clique);
@@ -518,16 +518,17 @@
     return { titulo: `${mc.nome}: minha carteira`, texto: `${r.chamada} ${pctTxt(r.pct)}. ${aviso} ${CHAMADA} https://${SITE}/`, arquivo: `marco-${mc.id}-${fmt === "story" ? "9x16" : "1x1"}.png` };
   }
 
-  // o formato segue o aparelho: no celular sai em pé (9:16); no computador, quadrado
-  const noCelular = () => /iPhone|iPod|Android.+Mobile/i.test(navigator.userAgent) || (matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 600);
-  // painel de compartilhar: este cartão ou todos, e R$ só se a pessoa escolher
+  // painel de compartilhar: este cartão ou todos, formato (em pé por padrão), e R$ só se a pessoa escolher
+  const podeEnviar = () => !!(navigator.share && navigator.canShare);
+  const podeCopiar = () => !!(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write);
   function controles(total) {
     const s = P.share, sw = (grupo, itens) => `<div class="wr-seg" role="group" aria-label="${grupo}">${itens}</div>`;
     return `${sw("O que compartilhar", `<button type="button" data-esc="um" aria-pressed="${s.escopo === "um"}">Este cartão</button><button type="button" data-esc="poster" aria-pressed="${s.escopo === "poster"}">Tudo em 1 imagem</button><button type="button" data-esc="todos" aria-pressed="${s.escopo === "todos"}">Separados (${total})</button>`)}
+      ${sw("Formato da imagem", `<button type="button" data-fmt="story" aria-pressed="${s.fmt === "story"}">Celular (stories)</button><button type="button" data-fmt="quadrado" aria-pressed="${s.fmt === "quadrado"}">Quadrado</button>`)}
       ${P.parte === 1 ? sw("Valores", `<button type="button" data-rs="0" aria-pressed="${!s.rs}">Sem R$</button><button type="button" data-rs="1" aria-pressed="${s.rs}" ${U.state.hide ? "disabled title=\"Valores ocultos\"" : ""}>Mostrar R$</button>`) : ""}
       <div class="wr-prev" aria-live="polite"></div>
-      <div class="wr-btns">${noCelular() ? `<button type="button" class="wr-btn" data-acao="share" disabled>Compartilhar</button>` : s.escopo === "todos" ? "" : `<button type="button" class="wr-btn" data-acao="copiar" disabled>Copiar imagem</button>`}<button type="button" class="wr-btn ${!noCelular() && s.escopo === "todos" ? "" : "ghost"}" data-acao="baixar" disabled>${s.escopo === "todos" ? "Baixar todas" : "Baixar"}</button></div>
-      <p class="wr-nota">${P.parte === 2 ? "Sem valores da carteira: só o que você aprendeu." : "Os valores em R$ só aparecem se você escolher."} ${noCelular() ? "Se precisar, toque e segure a imagem para salvar." : "Copie e cole onde quiser, ou baixe o arquivo."}</p>`;
+      <div class="wr-btns">${[podeEnviar() && ["share", "Compartilhar"], podeCopiar() && s.escopo !== "todos" && ["copiar", "Copiar imagem"], ["baixar", s.escopo === "todos" ? "Baixar todas" : "Baixar"]].filter(Boolean).map(([a, t], i) => `<button type="button" class="wr-btn${i ? " ghost" : ""}" data-acao="${a}" disabled>${t}</button>`).join("")}</div>
+      <p class="wr-nota">${P.parte === 2 ? "Sem valores da carteira: só o que você aprendeu." : "Os valores em R$ só aparecem se você escolher."} Compartilhe direto, copie ou baixe.</p>`;
   }
   function montarShare(alvo, card) {
     if (!alvo || !card) return;
@@ -554,8 +555,9 @@
     };
     const baixar = (lista) => lista.forEach((f, i) => setTimeout(() => { const a = document.createElement("a"); a.href = f.url; a.download = f.file ? f.file.name : "retrospectiva.png"; document.body.appendChild(a); a.click(); a.remove(); }, i * 350));
     alvo.onclick = async (e) => {
-      const q = (sel) => e.target.closest(sel), es = q("[data-esc]"), rs = q("button[data-rs]"), ac = q("[data-acao]");
+      const q = (sel) => e.target.closest(sel), es = q("[data-esc]"), f = q("button[data-fmt]"), rs = q("button[data-rs]"), ac = q("[data-acao]");
       if (es) { dono.share.escopo = es.dataset.esc; return render(); }
+      if (f) { dono.share.fmt = f.dataset.fmt; return render(); }
       if (rs) { dono.share.rs = rs.dataset.rs === "1"; return render(); }
       if (!ac || !prontos.length) return;
       const files = prontos.map((p) => p.file).filter(Boolean);
