@@ -34,17 +34,22 @@
       niveis.push({ r0: `${bordas[k]}%`, r: `${bordas[k + 1]}%`, label: k === 0 && D > 1 ? { rotate: "tangential", fontSize: peq ? 11 : 13, fontWeight: 700, minAngle: 24 } : { rotate: "radial", fontSize: peq ? 9.5 : 11, fontWeight: 700, overflow: "truncate", width: anelPx - (peq ? 3 : 6), minAngle: 5 } });
     }
     // nome que não cabe na fatia some (aparece ao passar o mouse e na tabela ao lado), em vez de ficar cortado ou por cima do vizinho
-    const CURTOS = { "ETFs de Criptomoedas": "Cripto", "Tesouro Direto": "Tesouro", "Fundos de investimento": "Fundos", "Criptomoedas": "Cripto", "Recebíveis": "Recebív.", "Petróleo, gás e biocombustíveis": "Petróleo", "Utilidade pública": "Utilid.", "Financeiro": "Financ.", "ETF internacional": "Exterior", "Crédito privado": "Privado", "Crédito bancário": "Bancário", "Título pós-fixado": "Pós-fix.", "Título híbrido": "Híbrido", "Debêntures": "Debênt.", "Tesouro Selic 2029": "Selic 29", "Tesouro IPCA+ 2035": "IPCA+ 35" };
+    const CURTOS = { "ETFs de Criptomoedas": "Cripto", "Tesouro Direto": "Tesouro", "Fundos de investimento": "Fundos", "Criptomoedas": "Cripto", "Recebíveis": "Recebív.", "Petróleo, gás e biocombustíveis": "Petróleo", "Utilidade pública": "Utilid.", "Financeiro": "Financ.", "ETF internacional": "Exterior", "Crédito privado": "Privado", "Crédito bancário": "Bancário", "Título pós-fixado": "Pós-fix.", "Título híbrido": "Híbrido", "Debêntures": "Debênt.", "Tesouro Selic 2029": "Selic 29", "Tesouro IPCA+ 2035": "IPCA+ 35", "QBTC11": "BTC", "QETH11": "ETH", "QSOL11": "SOL" };
+    const SIGLAS = { "Renda fixa": "RF", "Renda variável": "RV", "ETFs de Criptomoedas": "CRI", "Tesouro Direto": "TD" };
     const cabe = (k, p) => {
       const nv = niveis[k], fs = nv.label.fontSize, total = raiz.valor || 1;
       const ang = (p.value / total) * 2 * Math.PI, r0 = ((lado / 2) * bordas[k - 1]) / 100, r1 = ((lado / 2) * bordas[k]) / 100;
       const nome = p.data.rotulo, opcoes = [nome, CURTOS[nome]].filter(Boolean);
       const tangente = nv.label.rotate === "tangential";
       const comprimento = tangente ? ang * ((r0 + r1) / 2) * 0.86 : r1 - r0 - 8, altura = tangente ? r1 - r0 : ang * ((r0 + r1) / 2);
-      if (altura < fs + 2) return " "; // espaço: texto vazio faria o ECharts mostrar o nome inteiro
-      return opcoes.find((t) => t.length * fs * 0.57 <= comprimento) || " ";
+      const achou = altura >= fs * 0.75 && opcoes.find((t) => t.length * fs * 0.57 <= comprimento);
+      if (achou) return achou;
+      // nenhuma fatia fica muda: sem espaço para o nome, entra uma sigla (no anel de fora, o apelido inteiro quando existe)
+      const sigla = k === D && CURTOS[nome] ? CURTOS[nome] : SIGLAS[nome] || (CURTOS[nome] || nome).slice(0, 3).toUpperCase();
+      if (altura >= 6) return sigla;
+      return " "; // espaço: texto vazio faria o ECharts mostrar o nome inteiro
     };
-    for (let k = 1; k <= D; k++) { delete niveis[k].label.overflow; delete niveis[k].label.width; niveis[k].label.formatter = (p) => cabe(k, p); }
+    for (let k = 1; k <= D; k++) { delete niveis[k].label.overflow; delete niveis[k].label.width; niveis[k].label.minAngle = 0; niveis[k].label.formatter = (p) => cabe(k, p); }
     el.style.height = lado + "px";
     grafico = echarts.getInstanceByDom(el) || echarts.init(el, null, { renderer: "svg" });
     grafico.off("click");
@@ -59,7 +64,7 @@
       graphic: [{ type: "text", left: "center", top: "middle", onclick: o.onVoltar || null, cursor: o.onVoltar ? "pointer" : "default",
         style: { text: (o.onVoltar ? "{v|‹ Voltar}\n" : "") + `{n|${o.centro}}\n{s|${o.sub}}`, textAlign: "center", rich: { v: { fontSize: 14, fontWeight: 700, fill: "#06377b", padding: [0, 0, 6, 0] }, n: { fontSize: peq ? 13 : 18, fontWeight: 800, fill: "#14213d" }, s: { fontSize: peq ? 11 : 13, fill: "#5b6b82", padding: [4, 0, 0, 0] } } } }],
       series: [{ type: "sunburst", data: dados(raiz), radius: [`${furo}%`, "98%"], sort: null, nodeClick: false, levels: niveis,
-        label: { minAngle: 4, formatter: (p) => p.data.rotulo }, itemStyle: { borderColor: "#fff", borderWidth: 1.5 }, emphasis: { focus: "ancestor" } }],
+        label: { minAngle: 0, formatter: (p) => p.data.rotulo }, itemStyle: { borderColor: "#fff", borderWidth: 1.5 }, emphasis: { focus: "ancestor" } }],
     }, true);
     grafico.on("click", (p) => { if (p.componentType === "series" && p.data && p.data.children) o.onZoom({ nome: p.name }); });
   }

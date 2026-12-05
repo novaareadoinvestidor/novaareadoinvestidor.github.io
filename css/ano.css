@@ -108,7 +108,8 @@ body.wr-aberto { overflow: hidden; }
 .wr-sheet .wr-btn.ghost { background: #fff; color: #06377b; }
 .wr-sheet .wr-seg button { border-color: #c9d5e8; }
 .wr-sheet .wr-seg button[aria-pressed="true"] { background: #06377b; color: #fff; border-color: #06377b; }
-.wr-sheet .wr-prev img { width: 46cqw; }
+.wr-sheet .wr-prev img { width: 38cqw; }
+.wr-sheet .wr-btn { padding-left: 3.6cqw; padding-right: 3.6cqw; }
 .wr-sheet .wr-prev[data-fmt="quadrado"] img { width: 70cqw; }
 .wr-sheet .wr-nota { color: #44526b; opacity: 1; }
 @keyframes wrSobe { from { transform: translateY(40px); opacity: 0; } }
