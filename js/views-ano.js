@@ -141,6 +141,8 @@
     if (fmt === "h") return U.num(v, 1).replace(",0", "") + " h";
     return U.num(v, 0);
   }
+  // a mesma marca d'água das imagens compartilhadas aparece nos cartões na tela: o que se vê é o que se posta
+  const marcaTela = () => `<div class="wr-marca" aria-hidden="true"><div>${Array.from({ length: 12 }, () => `<p>${"ÁREA DO INVESTIDOR B3 &nbsp;•&nbsp; ".repeat(3)}</p>`).join("")}</div><img src="assets/b3-logo.png" alt=""></div>`;
   const deco = (tipo) => `<div class="wr-deco wr-deco-${tipo}" aria-hidden="true"><i></i><i></i><i></i><i></i></div>`;
 
   function slidesParte1(d) {
@@ -204,7 +206,7 @@
     const el = document.createElement("div");
     el.className = "wr"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", parte === 1 ? "Retrospectiva: meu ano nos investimentos" : "Retrospectiva: minha jornada");
     el.innerHTML = `<button type="button" class="wr-arr wr-arr-l" data-wr-nav="-1" aria-label="Cartão anterior">‹</button>
-      <div class="wr-box"><div class="wr-bars">${slides.map(() => "<i><b></b></i>").join("")}</div><button type="button" class="wr-x" aria-label="Fechar">✕</button><button type="button" class="wr-som" aria-label="Ligar ou desligar a música"></button><div class="wr-slide"></div><button type="button" class="wr-shbtn wr-int">Compartilhar</button><div class="wr-sheet" hidden></div></div>
+      <div class="wr-box"><div class="wr-bars">${slides.map(() => "<i><b></b></i>").join("")}</div><button type="button" class="wr-x" aria-label="Fechar">✕</button><button type="button" class="wr-som" aria-label="Ligar ou desligar a música"></button>${marcaTela()}<div class="wr-slide"></div><div class="wr-assina" aria-hidden="true">${CHAMADA} · ${SITE}</div><button type="button" class="wr-shbtn wr-int">Compartilhar</button><div class="wr-sheet" hidden></div></div>
       <button type="button" class="wr-arr wr-arr-r" data-wr-nav="1" aria-label="Próximo cartão">›</button>`;
     document.body.appendChild(el);
     P = { el, parte, ctx, d, slides, i: 0, voltar: document.activeElement, marco: null, share: { fmt: "story", rs: false, escopo: "um" } };

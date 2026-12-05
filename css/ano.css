@@ -160,6 +160,15 @@ body.wr-aberto { overflow: hidden; }
 .wr-shbtn { position: absolute; left: 50%; transform: translateX(-50%); bottom: max(14px, env(safe-area-inset-bottom)); z-index: 6; min-height: 46px; padding: 0 26px; border-radius: 99px; border: 0; background: #fff; color: #101a3a; font: 800 15px var(--font); box-shadow: 0 10px 26px rgba(0, 0, 0, .28); cursor: pointer; white-space: nowrap; }
 .wr-shbtn[hidden] { display: none; }
 .wr-som:focus-visible, .wr-shbtn:focus-visible { outline: 3px solid #5b9cff; outline-offset: 2px; }
+.wr-marca { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.wr-marca div { position: absolute; left: -60cqw; top: -10%; width: 220cqw; height: 120%; display: flex; flex-direction: column; justify-content: space-around; transform: rotate(-25.7deg); opacity: .09; font-weight: 800; font-size: 3.7cqw; white-space: nowrap; }
+.wr-marca p { margin: 0; text-align: center; }
+.wr-marca p:nth-child(even) { transform: translateX(24cqw); }
+.wr-marca img { position: absolute; right: -6cqw; top: 56%; width: 46cqw; filter: brightness(0) invert(1); opacity: .13; }
+.escuro .wr-marca img { filter: brightness(0); opacity: .09; }
+.wr-assina { position: absolute; left: 0; right: 0; bottom: max(8px, env(safe-area-inset-bottom)); z-index: 5; padding: 0 3cqw; text-align: center; font-size: max(10px, 2.7cqw); font-weight: 700; opacity: .9; pointer-events: none; }
+.wr-box .wr-shbtn { bottom: calc(max(8px, env(safe-area-inset-bottom)) + 24px); }
+.wr-box .wr-slide { padding-bottom: 92px; }
 .wr-prev { min-height: 90px; align-items: center; }
 .wr-prev.tira { justify-content: flex-start; gap: 3cqw; overflow-x: auto; padding: 4px 2px 14px; scroll-snap-type: x mandatory; }
 .wr-prev.tira img { width: 34cqw; flex: none; scroll-snap-align: start; }
