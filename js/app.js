@@ -208,7 +208,12 @@
   sugg.addEventListener("click", (e) => { if (e.target.closest("a")) { q.value = ""; sugg.classList.remove("open"); fecharPops(); } });
 
   // ---------- Início ----------
-  if (!U.store.get("onb:visto", false)) history.replaceState(null, "", location.pathname + location.search + "#/boas-vindas");
+  // Primeiro acesso: a introdução abre só para quem chega pela entrada do site.
+  // Quem recebe um link de uma página específica cai direto nela, sem introdução nem convite por cima.
+  if (!U.store.get("onb:visto", false)) {
+    if (/^(#\/?(inicio)?)?$/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search + "#/boas-vindas");
+    else perfilSugerido = true;
+  }
   render();
   ultima = parse().rota + "/" + (parse().params[0] || "");
 })();
