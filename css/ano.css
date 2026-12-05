@@ -165,3 +165,12 @@ body.wr-aberto { overflow: hidden; }
 .wr-prev.tira[data-fmt="quadrado"] img { width: 44cqw; }
 .wr-sheet .wr-btn:disabled { opacity: .5; }
 .wr-sheet .wr-prev .wr-carregando { color: #44526b; }
+
+/* chamada da Retrospectiva na tela inicial (3 a 31 de dezembro) */
+.retro-banner { position: relative; overflow: hidden; display: grid; grid-template-columns: 1fr auto; gap: 2px 18px; align-items: center; margin-bottom: 18px; padding: 18px 22px; border-radius: 20px; color: #fff; text-decoration: none; background: radial-gradient(120% 120% at 100% 0%, rgba(255, 255, 255, .28), transparent 55%), linear-gradient(120deg, #06377b, #5b21b6 55%, #c026d3); box-shadow: 0 12px 30px rgba(59, 29, 143, .25); }
+.retro-banner .rb-n { grid-column: 1; justify-self: start; font-size: 12.5px; font-weight: 800; background: rgba(255, 255, 255, .22); padding: 3px 10px; border-radius: 99px; }
+.retro-banner b { grid-column: 1; font-size: 22px; line-height: 1.2; }
+.retro-banner > span:not(.rb-n) { grid-column: 1; font-size: 15px; opacity: .92; }
+.retro-banner em { grid-column: 2; grid-row: 1 / span 3; font-style: normal; font-weight: 800; background: #fff; color: #3b1d8f; padding: 11px 18px; border-radius: 99px; white-space: nowrap; }
+.retro-banner:focus-visible { outline: 3px solid #5b9cff; outline-offset: 3px; }
+@media (max-width: 560px) { .retro-banner { grid-template-columns: 1fr; } .retro-banner em { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 8px; } }

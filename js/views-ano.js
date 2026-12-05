@@ -176,7 +176,7 @@
         <div class="wr-marcos wr-a wr-int" style="--d:.3s" role="group" aria-label="Escolha um marco do ano"><span class="wr-carregando">Carregando marcos…</span></div>
         <div class="wr-marco-res wr-a" style="--d:.45s" aria-live="polite"></div>` });
     S.push({ card: "resumo1", bg: "linear-gradient(160deg,#06377b,#0b56b8 55%,#0e7c86)", deco: "bolhas", fim: 1,
-      html: `<p class="wr-tag wr-a">Fim da Parte 1</p><h2 class="wr-h wr-a" style="--d:.1s">Que ano, hein?</h2><p class="wr-t wr-a" style="--d:.3s">Agora vem a parte que dá para mostrar para todo mundo: o quanto você aprendeu.</p>
+      html: `<p class="wr-tag wr-a">Fim da Parte 1</p><h2 class="wr-h wr-a" style="--d:.1s">Que ano, hein?</h2><p class="wr-t wr-a" style="--d:.3s">Posta o seu e chama a galera para fazer a deles. Depois vem o quanto você aprendeu.</p>
         <div class="wr-btns wr-a wr-int" style="--d:.5s"><button type="button" class="wr-btn" data-wr-tudo>Compartilhar tudo</button><button type="button" class="wr-btn ghost" data-wr-ir="2">Ir para a Parte 2 →</button><button type="button" class="wr-btn ghost" data-wr-denovo>Ver de novo</button></div>` });
     return S;
   }
@@ -258,7 +258,7 @@
     if (t.closest(".wr-x")) return fechar();
     if (t.closest(".wr-som")) { window.SOM_ANO.alternar(); return botaoSom(); }
     if (t.closest(".wr-shbtn")) { P.share.escopo = "um"; return abrirSheet(P.slides[P.i].card); }
-    if (t.closest("[data-wr-tudo]")) { P.share.escopo = "todos"; return abrirSheet("resumo1"); }
+    if (t.closest("[data-wr-tudo]")) { P.share.escopo = "poster"; return abrirSheet("resumo1"); }
     const nav = t.closest("[data-wr-nav]"); if (nav) return mostrar(P.i + +nav.dataset.wrNav);
     const ir = t.closest("[data-wr-ir]"); if (ir) { const c = P.ctx; return abrir(+ir.dataset.wrIr, c); }
     if (t.closest("[data-wr-denovo]")) return mostrar(0);
@@ -382,7 +382,57 @@
     cx.fillStyle = claro ? "#ffffff" : "rgba(255,255,255,.18)"; cx.beginPath(); cx.roundRect(x, y, w, h, h / 2); cx.fill();
     cx.fillStyle = claro ? "#101a3a" : "#ffffff"; cx.textAlign = "left"; cx.textBaseline = "middle"; cx.fillText(txt, x + tam * 0.8, y + h / 2 + 1); return w;
   }
+  const SITE = "novaareadoinvestidor.github.io", CHAMADA = "Faça a sua retrospectiva e poste!";
+  // marca d'água: logo grande ao fundo e o nome da Área do Investidor repetido na diagonal
+  async function marcaDagua(cx, W, H) {
+    const lg = await carregarLogo();
+    cx.save(); cx.translate(W / 2, H / 2); cx.rotate(-Math.PI / 7); cx.globalAlpha = 0.07; cx.fillStyle = "#fff"; cx.font = "800 40px Inter, system-ui, sans-serif"; cx.textAlign = "center"; cx.textBaseline = "middle";
+    for (let y = -H, k = 0; y <= H; y += 190, k++) cx.fillText("ÁREA DO INVESTIDOR B3   •   ÁREA DO INVESTIDOR B3   •   ÁREA DO INVESTIDOR B3", (k % 2) * 260, y);
+    cx.restore();
+    if (lg) { cx.save(); cx.globalAlpha = 0.13; cx.filter = "brightness(0) invert(1)"; const t = W * 0.46; cx.drawImage(lg, W - t * 0.88, H * 0.56, t, t); cx.restore(); }
+  }
+  // chamada para quem vê a imagem fazer a própria
+  function rodape(cx, W, H, q) {
+    const pad = 84, larg = W - pad * 2, alt = q ? 150 : 92, y = H - (q ? 214 : 122);
+    cx.fillStyle = "#fff"; cx.beginPath(); cx.roundRect(pad, y, larg, alt, 46); cx.fill();
+    texto(cx, CHAMADA, W / 2, y + (q ? 30 : 16), { tam: q ? 42 : 29, peso: 800, cor: "#06377b", alin: "center", larg: larg - 40, max: 1 });
+    texto(cx, SITE, W / 2, y + (q ? 92 : 56), { tam: q ? 32 : 23, peso: 700, cor: "#33415f", alin: "center", larg: larg - 40, max: 1 });
+    texto(cx, "Área do Investidor B3 · protótipo acadêmico com dados de teste", W / 2, H - (q ? 44 : 24), { tam: q ? 22 : 16, peso: 600, cor: "rgba(255,255,255,.85)", alin: "center", larg, max: 1 });
+  }
+  // tudo numa imagem só
+  async function desenharPoster(cv, c, fmt) {
+    const W = 1080, q = fmt === "story", H = q ? 1920 : 1080, cx = cv.getContext("2d"), pad = 70, larg = W - pad * 2;
+    cv.width = W; cv.height = H;
+    await (document.fonts && document.fonts.load ? Promise.all(["800 80px Inter", "700 40px Inter", "600 30px Inter"].map((f) => document.fonts.load(f))).catch(() => {}) : 0);
+    cenario(cx, W, H, c.cores, "poster"); await marcaDagua(cx, W, H);
+    let y = await cabecalho(cx, W, pad, q ? 80 : 34);
+    y = texto(cx, c.titulo, pad, y + (q ? 50 : 18), { tam: q ? 76 : 44, peso: 800, larg, max: 1 }) + (q ? 30 : 10);
+    const perfil = c.itens.find((i) => i.id.startsWith("perfil")), quatro = c.itens.filter((i) => i !== perfil);
+    const fim = H - (q ? 244 : 140), gap = q ? 24 : 14, hp = perfil ? (q ? 350 : 170) : 0, cw = (larg - gap) / 2, ch = (fim - y - hp - gap * 2) / 2;
+    for (let i = 0; i < quatro.length && i < 4; i++) {
+      const it = quatro[i], x = pad + (i % 2) * (cw + gap), yy = y + Math.floor(i / 2) * (ch + gap);
+      caixa(cx, x, yy, cw, ch, 34, 0.19);
+      texto(cx, it.tag, x + 28, yy + (q ? 30 : 16), { tam: q ? 25 : 17, peso: 800, cor: "rgba(255,255,255,.85)", larg: cw - 56, max: 2 });
+      let ty = yy + (q ? 120 : 62);
+      const img = it.logo ? await carregarLogoAtivo(it.logo) : null;
+      if (it.logo) { const t = q ? 84 : 48; cx.fillStyle = "#fff"; cx.beginPath(); cx.roundRect(x + 28, ty, t, t, t * 0.24); cx.fill(); if (img) { cx.save(); cx.beginPath(); cx.roundRect(x + 28, ty, t, t, t * 0.24); cx.clip(); cx.drawImage(img, x + 28, ty, t, t); cx.restore(); } texto(cx, it.logo, x + 28 + t + 18, ty + t * 0.26, { tam: q ? 40 : 25, peso: 800, larg: cw - t - 80, max: 1 }); ty += t + (q ? 20 : 8); }
+      const tam = ajustar(cx, it.big, cw - 56, q ? (it.logo ? 100 : 150) : it.logo ? 52 : 80, it.big.length > 9 ? 2 : 1);
+      ty = texto(cx, it.big, x + 28, ty, { tam, peso: 800, larg: cw - 56, max: 2, alt: 1.04 }) + (q ? 14 : 4);
+      const resto = yy + ch - ty - 14, linha = (q ? 28 : 18) * 1.3;
+      if (it.legenda && resto > linha) texto(cx, it.legenda, x + 28, ty, { tam: q ? 28 : 18, peso: 600, cor: "rgba(255,255,255,.9)", larg: cw - 56, alt: 1.3, max: Math.min(3, Math.floor(resto / linha)) });
+    }
+    if (perfil) {
+      const yy = fim - hp; caixa(cx, pad, yy, larg, hp, 34, 0.26);
+      texto(cx, perfil.tag, pad + 32, yy + (q ? 34 : 18), { tam: q ? 26 : 18, peso: 800, cor: "rgba(255,255,255,.85)", larg: larg - 64, max: 1 });
+      const t = ajustar(cx, perfil.big, larg - 64, q ? 74 : 44, 2);
+      const fy = texto(cx, perfil.big, pad + 32, yy + (q ? 84 : 48), { tam: t, peso: 800, larg: larg - 64, max: 2, alt: 1.05 });
+      if (q && yy + hp - fy > 40) texto(cx, perfil.legenda, pad + 32, fy + 8, { tam: 27, peso: 600, cor: "rgba(255,255,255,.9)", larg: larg - 64, max: Math.min(2, Math.floor((yy + hp - fy - 10) / 35)), alt: 1.3 });
+    }
+    rodape(cx, W, H, q);
+    return { titulo: `Minha retrospectiva ${ANO}`, texto: `${c.titulo}. ${CHAMADA} https://${SITE}/` };
+  }
   async function desenharCartao(cv, c, fmt, rs) {
+    if (c.poster) return desenharPoster(cv, c, fmt);
     if (c.marco) return desenharMarco(cv, fmt, rs);
     const W = 1080, q = fmt === "story", H = q ? 1920 : 1080, tela = cv.getContext("2d"), pad = 84, larg = W - pad * 2;
     cv.width = W; cv.height = H;
@@ -390,7 +440,7 @@
     const miolo = document.createElement("canvas"); miolo.width = W; miolo.height = H; let cx = miolo.getContext("2d");
     await (document.fonts && document.fonts.load ? Promise.all(["800 80px Inter", "700 40px Inter", "600 30px Inter", "500 30px Inter"].map((f) => document.fonts.load(f))).catch(() => {}) : 0);
     const logoAtivo = c.logo ? await carregarLogoAtivo(c.logo) : null;
-    cenario(tela, W, H, c.cores, c.id);
+    cenario(tela, W, H, c.cores, c.id); await marcaDagua(tela, W, H);
     let y = await cabecalho(tela, W, pad, q ? 110 : 56);
     y += q ? 100 : 36; const topo = y; pilula(cx, c.tag, pad, y, q ? 30 : 24, true); y += q ? 104 : 66;
     const resumo = !c.big;
@@ -437,12 +487,9 @@
     const sobra = Math.max(0, (base + 30 - y) / 2);
     tela.drawImage(miolo, 0, topo - 20, W, H - topo + 20, 0, topo - 20 + sobra, W, H - topo + 20);
     cx = tela;
-    // rodapé: convite
-    const ry = H - (q ? 190 : 108); caixa(cx, pad, ry, larg, q ? 118 : 74, 60, 0.16);
-    texto(cx, "Faça a sua: novaareadoinvestidor.github.io", W / 2, ry + (q ? 40 : 24), { tam: q ? 33 : 24, peso: 800, alin: "center", larg: larg - 40, max: 1 });
-    texto(cx, "Protótipo acadêmico · dados de teste", W / 2, H - (q ? 52 : 28), { tam: q ? 22 : 17, peso: 500, cor: "rgba(255,255,255,.7)", alin: "center", larg, max: 1 });
+    rodape(cx, W, H, q);
     const frase = c.big ? `${c.titulo}: ${c.big}. ${c.legenda || ""}` : `${c.titulo}. ${c.legenda || ""}`;
-    return { titulo: `Minha retrospectiva ${ANO}`, texto: frase.trim() };
+    return { titulo: `Minha retrospectiva ${ANO}`, texto: `${frase.trim()} ${CHAMADA} https://${SITE}/` };
   }
 
   async function desenharMarco(cv, fmt, rs) {
@@ -450,29 +497,31 @@
     cv.width = W; cv.height = H;
     await (document.fonts && document.fonts.load ? Promise.all(["800 80px Inter", "700 40px Inter"].map((f) => document.fonts.load(f))).catch(() => {}) : 0);
     fundo(cx, W, H, r.tipo === "ganhou" ? ["#065f46", "#0b7a3e", "#16a34a"] : r.tipo === "perdeu" ? ["#7f1d1d", "#b91c1c", "#ea580c"] : ["#1e293b", "#334155", "#475569"]);
-    let y = await cabecalho(cx, W, pad, q ? 120 : 60);
-    y += q ? 200 : 40;
+    await marcaDagua(cx, W, H);
+    let y = await cabecalho(cx, W, pad, q ? 100 : 44);
+    y += q ? 140 : 20;
     y = texto(cx, `Marcos do ano · ${mc.nome}`, pad, y, { tam: q ? 38 : 30, peso: 600, cor: "rgba(255,255,255,.85)" });
     y = texto(cx, r.chamada, pad, y + 16, { tam: q ? 64 : 46, peso: 800, larg: W - pad * 2, max: 3 });
     y = texto(cx, pctTxt(r.pct), pad, y + (q ? 50 : 14), { tam: q ? 250 : 150, peso: 800, alt: 1 });
     if (rs) y = texto(cx, `${sinal(r.ganho)}${U.brl(Math.abs(r.ganho), true)} em ${r.jan} dias úteis`, pad, y + 6, { tam: q ? 46 : 36, peso: 700 });
     y = texto(cx, r.frase, pad, y + (q ? 30 : 16), { tam: q ? 44 : 34, peso: 600, larg: W - pad * 2, max: 3 });
     // gráfico
-    const gy = y + (q ? 80 : 24), gh = q ? 420 : 150, gw = W - pad * 2, mn = Math.min(...r.pontos), mx = Math.max(...r.pontos), dy = mx - mn || 1;
+    const gy = y + (q ? 60 : 14), gh = q ? 380 : 110, gw = W - pad * 2, mn = Math.min(...r.pontos), mx = Math.max(...r.pontos), dy = mx - mn || 1;
     const px = (i) => pad + (i / (r.pontos.length - 1)) * gw, py = (v) => gy + gh - 10 - ((v - mn) / dy) * (gh - 20);
     cx.setLineDash([14, 12]); cx.strokeStyle = "rgba(255,255,255,.6)"; cx.lineWidth = 4; cx.beginPath(); cx.moveTo(px(r.marcoIdx), gy); cx.lineTo(px(r.marcoIdx), gy + gh); cx.stroke(); cx.setLineDash([]);
     texto(cx, mc.nome, px(r.marcoIdx) + 14, gy, { tam: 26, peso: 700, cor: "rgba(255,255,255,.85)", larg: 400 });
     cx.strokeStyle = "#fff"; cx.lineWidth = 9; cx.lineJoin = "round"; cx.lineCap = "round"; cx.beginPath(); r.pontos.forEach((v, i) => (i ? cx.lineTo(px(i), py(v)) : cx.moveTo(px(i), py(v)))); cx.stroke();
     cx.fillStyle = "#fff"; cx.beginPath(); cx.arc(px(r.pontos.length - 1), py(r.pontos[r.pontos.length - 1]), 16, 0, Math.PI * 2); cx.fill();
     if (rs) texto(cx, `Véspera ${U.brl(r.antes, true)} → depois ${U.brl(r.depois, true)}`, pad, gy + gh + 22, { tam: q ? 32 : 26, peso: 600, cor: "rgba(255,255,255,.85)", larg: W - pad * 2 });
-    texto(cx, aviso, W / 2, H - (q ? 170 : 96), { tam: q ? 34 : 28, peso: 700, alin: "center", larg: W - 140, max: 2 });
-    return { titulo: `${mc.nome}: minha carteira`, texto: `${r.chamada} ${pctTxt(r.pct)}. ${aviso}`, arquivo: `marco-${mc.id}-${fmt === "story" ? "9x16" : "1x1"}.png` };
+    texto(cx, aviso, W / 2, H - (q ? 300 : 164), { tam: q ? 30 : 20, peso: 700, alin: "center", larg: W - 140, max: 2 });
+    rodape(cx, W, H, q);
+    return { titulo: `${mc.nome}: minha carteira`, texto: `${r.chamada} ${pctTxt(r.pct)}. ${aviso} ${CHAMADA} https://${SITE}/`, arquivo: `marco-${mc.id}-${fmt === "story" ? "9x16" : "1x1"}.png` };
   }
 
   // painel de compartilhar: este cartão ou todos, formato, e R$ só se a pessoa escolher
   function controles(total) {
     const s = P.share, sw = (grupo, itens) => `<div class="wr-seg" role="group" aria-label="${grupo}">${itens}</div>`;
-    return `${sw("O que compartilhar", `<button type="button" data-esc="um" aria-pressed="${s.escopo === "um"}">Este cartão</button><button type="button" data-esc="todos" aria-pressed="${s.escopo === "todos"}">Todos (${total})</button>`)}
+    return `${sw("O que compartilhar", `<button type="button" data-esc="um" aria-pressed="${s.escopo === "um"}">Este cartão</button><button type="button" data-esc="poster" aria-pressed="${s.escopo === "poster"}">Tudo em 1 imagem</button><button type="button" data-esc="todos" aria-pressed="${s.escopo === "todos"}">Separados (${total})</button>`)}
       ${sw("Formato da imagem", `<button type="button" data-fmt="story" aria-pressed="${s.fmt === "story"}">Story 9:16</button><button type="button" data-fmt="quadrado" aria-pressed="${s.fmt === "quadrado"}">Quadrado</button>`)}
       ${P.parte === 1 ? sw("Valores", `<button type="button" data-rs="0" aria-pressed="${!s.rs}">Sem R$</button><button type="button" data-rs="1" aria-pressed="${s.rs}" ${U.state.hide ? "disabled title=\"Valores ocultos\"" : ""}>Mostrar R$</button>`) : ""}
       <div class="wr-prev" aria-live="polite"></div>
@@ -486,7 +535,9 @@
     const render = async () => {
       const minha = ++vez, s = dono.share, rs = s.rs && !U.state.hide, todos = cartoes(rs);
       alvo.innerHTML = controles(todos.length);
-      const lista = s.escopo === "todos" ? todos : [todos.find((c) => c.id === card) || todos[todos.length - 1]];
+      const poster = { id: "poster", poster: true, arquivo: `retrospectiva-${ANO}-tudo`, nome: "Tudo em uma imagem", titulo: dono.parte === 2 ? `Minha jornada ${ANO}` : `Meu ano na bolsa ${ANO}`, cores: dono.parte === 2 ? ["#04122e", "#0b56b8", "#0d9488"] : ["#04122e", "#3b1d8f", "#a21caf"], itens: todos.filter((c) => !c.marco && c.id !== "resumo1" && c.id !== "jornada") };
+      if (dono.parte === 2) poster.itens = todos.filter((c) => ["cursos", "certificados", "horas", "tema", "perfil2"].includes(c.id));
+      const lista = s.escopo === "todos" ? todos : s.escopo === "poster" ? [poster] : [todos.find((c) => c.id === card) || todos[todos.length - 1]];
       const prev = alvo.querySelector(".wr-prev"); prev.dataset.fmt = s.fmt; prev.classList.toggle("tira", lista.length > 1); prev.innerHTML = '<span class="wr-carregando">Montando as imagens…</span>';
       const feitos = [];
       for (const c of lista) {

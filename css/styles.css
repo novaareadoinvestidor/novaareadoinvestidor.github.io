@@ -678,7 +678,7 @@ span.pos { display: inline; padding: 0; border-radius: 0; color: var(--pos); }
 .dlg-acoes .btn { height: 44px; padding: 0 20px; font-size: 16px; }
 /* aba "Meu Perfil de Investidor": nome completo só em telas largas */
 .tabs-main .lbl-c { display: none; }
-@media (max-width: 1599px) { .tabs-main .lbl-l { display: none; } .tabs-main .lbl-c { display: inline; } .tabs-main a { padding: 10px 11px; gap: 6px; } }
+@media (max-width: 1699px) { .tabs-main .lbl-l { display: none; } .tabs-main .lbl-c { display: inline; } .tabs-main a { padding: 10px 11px; gap: 6px; } }
 
 /* ---------- Seletor de índices (Rentabilidade e Comparar) ---------- */
 .idx-sel { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0 12px; }
@@ -791,7 +791,7 @@ span.pos { display: inline; padding: 0; border-radius: 0; color: var(--pos); }
 .seg .info, .seg button.info { align-self: center; width: 18px; height: 18px; padding: 0; margin: 0 6px 0 -2px; border: 1px solid #b8c4d6; border-radius: 50%; background: #fff; font-size: 13px; line-height: 16px; color: var(--muted); }
 
 /* ===== Carteira → Distribuição: por setor e segmento (gráfico multinível) ===== */
-.mn-grid { display: grid; grid-template-columns: minmax(280px, 440px) 1fr; gap: 28px; align-items: start; }
+.mn-grid { display: grid; grid-template-columns: minmax(280px, 540px) 1fr; gap: 28px; align-items: start; }
 .mn-grid > div { min-width: 0; }
 .mn { position: relative; }
 .mn-f { stroke: var(--card, #fff); stroke-width: 1.2; transition: opacity .15s; }
@@ -1201,3 +1201,7 @@ button.edu-b3card-btn { border: 0; width: 100%; cursor: pointer; font-family: in
 /* atalho do WhatsApp: ícone no topo */
 .wa-topo-btn { color: #128c4b; display: inline-grid; place-items: center; text-decoration: none; }
 @media (max-width: 480px) { .top-actions:has(#waTopo) a[title="Ajuda e tutoriais"] { display: none; } }
+
+/* topo: o nome ao lado do logo não pode passar por cima das abas (o texto sai quando falta espaço) */
+.brand { flex-shrink: 0; }
+@media (min-width: 1366px) and (max-width: 1519px) { .brand span { display: none; } }

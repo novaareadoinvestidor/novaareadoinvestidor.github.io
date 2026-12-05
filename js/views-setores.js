@@ -23,9 +23,9 @@
   // sunburst do ECharts a partir da árvore (raiz = carteira ou a fatia aproximada)
   function sunburst(echarts, el, raiz, o) {
     const prof = (n) => (n.filhos && n.filhos.length ? 1 + Math.max(...n.filhos.map(prof)) : 0);
-    const D = Math.max(1, prof(raiz)), lado = Math.min(el.clientWidth, 460), furo = 32, peq = lado < 360; // peq: celular, letras menores
+    const D = Math.max(1, prof(raiz)), lado = Math.min(el.clientWidth, 560), furo = 32, peq = lado < 360; // peq: celular, letras menores
     // espessura dos anéis (em % do raio): o de fora, com os tickers, é o mais largo
-    const pesos = D === 3 ? [0.9, 1, 1.15] : D === 2 ? [1, 1.15] : [1], soma = pesos.reduce((a, b) => a + b, 0);
+    const pesos = D === 3 ? [0.95, 1.3, 1.15] : D === 2 ? [1, 1.15] : [1], soma = pesos.reduce((a, b) => a + b, 0);
     const bordas = pesos.reduce((acc, w) => acc.concat(acc[acc.length - 1] + ((98 - furo) * w) / soma), [furo]);
     const dados = (n) => n.filhos.map((f) => ({ name: f.nome, value: f.valor, rotulo: f.rotulo || f.nome, itemStyle: { color: f.cor }, label: { color: claro(f.cor) ? "#14213d" : "#fff" }, children: f.filhos && f.filhos.length ? dados(f) : undefined }));
     const niveis = [{}];
@@ -33,6 +33,18 @@
       const anelPx = ((lado / 2) * (bordas[k + 1] - bordas[k])) / 100;
       niveis.push({ r0: `${bordas[k]}%`, r: `${bordas[k + 1]}%`, label: k === 0 && D > 1 ? { rotate: "tangential", fontSize: peq ? 11 : 13, fontWeight: 700, minAngle: 24 } : { rotate: "radial", fontSize: peq ? 9.5 : 11, fontWeight: 700, overflow: "truncate", width: anelPx - (peq ? 3 : 6), minAngle: 5 } });
     }
+    // nome que não cabe na fatia some (aparece ao passar o mouse e na tabela ao lado), em vez de ficar cortado ou por cima do vizinho
+    const CURTOS = { "ETFs de Criptomoedas": "Cripto", "Tesouro Direto": "Tesouro", "Fundos de investimento": "Fundos", "Criptomoedas": "Cripto", "Recebíveis": "Recebív.", "Petróleo, gás e biocombustíveis": "Petróleo", "Utilidade pública": "Utilid.", "Financeiro": "Financ.", "ETF internacional": "Exterior", "Crédito privado": "Privado", "Crédito bancário": "Bancário", "Título pós-fixado": "Pós-fix.", "Título híbrido": "Híbrido", "Debêntures": "Debênt.", "Tesouro Selic 2029": "Selic 29", "Tesouro IPCA+ 2035": "IPCA+ 35" };
+    const cabe = (k, p) => {
+      const nv = niveis[k], fs = nv.label.fontSize, total = raiz.valor || 1;
+      const ang = (p.value / total) * 2 * Math.PI, r0 = ((lado / 2) * bordas[k - 1]) / 100, r1 = ((lado / 2) * bordas[k]) / 100;
+      const nome = p.data.rotulo, opcoes = [nome, CURTOS[nome]].filter(Boolean);
+      const tangente = nv.label.rotate === "tangential";
+      const comprimento = tangente ? ang * ((r0 + r1) / 2) * 0.86 : r1 - r0 - 8, altura = tangente ? r1 - r0 : ang * ((r0 + r1) / 2);
+      if (altura < fs + 2) return " "; // espaço: texto vazio faria o ECharts mostrar o nome inteiro
+      return opcoes.find((t) => t.length * fs * 0.57 <= comprimento) || " ";
+    };
+    for (let k = 1; k <= D; k++) { delete niveis[k].label.overflow; delete niveis[k].label.width; niveis[k].label.formatter = (p) => cabe(k, p); }
     el.style.height = lado + "px";
     grafico = echarts.getInstanceByDom(el) || echarts.init(el, null, { renderer: "svg" });
     grafico.off("click");

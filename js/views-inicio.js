@@ -89,6 +89,11 @@ window.VIEWS = window.VIEWS || {};
   }
 
   // =============== INÍCIO ===============
+  // a Retrospectiva aparece na tela inicial só no fim do ano: de 3 a 31 de dezembro, todo ano
+  function retroBanner(hoje = new Date()) {
+    if (!V._anoBolsa || hoje.getMonth() !== 11 || hoje.getDate() < 3) return ""; // no app não há retrospectiva
+    return `<a class="retro-banner" href="#/relatorios/ano"><span class="rb-n">Novidade</span><b>Sua Retrospectiva ${M.BASE.slice(0, 4)} chegou</b><span>Veja o seu ano em cartões e poste para a galera. Disponível até 31 de dezembro.</span><em>Ver agora →</em></a>`;
+  }
   V.inicio = {
     html({ id, r }) {
       const p = per(), res = K.resultado(id, p), its = K.itens(id), classes = K.porClasse(id);
@@ -102,7 +107,7 @@ window.VIEWS = window.VIEWS || {};
       const contrib = K.contribuicao(id, p);
       const vistos = U.store.get("videos:feitos", []).length;
       return `
-      <div class="page-head"><div><h1>Olá! 👋</h1><p>Tudo o que você tem, em um só lugar · ${contas} contas conectadas · atualizado em ${U.data(D.dataBase)}</p></div></div>
+      ${retroBanner()}<div class="page-head"><div><h1>Olá! 👋</h1><p>Tudo o que você tem, em um só lugar · ${contas} contas conectadas · atualizado em ${U.data(D.dataBase)}</p></div></div>
       <section class="hero" data-tour="hero" aria-label="Resumo do patrimônio">
         <div class="hero-grid">
           <div>
