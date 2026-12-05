@@ -165,6 +165,35 @@ window.VIEWS = window.VIEWS || {};
     return { aportado, ini, fim, aportes, rend: fim - ini - aportes };
   }
 
+  // Custo de oportunidade: o mesmo saldo inicial, com os mesmos aportes e resgates, rendendo o índice.
+  // Mesma conta mensal da rentabilidade (Dietz: o dinheiro do mês entra no meio do mês).
+  // Do lado da carteira entram os proventos recebidos no período, porque CDI e Ibovespa já embutem o rendimento.
+  function custoOportunidade(r) {
+    const datas = r.evol.map((p) => p[0]), fluxo = {};
+    r.inv.mov.forEach((m) => { const k = m[0].slice(0, 7); fluxo[k] = (fluxo[k] || 0) + (m[3] === "Compra" ? m[7] : -m[7]); });
+    const prov = r.recebidos12.reduce((a, p) => a + p.valor, 0), carteira = r.fim + prov;
+    const alternativas = ["cdi", "ibov"].map((k) => {
+      const ac = window.RENT.acumulado(k, datas);
+      let v = r.ini;
+      for (let i = 1; i < datas.length; i++) {
+        const ri = (1 + ac[i][1] / 100) / (1 + ac[i - 1][1] / 100) - 1;
+        const f = i === datas.length - 1 && datas[i].slice(0, 7) === datas[i - 1].slice(0, 7) ? 0 : fluxo[datas[i].slice(0, 7)] || 0;
+        v = v * (1 + ri) + f * (1 + ri / 2);
+      }
+      return { k, nome: window.RENT.INDICES[k].nome, cor: window.RENT.INDICES[k].cor, valor: v, pct: ac.at(-1)[1], dif: carteira - v };
+    });
+    return { prov, carteira, pct: r.rentProv.at(-1)[1], alternativas };
+  }
+  function cardOportunidade(r) {
+    const o = custoOportunidade(r);
+    if (o.alternativas.some((a) => a.valor <= 0)) return ""; // resgates maiores que o saldo simulado: a comparação não se aplica
+    const caixa = (cor, nome, valor, det, extra) => `<div class="op-cx"><div class="lbl"><i class="kpi-dot" style="background:${cor}"></i>${nome}</div><div class="val">${U.brl(valor)}</div><div class="det">${det}</div>${extra}</div>`;
+    return `<section class="card section" id="cardOport"><div class="card-h"><div><h2>Custo de oportunidade ${U.info("Quando você escolhe onde colocar o dinheiro, abre mão de outra opção. Aqui simulamos o seu saldo de 12 meses atrás, com os mesmos aportes e resgates nos mesmos meses, rendendo o CDI ou o Ibovespa. Não considera impostos nem taxas.")}</h2><div class="sub">E se o mesmo dinheiro tivesse ficado em outro lugar? Últimos 12 meses</div></div></div>
+      <div class="grid g3 op-grid">${caixa("#06377b", "Sua carteira + proventos", o.carteira, `rendeu ${U.sinal(o.pct)}`, `<div class="op-dif base">${U.brl(o.prov)} vieram de proventos</div>`)}${o.alternativas.map((a) => caixa(a.cor, `Se fosse no ${a.nome}`, a.valor, `rendeu ${U.sinal(a.pct)}`, `<div class="op-dif ${a.dif >= 0 ? "ganhou" : "perdeu"}">${a.dif >= 0 ? "▲ Sua carteira fez" : "▼ Você deixou de ganhar"} <b>${U.brl(Math.abs(a.dif))}</b>${a.dif >= 0 ? " a mais" : ""}</div>`)).join("")}</div>
+      <p class="small muted" style="margin:12px 0 0">Comparação com dados de teste. Resultado passado não garante o futuro e isto não é recomendação de investimento.</p></section>`;
+  }
+  V._custoOport = custoOportunidade;
+
   // Seus ativos hoje: quem sobe e quem cai entre os ativos da pessoa (dia, semana, mês e desde a compra)
   // Inclui Tesouro Direto: os títulos ficam guardados na B3, que acompanha o preço (atualizado diariamente).
   const MOV_PER = [["d1", "Hoje"], ["d7", "Semana"], ["d30", "Mês"], ["ini", "Desde o início"]];
@@ -217,6 +246,7 @@ window.VIEWS = window.VIEWS || {};
             <div class="idx-sel" role="group" aria-label="Comparar com"><span class="lbl">Comparar com:</span>${Object.entries(window.RENT.INDICES).map(([k, ix]) => `<button type="button" class="chip-tg" data-idx="${k}" aria-pressed="false" title="${ix.desc}"><i style="background:${ix.cor}"></i>${ix.nome}</button>`).join("")}</div>
             <div class="chart" id="chRent"></div></section>
           <div class="grid g4 section" id="kpiRent"></div>
+          ${cardOportunidade(r)}
           ${(() => { const a = aportesVsRend(r), cresc = a.fim - a.ini; return `<section class="card section"><div class="card-h"><div><h2>Aportes × rendimento</h2><div class="sub">Mês a mês: a distância entre as linhas é o que seus investimentos renderam ${U.info("Dinheiro aportado = patrimônio do início + compras e aplicações − vendas e resgates de cada mês. Rendimento = patrimônio − dinheiro aportado. Na amostra, só as movimentações de renda variável e Tesouro estão disponíveis.")}</div></div></div><div class="chart" id="chAportes"></div>
             <div class="grid g3" style="margin-top:14px">${kpi("Crescimento do patrimônio (12m)", U.brl(cresc), `de ${U.brl(a.ini)} para ${U.brl(a.fim)}`)}${kpi("Veio de aportes", `<span class="${a.aportes >= 0 ? "" : "neg"}">${U.brl(a.aportes)}</span>`, "dinheiro que você colocou (− o que tirou)")}${kpi("Veio de rendimento", `<span class="${a.rend >= 0 ? "pos" : "neg"}">${U.brl(a.rend)}</span>`, a.rend >= 0 ? "seus investimentos agregaram valor" : "os investimentos perderam valor no período")}</div></section>`; })()}
           <section class="card section"><div class="card-h"><div><h2>Quem ganhou e quem perdeu</h2><div class="sub">Quanto cada investimento ganhou em reais e quanto rendeu em %, ${perTxt(p, id)}${comProv ? ", somando os proventos" : ""}</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" role="group" aria-label="Proventos"><button data-cprov="0" aria-pressed="${!comProv}">Só preço</button><button data-cprov="1" aria-pressed="${comProv}">Com proventos</button></div>${segPer(p)}<div class="seg" role="group" aria-label="Ordenar"><button data-cord="rs" aria-pressed="${ordCt !== "pct"}">Ordenar por R$</button><button data-cord="pct" aria-pressed="${ordCt === "pct"}">Ordenar por %</button></div></div></div><div class="hb-cab" aria-hidden="true"><span>Ganho em R$</span><span>Rendeu</span></div><div id="chContrib2"></div><p class="small muted" style="margin:14px 0 0">A % compara o ganho com quanto o investimento valia no início do período. Um investimento pequeno que dobrou aparece com +100%, mesmo que o ganho em reais seja menor que o de um investimento grande.</p></section>`;

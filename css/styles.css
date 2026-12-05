@@ -1205,3 +1205,13 @@ button.edu-b3card-btn { border: 0; width: 100%; cursor: pointer; font-family: in
 /* topo: o nome ao lado do logo não pode passar por cima das abas (o texto sai quando falta espaço) */
 .brand { flex-shrink: 0; }
 @media (min-width: 1366px) and (max-width: 1519px) { .brand span { display: none; } }
+
+/* custo de oportunidade */
+.op-cx { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border: 1px solid #e3e9f4; border-radius: 14px; min-width: 0; }
+.op-cx .lbl { font-size: 13px; font-weight: 600; color: #5b6b82; }
+.op-cx .val { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.op-cx .det { font-size: 14px; color: #5b6b82; }
+.op-dif { margin-top: auto; padding: 8px 10px; border-radius: 10px; font-size: 13.5px; line-height: 1.35; }
+.op-dif.base { background: #eef3fc; color: #06377b; }
+.op-dif.ganhou { background: #e6f5ec; color: #0f6b36; }
+.op-dif.perdeu { background: #fdecea; color: #a11f18; }
