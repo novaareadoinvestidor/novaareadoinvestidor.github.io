@@ -12,7 +12,9 @@ window.WAIMG = (function () {
   const moldura = (W, H, titulo, sub, corpo) => `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${U.esc(titulo)}" xmlns="http://www.w3.org/2000/svg"><rect width="${W}" height="${H}" fill="#fff"/>${T(14, 24, titulo, { t: 15, b: true, cor: "#06377b" })}${T(14, 40, sub, { cor: "#6b7890" })}${corpo}</svg>`;
   let n = 0;
   function selo(cod, x, y, t, cor) {
-    const id = "lg" + ++n, sig = /^Tesouro/.test(cod) ? "TD" : cod.slice(0, 4).toUpperCase(), temLogo = /^[A-Z]{4}\d{1,2}$/.test(cod);
+    const id = "lg" + ++n, td = /^Tesouro/.test(cod), sig = td ? "TD" : cod.slice(0, 4).toUpperCase(), temLogo = /^[A-Z]{4}\d{1,2}$/.test(cod);
+    // Tesouro Direto: símbolo oficial do programa sobre o azul dele (o servidor troca o endereço pelo desenho)
+    if (td) return `<rect x="${x}" y="${y}" width="${t}" height="${t}" rx="${t * 0.24}" fill="#0b2b5e"/>${T(x + t / 2, y + t / 2 + t * 0.1, sig, { t: t * 0.28, b: true, cor: "#fff", a: "middle" })}<image href="https://www.tesourodireto.com.br/documents/20117/361905/td-logo/b6c3ea54-b264-eb12-8851-e763fecb8761" x="${x + t * 0.17}" y="${y + t * 0.17}" width="${t * 0.66}" height="${t * 0.66}"/>`;
     return `<clipPath id="${id}"><rect x="${x}" y="${y}" width="${t}" height="${t}" rx="${t * 0.24}"/></clipPath><rect x="${x}" y="${y}" width="${t}" height="${t}" rx="${t * 0.24}" fill="${cor || "#06377b"}"/>${T(x + t / 2, y + t / 2 + t * 0.1, sig, { t: t * 0.28, b: true, cor: "#fff", a: "middle" })}${temLogo ? `<image href="https://icons.brapi.dev/icons/${cod}.svg" x="${x}" y="${y}" width="${t}" height="${t}" clip-path="url(#${id})"/>` : ""}`;
   }
 

@@ -118,7 +118,8 @@
   const PALETA = ["#06377b", "#0e7c86", "#7a3db8", "#c27c0e", "#2e8b57", "#c2410c", "#4f6d9a", "#9b2c5e", "#5f7d1f", "#2a6f97"];
   const corItem = (x) => (x.tipo === "cripto" ? (CR.MOEDAS[x.cod] || {}).cor || "#f7931a" : K.CORES[x.classe] || "#06377b");
   const tickerVisivel = (cod) => /^[A-Z0-9]{4}\d{1,2}$/.test(cod);
-  const logoTk = (cod, corBg) => `<span class="lg" style="background:${corBg || "#06377b"}">${U.esc(cod.replace("Tesouro ", "TD").slice(0, 4))}${tickerVisivel(cod) ? `<img src="https://icons.brapi.dev/icons/${encodeURIComponent(cod)}.svg" alt="" loading="lazy" onerror="this.remove()">` : ""}</span>`;
+  const LOGO_TD = "https://www.tesourodireto.com.br/documents/20117/361905/td-logo/b6c3ea54-b264-eb12-8851-e763fecb8761";
+  const logoTk = (cod, corBg) => /^Tesouro/.test(cod) ? `<span class="lg lg-td">TD<img src="${LOGO_TD}" alt="" loading="lazy" onerror="this.remove()"></span>` : `<span class="lg" style="background:${corBg || "#06377b"}">${U.esc(cod.replace("Tesouro ", "TD").slice(0, 4))}${tickerVisivel(cod) ? `<img src="https://icons.brapi.dev/icons/${encodeURIComponent(cod)}.svg" alt="" loading="lazy" onerror="this.remove()">` : ""}</span>`;
   const logo = (x) => (x.tipo === "rf" ? `<span class="lg" style="background:${corItem(x)}">${U.esc(x.cod.slice(0, 3).toUpperCase())}</span>` : logoTk(x.cod, corItem(x)));
   const nomeItem = (x) => (x.tipo === "rf" ? x.nome : x.cod);
   const hrefItem = (x) => (x.tipo === "rf" ? "#/invest" : "#/ativo/" + U.slug(x.cod));

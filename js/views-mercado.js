@@ -325,12 +325,12 @@
     const box = document.createElement("div"); box.className = "tradingview-widget-container"; box.style.height = "100%";
     const w = document.createElement("div"); w.className = "tradingview-widget-container__widget"; w.style.height = "100%"; box.appendChild(w);
     const s = document.createElement("script"); s.async = true; s.src = `https://s3.tradingview.com/external-embedding/embed-widget-${tipo}.js`;
-    s.text = JSON.stringify(Object.assign({ locale: "br", colorTheme: "light", isTransparent: false, width: "100%", height: "100%" }, cfg));
+    s.text = JSON.stringify(Object.assign({ locale: "br", colorTheme: document.documentElement.dataset.tema === "escuro" ? "dark" : "light", isTransparent: false, width: "100%", height: "100%" }, cfg));
     box.appendChild(s);
     setTimeout(() => { el.innerHTML = ""; el.appendChild(box); }, 50);
   }
-  const avancado = (el, sym) => tv(el, "advanced-chart", { symbol: sym, interval: "D", range: "12M", autosize: true, hide_side_toolbar: true, allow_symbol_change: false, style: "3", timezone: "America/Sao_Paulo", theme: "light" });
-  const mini = (el, sym) => tv(el, "mini-symbol-overview", { symbol: sym, dateRange: "1M", chartOnly: false, trendLineColor: "#06377b", underLineColor: "rgba(6,55,123,.12)" });
+  const avancado = (el, sym) => tv(el, "advanced-chart", { symbol: sym, interval: "D", range: "12M", autosize: true, hide_side_toolbar: true, allow_symbol_change: false, style: "3", timezone: "America/Sao_Paulo", theme: document.documentElement.dataset.tema === "escuro" ? "dark" : "light" });
+  const mini = (el, sym) => tv(el, "mini-symbol-overview", { symbol: sym, dateRange: "1M", chartOnly: false, trendLineColor: document.documentElement.dataset.tema === "escuro" ? "#5b9bff" : "#06377b", underLineColor: document.documentElement.dataset.tema === "escuro" ? "rgba(91,155,255,.15)" : "rgba(6,55,123,.12)" });
   V._tv = { avancado, mini };
 
   const INDICES = [

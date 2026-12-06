@@ -100,6 +100,7 @@ body.ap-sem-abas .ap-tabs, body.ap-login-on .ai-fab { display: none; }
 .ap-card > .ap-row:last-child, .ap-card > a.ap-row:last-of-type { border-bottom: 0; }
 .ap-row .lg, .ap-ativo-h .lg, .ap-bora .lg { width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; font-weight: 800; font-size: 11.5px; color: #fff; flex: none; position: relative; overflow: hidden; }
 .ap-row .lg img, .ap-ativo-h .lg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #fff; }
+.ap-row .lg.lg-td img, .ap-ativo-h .lg.lg-td img { object-fit: contain; padding: 17%; box-sizing: border-box; background: #0b2b5e; }
 .lg.ap-ic { background: #e8f0fc; color: #06377b; font-size: 19px; }
 .ap-row .date-box { flex: none; }
 .ap-row .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }

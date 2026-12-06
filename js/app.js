@@ -56,6 +56,15 @@
   }
   avatar.addEventListener("click", (e) => { e.stopPropagation(); menu.classList.contains("open") ? fecharPops() : (fecharPops(), abrirMenu()); });
 
+  // modo escuro / claro
+  const temaBtn = document.getElementById("temaBtn");
+  const aplicaTema = (t) => {
+    const esc = t === "escuro";
+    if (esc) document.documentElement.dataset.tema = "escuro"; else delete document.documentElement.dataset.tema;
+    if (temaBtn) { temaBtn.setAttribute("aria-pressed", String(esc)); const r = esc ? "Ativar modo claro" : "Ativar modo escuro"; temaBtn.title = r; temaBtn.setAttribute("aria-label", r); }
+  };
+  aplicaTema(U.store.get("tema", "claro"));
+  if (temaBtn) temaBtn.addEventListener("click", () => { const t = document.documentElement.dataset.tema === "escuro" ? "claro" : "escuro"; U.store.set("tema", t); aplicaTema(t); U.toast(t === "escuro" ? "Modo escuro ligado" : "Modo claro ligado"); render(); });
   const hideBtn = document.getElementById("hideBtn");
   const syncHide = () => { hideBtn.setAttribute("aria-pressed", String(U.state.hide)); hideBtn.title = U.state.hide ? "Mostrar valores" : "Ocultar valores"; };
   hideBtn.addEventListener("click", () => { U.state.hide = !U.state.hide; syncHide(); U.toast(U.state.hide ? "Valores ocultos" : "Valores visíveis"); render(); });

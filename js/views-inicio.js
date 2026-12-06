@@ -14,7 +14,10 @@ window.VIEWS = window.VIEWS || {};
   // Ações, FIIs, ETFs e ETFs de Criptomoedas têm logo (icons.brapi.dev) e mostram o nome da empresa ao passar o mouse
   const temLogo = (x) => x.tipo === "cripto" || (x.tipo === "b3" && x.classe === "Renda variavel");
   const emp = (x) => (temLogo(x) ? ` data-emp="${U.esc(x.cod)}"` : "");
-  const logo = (x, semEmp) => `<span class="lg" style="background:${corItem(x)}"${semEmp ? "" : emp(x)}>${U.esc(x.tipo === "rf" ? x.cod.slice(0, 3).toUpperCase() : x.cod.replace("Tesouro ", "TD").slice(0, 4))}${temLogo(x) ? `<img src="https://icons.brapi.dev/icons/${encodeURIComponent(x.cod)}.svg" alt="" loading="lazy" onerror="this.remove()">` : ""}</span>`;
+  // Tesouro Direto: símbolo oficial do programa (o mesmo do site tesourodireto.com.br); se não carregar, fica "TD"
+  const LOGO_TD = "https://www.tesourodireto.com.br/documents/20117/361905/td-logo/b6c3ea54-b264-eb12-8851-e763fecb8761";
+  const ehTesouro = (x) => x.classe === "Tesouro Direto" || /^Tesouro /.test(x.cod || "");
+  const logo = (x, semEmp) => ehTesouro(x) ? `<span class="lg lg-td"${semEmp ? "" : emp(x)}>TD<img src="${LOGO_TD}" alt="" loading="lazy" onerror="this.remove()"></span>` : `<span class="lg" style="background:${corItem(x)}"${semEmp ? "" : emp(x)}>${U.esc(x.tipo === "rf" ? x.cod.slice(0, 3).toUpperCase() : x.cod.replace("Tesouro ", "TD").slice(0, 4))}${temLogo(x) ? `<img src="https://icons.brapi.dev/icons/${encodeURIComponent(x.cod)}.svg" alt="" loading="lazy" onerror="this.remove()">` : ""}</span>`;
   const hrefItem = (x) => (x.tipo === "b3" ? "#/ativo/" + U.slug(x.cod) : x.tipo === "cripto" ? "#/mercado/meus/" + x.cod : "#/carteira/ativos");
   const per = () => U.store.get("periodo", "30D");
   const PER_TXT = { "7D": "nos últimos 7 dias", "30D": "nos últimos 30 dias", "6M": "nos últimos 6 meses", "12M": "nos últimos 12 meses", "24M": "nos últimos 24 meses" };

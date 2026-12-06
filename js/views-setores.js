@@ -4,6 +4,7 @@
  * Setor das ações segue a classificação setorial da B3 (setor econômico); segmento é o setor do catálogo.
  */
 (function (V) {
+  const ESC = () => document.documentElement.dataset.tema === "escuro"; // modo escuro ligado?
   const U = window.U, C = window.CATALOGO, K = window.CONSOL, CH = window.CH;
   const CORES = { "Ações": "#06377b", FIIs: "#0e7c86", ETFs: "#7a3db8", "ETFs de Criptomoedas": "#e07b12", "Tesouro Direto": "#2e8b57", "Renda fixa": "#b8860b", Fundos: "#9b2c5e" };
   // segmento do catálogo → setor econômico (classificação setorial da B3)
@@ -57,14 +58,14 @@
     grafico.setOption({
       aria: { enabled: true, label: { description: o.label } },
       tooltip: {
-        backgroundColor: "#fff", borderColor: "#06377b", borderWidth: 2, padding: [10, 14], textStyle: { fontSize: 16, color: "#14213d", fontFamily: "Arial, Helvetica, sans-serif" },
+        backgroundColor: ESC() ? "#121b2e" : "#fff", borderColor: ESC() ? "#5b9bff" : "#06377b", borderWidth: 2, padding: [10, 14], textStyle: { fontSize: 16, color: ESC() ? "#e8eef8" : "#14213d", fontFamily: "Arial, Helvetica, sans-serif" },
         formatter: (p) => { const cam = p.treePathInfo || [], pai = cam.length > 2 ? cam[cam.length - 2] : null, tot = (cam[0] && cam[0].value) || raiz.valor;
           return `<b style="font-size:18px">${U.esc(p.name)}</b><br>${U.brl(p.value)}<br>${U.num((p.value / tot) * 100, 1)}% ${o.de}${pai ? ` · ${U.num((p.value / pai.value) * 100, 1)}% de ${U.esc(pai.name)}` : ""}${p.data && p.data.children ? '<br><span style="font-size:13px;color:#5b6b82">Clique para ver em detalhe</span>' : ""}`; },
       },
       graphic: [{ type: "text", left: "center", top: "middle", onclick: o.onVoltar || null, cursor: o.onVoltar ? "pointer" : "default",
-        style: { text: (o.onVoltar ? "{v|‹ Voltar}\n" : "") + `{n|${o.centro}}\n{s|${o.sub}}`, textAlign: "center", rich: { v: { fontSize: 14, fontWeight: 700, fill: "#06377b", padding: [0, 0, 6, 0] }, n: { fontSize: peq ? 13 : 18, fontWeight: 800, fill: "#14213d" }, s: { fontSize: peq ? 11 : 13, fill: "#5b6b82", padding: [4, 0, 0, 0] } } } }],
+        style: { text: (o.onVoltar ? "{v|‹ Voltar}\n" : "") + `{n|${o.centro}}\n{s|${o.sub}}`, textAlign: "center", rich: { v: { fontSize: 14, fontWeight: 700, fill: ESC() ? "#5b9bff" : "#06377b", padding: [0, 0, 6, 0] }, n: { fontSize: peq ? 13 : 18, fontWeight: 800, fill: ESC() ? "#e8eef8" : "#14213d" }, s: { fontSize: peq ? 11 : 13, fill: ESC() ? "#8f9cb4" : "#5b6b82", padding: [4, 0, 0, 0] } } } }],
       series: [{ type: "sunburst", data: dados(raiz), radius: [`${furo}%`, "98%"], sort: null, nodeClick: false, levels: niveis,
-        label: { minAngle: 0, formatter: (p) => p.data.rotulo }, itemStyle: { borderColor: "#fff", borderWidth: 1.5 }, emphasis: { focus: "ancestor" } }],
+        label: { minAngle: 0, formatter: (p) => p.data.rotulo }, itemStyle: { borderColor: ESC() ? "#121b2e" : "#fff", borderWidth: 1.5 }, emphasis: { focus: "ancestor" } }],
     }, true);
     grafico.on("click", (p) => { if (p.componentType === "series" && p.data && p.data.children) o.onZoom({ nome: p.name }); });
   }
