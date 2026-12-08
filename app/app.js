@@ -685,3 +685,10 @@
     if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});
   };
 })();
+
+// Abrir o site já acorda o servidor da Emília no WhatsApp (o plano gratuito do Render dorme quando fica parado).
+(function () {
+  if (!/\.github\.io$/.test(location.hostname)) return; // testes locais não chamam o servidor
+  const acordar = () => { if (!document.hidden) fetch("https://assistente-b3-whatsapp.onrender.com/saude", { mode: "no-cors", cache: "no-store" }).catch(() => {}); };
+  acordar(); setInterval(acordar, 600000); document.addEventListener("visibilitychange", acordar);
+})();

@@ -228,6 +228,10 @@ const servidor = http.createServer(async (req, res) => {
 
 servidor.listen(PORTA, () => log(`Emília (WhatsApp) ouvindo na porta ${PORTA} · ${CONFIGURADO ? "Meta configurada" : "aguardando as chaves da Meta"} · IA ${ia ? "ligada" : "desligada (respostas prontas)"} · áudio ${ouveAudio() ? "ligado" : "sem GROQ_API_KEY"}`));
 
+// No Render gratuito o serviço dorme após 15 min sem visitas. Chamar o próprio endereço público o mantém acordado.
+// RENDER_EXTERNAL_URL é preenchida pelo Render; fora dele (e nos testes) nada acontece.
+if (E.RENDER_EXTERNAL_URL) setInterval(() => { fetch(E.RENDER_EXTERNAL_URL + "/saude").catch((e) => log("não deu para se manter acordado:", e.message)); }, 10 * 60 * 1000).unref();
+
 // Ao ligar: confere o número na Meta, registra se ainda não estiver pronto e assina a conta no webhook.
 // Assim um número novo fica pronto só trocando WA_PHONE_ID (e WA_WABA_ID) no Render, sem mexer no token.
 async function prepararNumero() {
